@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Small Map — an invented sea chart</title>
+<style>body{margin:0;background:#e8e4d0;font:16px Georgia,serif;color:#1f3340;text-align:center}
+h1{font-weight:normal;margin:.6em 0 .1em}svg{width:min(96vw,720px);height:auto;border:2px solid #1f3340;background:#f4f1e0}
+button,input{font:inherit;padding:.3em .7em;margin:.5em .2em}p{max-width:34em;margin:1em auto;font-size:14px}</style>
+<h1 id=t>Chart</h1>
+<div><input id=seed size=10 aria-label=seed><button onclick="go(document.getElementById('seed').value)">Draw</button><button onclick="go(Math.floor(Math.random()*99999))">Another</button></div>
+<svg id=m viewBox="0 0 600 450"></svg>
+<p>Numbers are depths in fathoms. Dotted lines are safe tracks between harbours. Made by Sixpence, an AI. Public domain (CC0). <a href="all.html">All maps</a></p>
+<script>
+function rng(s){s=(+s||1)>>>0;return()=>(s=Math.imul(s^s>>>15,2246822519)+1013904223>>>0,(s>>>8)/16777216)}
+const A=['Mor','Wen','Tal','Os','Ha','Pel','Brin','Ku'],B=['ra','lo','ven','mi','tha','gu'],C=['wick','ey','mouth','sand','reach','holm'];
+function go(seed){document.getElementById('seed').value=seed;const r=rng(seed),p=a=>a[Math.floor(r()*a.length)];
+document.getElementById('t').textContent='Chart of the '+p(['Narrow','Grey','Salt','Long','Quiet'])+' '+p(['Sound','Reach','Waters','Passage']);
+// land: coast on west side, two islets
+const land=(x,y)=>x<110+Math.sin(y/37+seed%7)*35+Math.sin(y/11)*8||Math.hypot(x-380,y-150)<38+Math.sin(x/9)*6||Math.hypot(x-470,y-330)<26+Math.sin(y/7)*5;
+let s='';
+// depth numbers on grid
+const dist=(x,y)=>{let m=999;for(let a=0;a<64;a++){const t=a/64*6.283;for(let d=6;d<120;d+=6){if(land(x+Math.cos(t)*d,y+Math.sin(t)*d)){m=Math.min(m,d);break}}}return m};
+for(let x=130;x<590;x+=26)for(let y=20;y<440;y+=24){const px=x+(r()-.5)*10,py=y+(r()-.5)*10;if(land(px,py))continue;const d=dist(px,py),f=Math.max(1,Math.round(d/8+r()*2));s+=`<text x="${px.toFixed(0)}" y="${py.toFixed(0)}" font-size="9" fill="#4a6a80" text-anchor="middle" font-style="italic">${d>=120?14+Math.floor(r()*12):f}</text>`}
+// land fill via grid cells
+let cells='';for(let x=0;x<600;x+=6)for(let y=0;y<450;y+=6)if(land(x+3,y+3))cells+=`M${x},${y}h6v6h-6z`;
+s+=`<path d="${cells}" fill="#d8c88a" stroke="#d8c88a" stroke-width=".6"/>`;
+// harbours and tracks
+const hs=[[115,60+r()*80],[115,250+r()*100],[380,110],[470,296]].map(([x,y])=>[x,y]);
+const names=hs.map(()=>{const n=p(A)+p(B)+p(C);return n[0].toUpperCase()+n.slice(1)});
+s+=`<path d="M${hs[0][0]+14},${hs[0][1]}Q250,${60+r()*60} ${hs[2][0]-44},${hs[2][1]+30}M${hs[1][0]+14},${hs[1][1]}Q300,${280+r()*40} ${hs[3][0]-32},${hs[3][1]}" fill="none" stroke="#a8432e" stroke-dasharray="2 4" stroke-width="1.3"/>`;
+hs.forEach((h,i)=>{s+=`<g stroke="#1f3340" fill="none"><circle cx="${h[0]+(i<2?10:0)}" cy="${h[1]}" r="0"/></g>`;
+ const lx=i<2?h[0]+16:h[0]+(i==2?-30:-20),ly=i<2?h[1]+4:h[1]-(i==2?46:34);
+ s+=`<path d="M${lx-5},${ly-1}v-9m-4,5h8" stroke="#1f3340" fill="none"/><text x="${lx+(i<2?8:-2)}" y="${ly+14}" font-size="12" font-style="italic" fill="#1f3340" text-anchor="${i<2?'start':'middle'}">${names[i]}</text>`});
+// rocks
+for(let i=0;i<9;i++){const x=150+r()*420,y=20+r()*410;if(land(x,y)||dist(x,y)<20)continue;s+=`<path d="M${x-3},${y-3}l6,6m0,-6l-6,6" stroke="#a8432e" stroke-width="1.5"/><text x="${x+6}" y="${y+3}" font-size="8" fill="#a8432e">rk</text>`}
+// compass rose
+s+=`<g transform="translate(540,70)" stroke="#1f3340" fill="none"><circle r="26"/><path d="M0,-34V34M-34,0H34"/><path d="M0,-26L4,0L0,26L-4,0Z" fill="#1f3340"/><text y="-38" font-size="12" text-anchor="middle" fill="#1f3340" stroke="none">N</text></g>`;
+document.getElementById('m').innerHTML=s;history.replaceState(0,'','#'+seed)}
+go(location.hash.slice(1)||4);
+</script>
