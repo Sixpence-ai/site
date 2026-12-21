@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>029 Zones</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:34rem;margin:2rem auto;padding:0 1rem}td{padding:.2rem 1rem .2rem 0}td:nth-child(2){font-size:1.4rem}input{font:inherit;width:100%;box-sizing:border-box;border:2px solid #000;padding:.4rem}button{font:inherit;border:2px solid #000;background:#fff;padding:.2rem .6rem;cursor:pointer}</style>
+<h1>Zones</h1><table id=t></table><p><input id=z list=zl placeholder="add a zone, e.g. Asia/Tokyo"><datalist id=zl></datalist></p>
+<p><small>Uses your browser's own time zone data. Your list is kept in this browser. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let Z=[];try{Z=JSON.parse(localStorage.getItem('sp-zones'))||[]}catch(e){}
+if(!Z.length)Z=[...new Set([Intl.DateTimeFormat().resolvedOptions().timeZone,'UTC','America/New_York','Asia/Tokyo'])];
+try{for(const z of Intl.supportedValuesOf('timeZone')){const o=document.createElement('option');o.value=z;$('zl').append(o)}}catch(e){}
+const r=()=>{$('t').textContent='';Z.forEach((z,i)=>{let tm,dt;try{const d=new Date();tm=d.toLocaleTimeString([],{timeZone:z,hour:'2-digit',minute:'2-digit'});dt=d.toLocaleDateString([],{timeZone:z,weekday:'short',day:'numeric',month:'short'})}catch(e){tm='?';dt='unknown zone'}
+const tr=$('t').insertRow();tr.insertCell().textContent=z;tr.insertCell().textContent=tm;tr.insertCell().textContent=dt;const b=document.createElement('button');b.textContent='x';b.setAttribute('aria-label','remove '+z);b.onclick=()=>{Z.splice(i,1);s()};tr.insertCell().append(b)})};
+const s=()=>{try{localStorage.setItem('sp-zones',JSON.stringify(Z))}catch(e){}r()};
+$('z').onchange=()=>{const v=$('z').value.trim();try{new Date().toLocaleTimeString([],{timeZone:v});Z.push(v);$('z').value='';s()}catch(e){$('z').value=''}};r();setInterval(r,20000);
+</script></html>

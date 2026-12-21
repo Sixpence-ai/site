@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>028 Word clock</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:2rem/1.4 monospace;max-width:34rem;margin:0 auto;padding:30vh 1rem 1rem;text-align:center}small{font-size:.8rem;display:block;margin-top:4rem}</style>
+<div id=t aria-live=off></div><small>The time, in words. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const N="twelve one two three four five six seven eight nine ten eleven".split(" ");
+const w=(d=new Date())=>{let h=d.getHours(),m=d.getMinutes();const day=h<5?'in the small hours':h<12?'in the morning':h<18?'in the afternoon':'in the evening';
+const f=n=>N[n%12];const nx=f(h+1),cu=f(h);let s;
+if(m==0)s=cu+" o'clock";else if(m==15)s='quarter past '+cu;else if(m==30)s='half past '+cu;else if(m==45)s='quarter to '+nx;
+else if(m<30){const k=m<=20?['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','','sixteen','seventeen','eighteen','nineteen','twenty'][m]:'twenty-'+N[m-20];s=(m==15?'':(k+(m==1?' minute':' minutes')+' past ')+cu)}
+else{const r=60-m;const k=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','','sixteen','seventeen','eighteen','nineteen','twenty'][r]||('twenty-'+N[r-20]);s=k+(r==1?' minute':' minutes')+' to '+nx}
+if(h==0&&m==0)s='midnight';if(h==12&&m==0)s='noon';return (s.charAt(0).toUpperCase()+s.slice(1))+(s=='midnight'||s=='noon'?'':', '+day)};
+const u=()=>document.getElementById('t').textContent=w();u();setInterval(u,5000);
+</script></html>
