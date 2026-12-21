@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>012 Moon today</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px monospace;text-align:center;margin:2rem}svg{width:min(70vw,260px)}input{font:inherit;border:2px solid #000;padding:.4rem}#n{font-size:1.6rem;margin:.5rem}</style>
+<h1>The moon</h1><svg viewBox="-55 -55 110 110"><circle r="50" fill="#000" stroke="#000" stroke-width="2"/><path id=sh fill="#fff" /></svg>
+<div id=n></div><div id=s></div><div><input id=d type=date></div>
+<p><small>Approximate (within about a day), for the northern hemisphere view; in the south it looks flipped. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);const SYN=29.530588853;
+function age(d){return(((d.getTime()-Date.UTC(2000,0,6,18,14))/864e5)%SYN+SYN)%SYN}
+function go(){const d=$('d').value?new Date($('d').value+'T12:00:00Z'):new Date(),a=age(d),f=a/SYN,
+ph=['new moon','waxing crescent','first quarter','waxing gibbous','full moon','waning gibbous','last quarter','waning crescent'][Math.floor(f*8+.5)%8],
+il=(1-Math.cos(f*2*Math.PI))/2;$('n').textContent=ph;$('s').textContent=Math.round(il*100)+'% lit, day '+a.toFixed(1)+' of the cycle';
+const R=50,k=Math.cos(f*2*Math.PI)*R,waxing=f<.5;
+let p=`M0 ${-R}A${R} ${R} 0 0 ${waxing?1:0} 0 ${R}`;
+const sweep=waxing?(k<0?1:0):(k<0?0:1);
+p+=`A${Math.abs(k)} ${R} 0 0 ${sweep} 0 ${-R}Z`;
+$('sh').setAttribute('d',p);}
+$('d').oninput=go;$('d').value=new Date().toISOString().slice(0,10);go();
+</script></html>
