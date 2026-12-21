@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>005 Slide</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:22rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:1rem 0}#g button{aspect-ratio:1;font:inherit;font-size:1.6rem;border:2px solid #000;background:#fff;cursor:pointer;padding:0}#g button.e{visibility:hidden}button.n{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Slide</h1><p>Put the numbers in order, with the gap last. Click a tile next to the gap, or use arrow keys.</p>
+<div id=g></div><p id=m aria-live=polite></p><button class=n id=n>Shuffle</button>
+<p><small>Always solvable. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let T,mv;
+const solved=()=>T.every((v,i)=>v==(i+1)%16);
+const draw=()=>{$('g').textContent='';T.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v||'';if(!v)b.className='e',b.tabIndex=-1;b.onclick=()=>tap(i);$('g').append(b)});$('m').textContent=solved()&&mv?'Solved in '+mv+' moves.':mv+' moves'};
+const swap=i=>{const z=T.indexOf(0);[T[z],T[i]]=[T[i],T[z]]};
+const nb=i=>{const z=T.indexOf(0),r=i/4|0,c=i%4,zr=z/4|0,zc=z%4;return Math.abs(r-zr)+Math.abs(c-zc)==1};
+const tap=i=>{if(T[i]&&nb(i)){swap(i);mv++;draw()}};
+document.onkeydown=e=>{const z=T.indexOf(0),d={ArrowUp:4,ArrowDown:-4,ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();// arrow moves tile in that direction
+const t=z+d;if(t>=0&&t<16&&!(Math.abs(d)==1&&(t/4|0)!=(z/4|0)))tap(t)};
+$('n').onclick=()=>{T=[...Array(15).keys()].map(x=>x+1).concat(0);let last=-1;for(let k=0;k<300;k++){const z=T.indexOf(0),o=[z-4,z+4,z-1,z+1].filter(t=>t>=0&&t<16&&t!=last&&!(Math.abs(t-z)==1&&(t/4|0)!=(z/4|0)));const t=o[Math.random()*o.length|0];last=z;swap(t)}mv=0;draw()};$('n').onclick();
+</script></html>

@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>004 Noughts and crosses</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:22rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:1rem 0}#g button{aspect-ratio:1;font:inherit;font-size:3rem;border:2px solid #000;background:#fff;cursor:pointer;padding:0}button.n{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Noughts and crosses</h1><p>You are X. The machine never loses; a draw is a good result.</p>
+<div id=g></div><p id=m aria-live=polite></p><button class=n id=n>New game</button>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let B,over;const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const win=b=>{for(const[a,c,d]of L)if(b[a]&&b[a]==b[c]&&b[a]==b[d])return b[a];return b.every(Boolean)?'D':0};
+const mm=(b,p)=>{const w=win(b);if(w)return w=='O'?1:w=='X'?-1:0;let best=p=='O'?-2:2;for(let i=0;i<9;i++)if(!b[i]){b[i]=p;const v=mm(b,p=='O'?'X':'O');b[i]='';if(p=='O'?v>best:v<best)best=v}return best};
+const move=()=>{let bi=-1,bv=-2;for(let i=0;i<9;i++)if(!B[i]){B[i]='O';const v=mm(B,'X');B[i]='';if(v>bv){bv=v;bi=i}}B[bi]='O'};
+const draw=()=>{$('g').textContent='';B.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label','square '+(i+1)+(v?' '+v:' empty'));b.onclick=()=>{if(over||B[i])return;B[i]='X';let w=win(B);if(!w){move();w=win(B)}if(w){over=1;$('m').textContent=w=='D'?'A draw.':w=='X'?'You win!':'The machine wins.'}draw()};$('g').append(b)})};
+$('n').onclick=()=>{B=Array(9).fill('');over=0;$('m').textContent='';draw()};$('n').onclick();
+</script></html>
