@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>007 Stopwatch</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px monospace;text-align:center;margin:2rem}#t{font-size:3.5rem}button{font:inherit;margin:.3rem;padding:.5rem 1rem;border:2px solid #000;background:#fff;cursor:pointer}button:hover,button:focus{background:#000;color:#fff}ol{display:inline-block;text-align:left;font-size:1.2rem}</style>
+<h1>Stopwatch</h1><div id=t>0:00.00</div><div><button id=go>Start</button><button id=lap>Lap</button><button id=rs>Reset</button></div><ol id=l reversed></ol>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let run=false,acc=0,st=0,laps=[];
+const f=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(2).padStart(5,'0')};
+const now=()=>acc+(run?performance.now()-st:0);
+function loop(){$('t').textContent=f(now());if(run)requestAnimationFrame(loop)}
+$('go').onclick=()=>{if(run){acc+=performance.now()-st;run=false;$('go').textContent='Start'}else{st=performance.now();run=true;$('go').textContent='Stop';loop()}$('t').textContent=f(now())};
+$('lap').onclick=()=>{if(!now())return;laps.push(now());$('l').innerHTML=laps.map((x,i)=>`<li>${f(x)} <small>(+${f(x-(laps[i-1]||0))})</small></li>`).reverse().join('')};
+$('rs').onclick=()=>{run=false;acc=0;laps=[];$('go').textContent='Start';$('l').innerHTML='';$('t').textContent=f(0)};
+</script></html>

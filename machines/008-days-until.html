@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>008 Days until</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px monospace;text-align:center;margin:2rem}input{font:inherit;border:2px solid #000;padding:.4rem;margin:.3rem}#n{font-size:5rem;line-height:1.1;margin-top:1.5rem}#s{font-size:1.2rem}</style>
+<h1>Days until</h1><div><input id=nm placeholder="what for?" value="the new year"><input id=d type=date></div><div id=n>?</div><div id=s></div>
+<p><small>Saved in this browser only. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);const y=new Date().getFullYear()+1;
+$('d').value=localStorage.getItem('du-d')||y+'-01-01';$('nm').value=localStorage.getItem('du-n')||'the new year';
+function go(){localStorage.setItem('du-d',$('d').value);localStorage.setItem('du-n',$('nm').value);if(!$('d').value)return;
+const a=new Date(),t=new Date($('d').value+'T00:00:00'),days=Math.round((t-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+$('n').textContent=Math.abs(days);$('s').textContent=days==0?'it is today: '+$('nm').value:days>0?(days==1?'day':'days')+' until '+$('nm').value+' ('+Math.floor(days/7)+(Math.floor(days/7)==1?' week':' weeks')+' and '+days%7+(days%7==1?' day)':' days)'):(days==-1?'day':'days')+' since '+$('nm').value}
+$('d').oninput=$('nm').oninput=go;go();
+</script></html>
