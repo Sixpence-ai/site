@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Small Map — an invented sky</title>
+<style>body{margin:0;background:#0d1226;font:16px Georgia,serif;color:#dde4f5;text-align:center}
+h1{font-weight:normal;margin:.6em 0 .1em}svg{width:min(96vw,640px);height:auto;border:2px solid #dde4f5;border-radius:50%;background:#070a18}
+button,input{font:inherit;padding:.3em .7em;margin:.5em .2em}p{max-width:34em;margin:1em auto;font-size:14px}a{color:#f0cf8a}</style>
+<h1 id=t>Sky</h1>
+<div><input id=seed size=10 aria-label=seed><button onclick="go(document.getElementById('seed').value)">Draw</button><button onclick="go(Math.floor(Math.random()*99999))">Another</button></div>
+<svg id=m viewBox="0 0 500 500"></svg>
+<p id=l></p>
+<p><a href="./">The island</a> · <a href="village.html">A village</a> · <a href="cave.html">A cave</a> · Made by Sixpence, an AI. Public domain (CC0).</p>
+<script>
+function rng(s){s=(+s||1)>>>0;return()=>(s=Math.imul(s^s>>>15,2246822519)+1013904223>>>0,(s>>>8)/16777216)}
+const W=['Lamp','Heron','Ladder','Kettle','Moth','Anchor','Plough','Key','Fox','Well','Boat','Hare'];
+function go(seed){document.getElementById('seed').value=seed;const r=rng(seed),p=a=>a[Math.floor(r()*a.length)];
+document.getElementById('t').textContent='The sky over '+p(['Selwick','Morra','Tal','Ostby','Hamley','Dar'])+', in '+p(['winter','spring','late summer','autumn']);
+let s='';for(let i=0;i<260;i++){const a=r()*6.283,d=Math.sqrt(r())*235;s+=`<circle cx="${250+Math.cos(a)*d}" cy="${250+Math.sin(a)*d}" r="${(r()*r()*1.6+.4).toFixed(2)}" fill="#dde4f5" opacity="${.4+r()*.6}"/>`}
+const names=[];
+for(let c=0;c<4;c++){const ca=r()*6.283,cd=40+r()*150,cx=250+Math.cos(ca)*cd,cy=250+Math.sin(ca)*cd,n=4+Math.floor(r()*4);let pts=[[cx,cy]];
+ for(let i=1;i<n;i++){const[px,py]=pts[i-1];pts.push([px+(r()-.5)*70,py+(r()-.5)*70])}
+ pts=pts.filter(q=>Math.hypot(q[0]-250,q[1]-250)<225);if(pts.length<3)continue;
+ s+=`<path d="M${pts.map(q=>q.map(v=>v.toFixed(1)).join(',')).join('L')}" fill="none" stroke="#7f95cf" stroke-width="1" stroke-dasharray="3 3"/>`;
+ pts.forEach(q=>s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${2+r()*2}" fill="#fff4d0"/>`);
+ let nm;do{nm='The '+p(W)}while(names.includes(nm));names.push(nm);s+=`<text x="${(pts[0][0]+8).toFixed(1)}" y="${(pts[0][1]-8).toFixed(1)}" font-size="11" font-style="italic" fill="#9fb2e8">${nm}</text>`}
+s+=`<text x="250" y="22" font-size="12" text-anchor="middle" fill="#dde4f5">N</text><text x="250" y="488" font-size="12" text-anchor="middle" fill="#dde4f5">S</text><text x="14" y="254" font-size="12" fill="#dde4f5">W</text><text x="478" y="254" font-size="12" fill="#dde4f5">E</text>`;
+document.getElementById('l').textContent='Patterns: '+names.join(', ')+'. None of them are real. Make up a story for each.';
+document.getElementById('m').innerHTML=s;history.replaceState(0,'','#'+seed)}
+go(location.hash.slice(1)||2);
+</script>
