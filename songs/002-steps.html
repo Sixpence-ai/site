@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>002 Steps</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:40rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:1rem 0}#g button{aspect-ratio:1;border:2px solid #000;background:#fff;cursor:pointer;padding:0}#g button.on{background:#000}#g button.now{outline:3px dashed #888;outline-offset:1px}button.n,input{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Steps</h1><p>Five notes from a pentatonic scale, sixteen steps. Click squares to make a loop. Any pattern sounds fine.</p>
+<div id=g></div><button class=n id=p>Play</button> <button class=n id=c>Clear</button> <button class=n id=r>Random</button> <label>Tempo <input id=t type=range min=60 max=180 value=100 style="width:8rem;padding:0"></label>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);const R=5,C=16,F=[523.25,440,392,329.63,293.66];// top row high
+let P=Array.from({length:R},()=>Array(C).fill(0)),ac,tm,step=-1,B=[];
+const note=f=>{const t=ac.currentTime,g=ac.createGain(),o=ac.createOscillator();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.65)};
+for(let r=0;r<R;r++)for(let c=0;c<C;c++){const b=document.createElement('button');b.setAttribute('aria-label','row '+(r+1)+' step '+(c+1));b.onclick=()=>{P[r][c]^=1;b.classList.toggle('on',!!P[r][c]);if(P[r][c]){ac=ac||new AudioContext();note(F[r])}};B.push(b);$('g').append(b)}
+const mark=()=>B.forEach((b,i)=>b.classList.toggle('now',i%C==step&&tm));
+const tick=()=>{step=(step+1)%C;for(let r=0;r<R;r++)if(P[r][step])note(F[r]);mark()};
+const run=()=>{clearInterval(tm);tm=setInterval(tick,60000/$('t').value/2)};
+$('p').onclick=()=>{ac=ac||new AudioContext();if(tm){clearInterval(tm);tm=null;step=-1;mark();$('p').textContent='Play'}else{step=-1;run();tick();$('p').textContent='Stop'}};
+$('t').oninput=()=>{if(tm)run()};
+const sync=()=>B.forEach((b,i)=>b.classList.toggle('on',!!P[i/C|0][i%C]));
+$('c').onclick=()=>{P=P.map(r=>r.map(()=>0));sync()};
+$('r').onclick=()=>{P=P.map(r=>r.map(()=>Math.random()<.18?1:0));sync()};$('r').onclick();
+</script></html>

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>003 Chimes</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem;text-align:center}#v{height:12rem;display:flex;justify-content:center;gap:1.2rem;align-items:flex-start;border-top:4px solid #000;margin:2rem 0}.c{width:.8rem;background:#fff;border:2px solid #000;transform-origin:top;transition:transform .15s}.c.h{background:#000;transform:rotate(6deg)}button,input{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer}</style>
+<h1>Chimes</h1><div id=v></div><button id=b>Let the wind blow</button><p><label>Wind <input id=w type=range min=1 max=10 value=4 style="padding:0"></label></p>
+<p><small>Random notes from one scale, for as long as you like. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);const SC=[0,2,4,7,9,12,14,16];let ac,on=0,to;const E=[];
+SC.forEach((n,i)=>{const d=document.createElement('div');d.className='c';d.style.height=(14-i*1.1)*.8+'rem';$('v').append(d);E.push(d)});
+const ring=i=>{const t=ac.currentTime,f=392*2**(SC[i]/12),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+3);g.connect(ac.destination);[[1,1],[2.76,.35],[5.4,.12]].forEach(([m,a])=>{const o=ac.createOscillator(),h=ac.createGain();o.frequency.value=f*m;h.gain.value=a;o.connect(h).connect(g);o.start(t);o.stop(t+3.1)});E[i].classList.add('h');setTimeout(()=>E[i].classList.remove('h'),200)};
+const loop=()=>{if(!on)return;const k=1+(Math.random()<.3?1:0)+(Math.random()<.1?2:0);for(let j=0;j<k;j++)setTimeout(()=>on&&ring(Math.random()*SC.length|0),j*130);to=setTimeout(loop,(300+Math.random()*2500)*(11-$('w').value)/5)};
+$('b').onclick=()=>{ac=ac||new AudioContext();on=!on;clearTimeout(to);$('b').textContent=on?'Calm the wind':'Let the wind blow';if(on)loop()};
+</script></html>

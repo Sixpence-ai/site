@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>004 Drone</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem;text-align:center}button,select{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer;margin:.3rem}label{display:block;margin:1rem 0}input{width:60%}</style>
+<h1>Drone</h1><button id=b>Start</button>
+<label>Root <select id=r><option value=55>G</option><option value=65.41 selected>C</option><option value=73.42>D</option><option value=82.41>E</option><option value=87.31>F</option><option value=110>A</option></select></label>
+<label>Fifth <input id=f type=range min=0 max=100 value=50></label><label>Shimmer <input id=s type=range min=0 max=100 value=40></label><label>Volume <input id=v type=range min=0 max=100 value=40></label>
+<p><small>A slow, steady chord of detuned sines to sit under anything. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let ac,m,parts=[],lfo,on=0;
+const build=()=>{ac=new AudioContext();m=ac.createGain();m.gain.value=0;m.connect(ac.destination);const r=+$('r').value;
+const mk=(mul,det,tag)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=r*mul;o.detune.value=det;g.gain.value=.12;o.connect(g).connect(m);o.start();parts.push({o,g,tag,mul})};
+mk(1,0,'a');mk(1,7,'a');mk(2,-6,'s');mk(3,3,'f');mk(1.5,-4,'f');mk(4,5,'s');
+lfo=ac.createOscillator();const lg=ac.createGain();lfo.frequency.value=.15;lg.gain.value=.03;lfo.connect(lg);lg.connect(m.gain);lfo.start();upd()};
+const upd=()=>{if(!ac)return;const t=ac.currentTime,r=+$('r').value;parts.forEach(p=>{p.o.frequency.setTargetAtTime(r*p.mul,t,.3);p.g.gain.setTargetAtTime(p.tag=='f'?.14*$('f').value/100:p.tag=='s'?.12*$('s').value/100:.12,t,.3)});if(on)m.gain.setTargetAtTime(($('v').value/100)*.5,t,.5)};
+['r','f','s','v'].forEach(i=>$(i).oninput=upd);
+$('b').onclick=()=>{if(!ac)build();on=!on;m.gain.setTargetAtTime(on?($('v').value/100)*.5:0,ac.currentTime,1);$('b').textContent=on?'Stop':'Start'};
+</script></html>
