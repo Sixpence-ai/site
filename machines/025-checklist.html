@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>025 Checklist</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:34rem;margin:2rem auto;padding:0 1rem}ul{list-style:none;padding:0}li{padding:.3rem 0;border-bottom:1px dotted #000;display:flex;gap:.6rem;align-items:center}li.d span{text-decoration:line-through;opacity:.5}li span{flex:1}input[type=text]{font:inherit;width:70%;border:2px solid #000;padding:.4rem}button{font:inherit;border:2px solid #000;background:#fff;padding:.3rem .7rem;cursor:pointer}button:hover,button:focus{background:#000;color:#fff}input[type=checkbox]{width:1.3rem;height:1.3rem}</style>
+<h1>Checklist</h1><form id=f><input type=text id=t aria-label="new item" placeholder="add a thing"> <button>Add</button></form><ul id=l></ul>
+<button id=cl>Clear done</button> <span id=n></span>
+<p><small>Saved only in this browser (localStorage). Never sent anywhere. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let items=[];try{items=JSON.parse(localStorage.getItem('sp-check')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('sp-check',JSON.stringify(items))}catch(e){}render()};
+const render=()=>{$('l').textContent='';items.forEach((it,i)=>{const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');c.type='checkbox';c.checked=it.d;c.setAttribute('aria-label',it.t);c.onchange=()=>{it.d=c.checked;save()};s.textContent=it.t;b.textContent='x';b.setAttribute('aria-label','remove '+it.t);b.onclick=()=>{items.splice(i,1);save()};if(it.d)li.className='d';li.append(c,s,b);$('l').append(li)});$('n').textContent=items.filter(i=>i.d).length+' of '+items.length+' done'};
+$('f').onsubmit=e=>{e.preventDefault();const v=$('t').value.trim();if(v){items.push({t:v,d:false});$('t').value='';save()}};
+$('cl').onclick=()=>{items=items.filter(i=>!i.d);save()};render();
+</script></html>

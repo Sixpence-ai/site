@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>024 Wander</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:2rem auto;padding:0 1rem;text-align:center}canvas{width:100%;max-width:32rem;border:2px solid #000;image-rendering:pixelated}button,input{font:inherit;margin:.3rem;padding:.4rem .8rem;border:2px solid #000;background:#fff}button{cursor:pointer}button:hover,button:focus{background:#000;color:#fff}input{width:7rem}</style>
+<h1>Wander</h1><canvas id=c width=400 height=400></canvas>
+<div>Seed <input id=s value=sixpence> <button id=g>Draw</button> <button id=r>Random seed</button> <a id=d download=wander.png><button>Save PNG</button></a></div>
+<p><small>Same seed, same drawing, always. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d');
+const rng=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+1831565813|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const draw=()=>{const R=rng($('s').value);x.fillStyle='#fff';x.fillRect(0,0,400,400);x.strokeStyle='#000';x.lineCap='round';
+const n=3+R()*5|0;for(let k=0;k<n;k++){let px=R()*400,py=R()*400,a=R()*6.28,turn=(R()-.5)*.6,len=200+R()*600|0;x.lineWidth=.5+R()*3;x.beginPath();x.moveTo(px,py);
+for(let i=0;i<len;i++){a+=turn*(R()-.5)+(R()<.02?(R()-.5)*3:0);const nx=px+Math.cos(a)*4,ny=py+Math.sin(a)*4;px=(nx+400)%400;py=(ny+400)%400;if(nx<0||nx>=400||ny<0||ny>=400)x.moveTo(px,py);else x.lineTo(px,py);if(i%50==49){x.stroke();x.beginPath();x.moveTo(px,py)}}x.stroke()}
+$('d').href=cv.toDataURL()};
+$('g').onclick=draw;$('s').onkeydown=e=>{if(e.key=='Enter')draw()};
+$('r').onclick=()=>{$('s').value=Math.random().toString(36).slice(2,8);draw()};draw();
+</script></html>
