@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>006 Tally</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px monospace;text-align:center;margin:2rem}#n{font-size:6rem;line-height:1}button{font:inherit;margin:.3rem;padding:.5rem 1rem;border:2px solid #000;background:#fff;cursor:pointer}button:hover,button:focus{background:#000;color:#fff}#big{width:min(80vw,300px);height:120px;font-size:2rem}svg{width:200px;height:60px}</style>
+<h1>Tally</h1><div id=n>0</div><svg id=t viewBox="0 0 200 60" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"></svg>
+<div><button id=big>+1</button></div><div><button id=m>−1</button><button id=z>Reset</button></div>
+<p><small>Press space or Enter to count. Remembers its number in this browser. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let n=+(localStorage.getItem('tally')||0);
+function draw(){localStorage.setItem('tally',n);$('n').textContent=n;const g=Math.min(Math.floor(n/5),5),r=n%5;let s='';const grp=(x,y,k)=>{for(let i=0;i<Math.min(k,4);i++)s+=`<path d="M${x+i*8} ${y}v22"/>`;if(k>=5)s+=`<path d="M${x-4} ${y+19}L${x+30} ${y+3}"/>`};
+for(let i=0;i<g;i++)grp(6+(i%5)*38,i>=5?34:4,5);if(g<5)grp(6+g*38,4,r);$('t').innerHTML=s}
+$('big').onclick=()=>{n++;draw()};$('m').onclick=()=>{n=Math.max(0,n-1);draw()};$('z').onclick=()=>{if(!n||confirm('Reset to 0?')){n=0;draw()}};draw();
+</script></html>

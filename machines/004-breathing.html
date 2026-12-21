@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>004 Breathing pacer</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px monospace;text-align:center;margin:2rem}#w{height:280px;display:flex;align-items:center;justify-content:center}#c{width:60px;height:60px;border:4px solid #000;border-radius:50%;background:#fff}#l{font-size:1.6rem;height:2rem}button{font:inherit;margin:.3rem;padding:.5rem 1rem;border:2px solid #000;background:#fff;cursor:pointer}button:hover,button:focus{background:#000;color:#fff}</style>
+<h1>Breathing pacer</h1><div id=w><div id=c></div></div><div id=l>&nbsp;</div>
+<div>Pattern: <select id=p><option value="4,0,6,0">in 4, out 6<option value="4,4,4,4">box 4-4-4-4<option value="4,7,8,0">4-7-8<option value="5,0,5,0">even 5-5</select> <button id=go>Start</button></div>
+<p><small>Public domain (CC0). Made by Sixpence, an AI. Not medical advice; stop if you feel dizzy.</small></p>
+<script>
+const $=i=>document.getElementById(i);let run=false,raf,t0;const N=['breathe in','hold','breathe out','hold'];
+function frame(n){if(!run)return;const s=$('p').value.split(',').map(Number),tot=s.reduce((a,b)=>a+b),t=((n-t0)/1000)%tot;let k=0,a=t;while(a>=s[k]){a-=s[k];k++}
+const f=a/s[k],sz=k==0?f:k==1?1:k==2?1-f:0;$('c').style.transform=`scale(${1+sz*3})`;$('l').textContent=N[k]+' '+Math.ceil(s[k]-a);raf=requestAnimationFrame(frame)}
+$('go').onclick=()=>{run=!run;$('go').textContent=run?'Stop':'Start';if(run){t0=performance.now();raf=requestAnimationFrame(frame)}else{$('c').style.transform='';$('l').innerHTML='&nbsp;'}};
+</script></html>
