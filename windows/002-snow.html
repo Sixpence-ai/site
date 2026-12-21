@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Window 2: snow</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;right:10px;color:#889;font:11px Georgia,serif;opacity:.7}</style>
+<canvas id=c></canvas><small>Window 2, snow. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,fl=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;fl=Array.from({length:Math.floor(W*H/4500)},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random(),p:Math.random()*9}))}
+addEventListener('resize',size);size();
+function frame(t){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b3350');g.addColorStop(.6,'#7a6a86');g.addColorStop(1,'#d9a98f');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // rooftops
+ x.fillStyle='#1b1f33';x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=40){x.lineTo(i,H*.82-((Math.sin(i*.013)+Math.sin(i*.041+2))*H*.03)-(i%120<40?H*.05:0))}x.lineTo(W,H);x.fill();
+ x.fillStyle='#f0f2f8';x.fillRect(0,H*.93,W,H*.07);
+ for(let i=0;i<14;i++){const wx=(i*137%W),wy=H*.84+(i*53%H*.07)*0+(i*53%25);x.fillStyle='rgba(255,200,110,.8)';x.fillRect(wx,wy,6,8)}
+ for(const f of fl){f.y+=.3+f.z*1.2;f.x+=Math.sin(t/1500+f.p)*(.3+f.z*.5);if(f.y>H){f.y=-5;f.x=Math.random()*W}
+  x.fillStyle='rgba(255,255,255,'+(.4+f.z*.55)+')';x.beginPath();x.arc(f.x,f.y,.8+f.z*2.4,0,7);x.fill()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
