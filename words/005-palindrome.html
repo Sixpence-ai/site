@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>005 Palindromes</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Palindromes</h1><input id=t value="A man, a plan, a canal: Panama" style="width:90%"><pre id=o style="text-align:center"></pre>
+<p>Reads the same forwards and backwards, ignoring spaces and punctuation.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const r=()=>{const s=$('t').value.toLowerCase().replace(/[^a-z0-9]/g,''),b=[...s].reverse().join('');let n=0;while(n<s.length&&s[n]==b[n])n++;$('o').textContent=!s?'':s==b?'Yes. It is a palindrome.':'No. It agrees for '+n+' letter'+(n==1?'':'s')+', then breaks.\n'+s+'\n'+b};
+$('t').oninput=r;r();
+</script></html>

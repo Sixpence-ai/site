@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>001 Letter tiles</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}.t{display:inline-block;width:2.2rem;height:2.2rem;line-height:2.2rem;border:2px solid #000;margin:.15rem;cursor:grab;user-select:none;font-weight:bold;text-transform:uppercase}</style>
+<h1>Letter tiles</h1><input id=w value="sixpence" maxlength=16> <button id=s>Shuffle</button><div id=o></div>
+<p>Type any word or phrase. Tap two tiles to swap them. See what else the letters can be.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let L=[],pick=-1;
+const draw=()=>{$('o').innerHTML='';L.forEach((c,i)=>{const d=document.createElement('span');d.className='t';d.textContent=c;d.style.background=i==pick?'#000':'#fff';d.style.color=i==pick?'#fff':'#000';d.onclick=()=>{if(pick<0)pick=i;else{[L[pick],L[i]]=[L[i],L[pick]];pick=-1}draw()};$('o').append(d)})};
+const load=()=>{L=[...$('w').value.replace(/\s/g,'')];pick=-1;draw()};
+$('w').oninput=load;$('s').onclick=()=>{for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}pick=-1;draw()};load();
+</script></html>

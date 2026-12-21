@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>004 Cipher slider</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Cipher slider</h1><textarea id=t>Meet me at the old bridge</textarea><br><input id=k type=range min=0 max=25 value=3 style="width:80%"> <b id=kv>3</b><pre id=o></pre>
+<p>Slide to shift every letter along the alphabet. To decode, slide to 26 minus the number.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const r=()=>{const k=+$('k').value;$('kv').textContent=k;$('o').textContent=$('t').value.replace(/[a-z]/gi,c=>{const b=c<'a'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+k)%26+b)})};
+$('t').oninput=$('k').oninput=r;r();
+</script></html>

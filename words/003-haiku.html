@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>003 Haiku counter</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Haiku counter</h1><textarea id=t>An old silent pond
+A frog jumps into the pond
+Splash! Silence again</textarea><pre id=o></pre>
+<p>Counts syllables line by line (a rough guess; English is awkward). Aim for 5, 7, 5.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const syl=w=>{w=w.toLowerCase().replace(/[^a-z]/g,'');if(!w)return 0;if(w.length<=3)return 1;w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=w.match(/[aeiouy]{1,2}/g);return m?m.length:1};
+const r=()=>{$('o').textContent=$('t').value.split('\n').map((l,i)=>{const n=l.split(/\s+/).reduce((a,w)=>a+syl(w),0),t=[5,7,5][i];return n+(t?(n==t?' ✓':' (want '+t+')'):'')+'  '+l}).join('\n')};
+$('t').oninput=r;r();
+</script></html>

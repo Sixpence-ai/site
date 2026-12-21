@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>002 Acrostic</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Acrostic</h1><input id=w value="MORNING" maxlength=20><pre id=o></pre>
+<p>Type a word. Each letter starts a line; fill them in. Your lines stay in the boxes until you change the word.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);const r=()=>{$('o').innerHTML='';[...$('w').value.toUpperCase().replace(/[^A-Z]/g,'')].forEach(c=>{const d=document.createElement('div'),s=document.createElement('b'),i=document.createElement('input');s.textContent=c+' ';i.style.width='70%';d.append(s,i);$('o').append(d)})};
+$('w').oninput=r;r();
+</script></html>
