@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Window 10: meteors</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;right:10px;color:#889;font:11px Georgia,serif;opacity:.7}</style>
+<canvas id=c></canvas><small>Window 10, meteors. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;init&&init()}
+let init;
+let st,m=[],next=2000;
+init=()=>{st=Array.from({length:140},()=>[Math.random()*W,Math.random()*H*.8,Math.random()*6,Math.random()*1.5+.5])};
+addEventListener('resize',size);size();
+function frame(t){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02040c');g.addColorStop(1,'#101a30');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const s of st){x.fillStyle='rgba(255,255,255,'+(.3+.3*Math.sin(t/1300+s[2]))+')';x.fillRect(s[0],s[1],s[3],s[3])}
+ if(t>next){const a=.4+Math.random()*.5;m.push({x:Math.random()*W,y:Math.random()*H*.4,vx:Math.cos(a)*(3+Math.random()*3),vy:Math.sin(a)*(3+Math.random()*3),l:0,L:50+Math.random()*40});next=t+5000+Math.random()*15000}
+ for(const o of m){o.l++;o.x+=o.vx;o.y+=o.vy;const f=Math.sin(Math.PI*o.l/o.L);x.strokeStyle='rgba(255,255,255,'+f+')';x.lineWidth=1.5;x.beginPath();x.moveTo(o.x,o.y);x.lineTo(o.x-o.vx*10,o.y-o.vy*10);x.stroke()}
+ m=m.filter(o=>o.l<o.L);
+ x.fillStyle='#000';x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=15)x.lineTo(i,H*.9-Math.abs(Math.sin(i*.013))*H*.02-(i%90<10?H*.03:0));x.lineTo(W,H);x.fill();
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>

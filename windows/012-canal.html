@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Window 12: a canal at night</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;right:10px;color:#889;font:11px Georgia,serif;opacity:.7}</style>
+<canvas id=c></canvas><small>Window 12, a canal at night. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;init&&init()}
+let init;
+let bl;
+init=()=>{bl=Array.from({length:9},(_,i)=>({x:i/9*W+Math.random()*30,w:W/12*(.7+Math.random()*.6),h:H*(.15+Math.random()*.2),l:Array.from({length:6},()=>Math.random()<.5)}))};
+addEventListener('resize',size);size();
+function frame(t){
+ const hz=H*.55;x.fillStyle='#0b1020';x.fillRect(0,0,W,hz);
+ x.fillStyle='#0a1422';x.fillRect(0,hz,W,H-hz);
+ for(const b of bl){x.fillStyle='#141a2a';x.fillRect(b.x,hz-b.h,b.w,b.h);
+  b.l.forEach((on,i)=>{if(on){x.fillStyle='#f0c070';const wx=b.x+6+(i%3)*b.w/3.3,wy=hz-b.h+8+(i/3|0)*b.h/2.5;x.fillRect(wx,wy,b.w/6,b.h/6)}});
+  x.save();x.beginPath();x.rect(0,hz,W,H-hz);x.clip();
+  x.fillStyle='#0e1420';x.fillRect(b.x,hz,b.w,b.h);
+  for(let j=0;j<b.h;j+=2){const off=Math.sin(t/900+j*.07+b.x)*(1+j*.015);
+   b.l.forEach((on,i)=>{if(!on)return;const wy=8+(i/3|0)*b.h/2.5,wh=b.h/6;if(j>=wy&&j<wy+wh){x.fillStyle='rgba(240,192,112,'+(.4-j/b.h*.25)+')';x.fillRect(b.x+6+(i%3)*b.w/3.3+off,hz+b.h-j-2,b.w/6,2)}})}
+  x.restore()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
