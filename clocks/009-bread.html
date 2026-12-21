@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clock 9: bread</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;left:10px;right:10px;text-align:center;color:#99a;font-size:12px}</style>
+<canvas id=c></canvas><small>Dough in a bowl rises over twelve hours and is baked at noon and midnight. Size = hours since 00:00 or 12:00; the crust browns as it nears the next bake. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener("resize",size);size();
+function frame(){const d=new Date(),h=d.getHours()%12+d.getMinutes()/60,p=h/12;x.fillStyle='#e6d9bd';x.fillRect(0,0,W,H);
+ const cx=W/2,cy=H*.5,R=Math.min(W,H)*.28;x.fillStyle='#8a5a3a';x.beginPath();x.arc(cx,cy,R*1.15,0,Math.PI);x.fill();
+ const k=R*(.45+.65*p),col=p<.9?'hsl(40,50%,'+(85-p*10)+'%)':'hsl(30,60%,60%)';
+ x.fillStyle=p>.9?'#b9753a':col;x.beginPath();x.ellipse(cx,cy,k,k*.8,0,Math.PI,0);x.fill();
+ x.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<14;i++){x.beginPath();x.arc(cx+Math.sin(i*5)*k*.7,cy-Math.abs(Math.cos(i*3))*k*.6,3+i%3,0,7);x.fill()}
+ x.fillStyle='#5a4a3a';x.font='14px Georgia';x.textAlign='center';x.fillText(Math.floor(h)+' of 12 hours risen',cx,cy+R*1.15+30);
+ requestAnimationFrame(frame)}frame();
+</script>

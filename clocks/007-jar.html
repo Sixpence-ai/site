@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clock 7: jar of fireflies</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;left:10px;right:10px;text-align:center;color:#99a;font-size:12px}</style>
+<canvas id=c></canvas><small>A jar of sixty fireflies; one lights for every minute of the hour. They drift on their own. When the hour turns, they all go dark and start again. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener("resize",size);size();
+const F=Array.from({length:60},(_,i)=>({x:Math.random(),y:Math.random(),a:Math.random()*6,p:Math.random()*9}));
+function frame(){const d=new Date(),m=d.getMinutes(),t=Date.now();x.fillStyle='#0b1018';x.fillRect(0,0,W,H);
+ const jw=Math.min(W*.6,H*.55),jh=jw*1.25,jx=W/2-jw/2,jy=H/2-jh/2-10;
+ x.strokeStyle='#8ab';x.lineWidth=3;x.strokeRect(jx,jy,jw,jh);x.fillStyle='#456';x.fillRect(jx-6,jy-10,jw+12,10);
+ F.forEach((f,i)=>{f.a+=(Math.random()-.5)*.2;f.x+=Math.cos(f.a)*.0015;f.y+=Math.sin(f.a)*.0015;f.x=Math.min(.96,Math.max(.04,f.x));f.y=Math.min(.96,Math.max(.04,f.y));
+  const on=i<=m,px=jx+f.x*jw,py=jy+f.y*jh,a=on?(.6+.4*Math.sin(t/500+f.p)):.12;
+  const g=x.createRadialGradient(px,py,0,px,py,on?18:5);g.addColorStop(0,'rgba(220,255,140,'+a+')');g.addColorStop(1,'rgba(220,255,140,0)');x.fillStyle=g;x.fillRect(px-18,py-18,36,36)});
+ x.fillStyle='#99a';x.font='14px Georgia';x.textAlign='center';x.fillText(m+1+' of 60 lit',W/2,jy+jh+30);
+ requestAnimationFrame(frame)}frame();
+</script>
