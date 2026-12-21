@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>002 Waves</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Waves</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=waves.png href=#><button>Save PNG</button></a>
+<p><small>Stacked lines, each lifted by the same hidden hills. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function go(){x.fillStyle='#fff';x.fillRect(0,0,480,480);const P=[...Array(4)].map(()=>({a:Math.random()*40+10,f:Math.random()*.03+.005,p:Math.random()*9,fy:Math.random()*.02}));
+for(let y=40;y<460;y+=9){x.beginPath();for(let i=0;i<=480;i+=3){let h=0;P.forEach(q=>h+=q.a*Math.sin(i*q.f+q.p+y*q.fy));h*=Math.max(0,1-Math.abs(i-240)/260);const yy=y-Math.max(0,h);i?x.lineTo(i,yy):x.moveTo(i,yy)}
+x.lineTo(480,500);x.lineTo(0,500);x.closePath();x.fillStyle='#fff';x.fill();x.strokeStyle='#000';x.lineWidth=1.5;x.stroke()}
+document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>

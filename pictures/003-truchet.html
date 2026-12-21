@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>003 Tiles</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Tiles</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=tiles.png href=#><button>Save PNG</button></a>
+<p><small>Each tile is a pair of quarter-circles, turned at random. Click a tile to turn it. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),N=12,S=40;let g;
+const draw=()=>{x.fillStyle='#fff';x.fillRect(0,0,480,480);x.strokeStyle='#000';x.lineWidth=7;x.lineCap='round';
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=i*S,Y=j*S;x.beginPath();if(g[j][i]){x.arc(X,Y,S/2,0,1.5708);x.moveTo(X+S,Y+S/2);x.arc(X+S,Y+S,S/2,3.1416,4.7124)}else{x.arc(X+S,Y,S/2,1.5708,3.1416);x.moveTo(X+S/2,Y+S);x.arc(X,Y+S,S/2,4.7124,6.2832)}x.stroke()}
+document.getElementById('d').href=c.toDataURL()};
+const go=()=>{g=[...Array(N)].map(()=>[...Array(N)].map(()=>Math.random()<.5));draw()};
+c.onpointerdown=e=>{const b=c.getBoundingClientRect(),i=Math.floor((e.clientX-b.left)/b.width*N),j=Math.floor((e.clientY-b.top)/b.height*N);g[j][i]=!g[j][i];draw()};
+document.getElementById('n').onclick=go;go();
+</script></html>

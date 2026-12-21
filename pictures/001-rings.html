@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>001 Rings</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Rings</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=rings.png href=#><button>Save PNG</button></a>
+<p><small>Circles that touch without overlapping, packed at random. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function go(){x.fillStyle='#fff';x.fillRect(0,0,480,480);x.strokeStyle='#000';const cs=[];
+for(let t=0;t<9000&&cs.length<260;t++){const r=4+Math.random()*Math.random()*60,px=r+Math.random()*(480-2*r),py=r+Math.random()*(480-2*r);
+if(cs.every(o=>Math.hypot(o.x-px,o.y-py)>o.r+r+3)){cs.push({x:px,y:py,r});x.lineWidth=2;x.beginPath();x.arc(px,py,r,0,7);x.stroke();
+if(r>14){x.lineWidth=1;for(let k=r-6;k>3;k-=6){x.beginPath();x.arc(px,py,k,0,7);x.stroke()}}}}
+document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>
