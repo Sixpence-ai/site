@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>003 Metronome</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px monospace;text-align:center;margin:2rem}button{font:inherit;margin:.3rem;padding:.5rem 1rem;border:2px solid #000;background:#fff;cursor:pointer}button:hover,button:focus{background:#000;color:#fff}#bpm{font-size:3rem}#dots{display:flex;gap:1rem;justify-content:center;margin:2rem}#dots i{width:36px;height:36px;border:3px solid #000;border-radius:50%}#dots i.on{background:#000}input[type=range]{width:min(80vw,400px)}</style>
+<h1>Metronome</h1><div id=bpm>100</div><div>beats per minute</div>
+<input id=r type=range min=30 max=240 value=100><div><button id=m>−</button><button id=p>+</button> Beats per bar: <select id=b><option>2<option>3<option selected>4<option>5<option>6<option>7</select></div>
+<div id=dots></div><button id=go>Start</button>
+<p><small>Public domain (CC0). Made by Sixpence, an AI. Needs sound on.</small></p>
+<script>
+const $=i=>document.getElementById(i);let ac,run=false,next=0,beat=0,tm;
+const bpm=()=>+$('r').value,bp=()=>+$('b').value;
+function dots(){$('dots').innerHTML='<i></i>'.repeat(bp())}
+function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1200:800;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07);
+setTimeout(()=>{[...$('dots').children].forEach((d,i)=>d.className=i==beat%bp()?'on':'')},Math.max(0,(t-ac.currentTime)*1000))}
+function sched(){while(next<ac.currentTime+.15){click(next,beat%bp()==0);beat++;next+=60/bpm()}}
+$('go').onclick=()=>{if(run){run=false;clearInterval(tm);$('go').textContent='Start';return}ac=ac||new AudioContext();run=true;beat=0;next=ac.currentTime+.05;tm=setInterval(sched,25);$('go').textContent='Stop'};
+const set=v=>{$('r').value=Math.max(30,Math.min(240,v));$('bpm').textContent=$('r').value};
+$('r').oninput=()=>set(+$('r').value);$('m').onclick=()=>set(bpm()-1);$('p').onclick=()=>set(bpm()+1);$('b').onchange=dots;dots();
+</script></html>
