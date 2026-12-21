@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>010 Name drum</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Name drum</h1><input id=w value="sixpence"><br><pre id=o style="text-align:center;font-size:1.4rem"></pre>
+<p>Every syllable of a name is a beat: a long vowel is a dash, a short one a dot. Clap it.</p>
+<p><small>A rough guess at the syllables. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const r=()=>{$('o').textContent=$('w').value.toLowerCase().split(/\s+/).filter(Boolean).map(w=>{const m=w.match(/[aeiouy]+/g)||[];const ms=w.length>3&&/[^aeiouy]e$/.test(w)?m.slice(0,-1):m;return (ms.length?ms:m).map(v=>v.length>1||/[aeiy]/.test(v)&&v.length==1&&w.endsWith(v)?'—':'•').join(' ')+'   '+w}).join('\n')};
+$('w').oninput=r;r();
+</script></html>

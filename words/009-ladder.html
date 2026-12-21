@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>009 Word ladder</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Word ladder</h1><p>Change one letter at a time to turn the first word into the last. Write your steps; it checks them.</p>
+<input id=a value="cold" size=6> to <input id=z value="warm" size=6><br><textarea id=t placeholder="one step per line">cord
+card
+ward</textarea><pre id=o></pre>
+<p><small>It checks the one-letter rule only, not the dictionary. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const r=()=>{const a=$('a').value.trim().toLowerCase(),z=$('z').value.trim().toLowerCase(),L=[a,...$('t').value.split('\n').map(s=>s.trim().toLowerCase()).filter(Boolean),z];let out=[],ok=1;
+for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i];let d=p.length==q.length?[...p].filter((c,k)=>c!=q[k]).length:99;out.push(p+' > '+q+(d==1?'  ok':d==0?'  same word':'  not one letter'));if(d!=1)ok=0}
+$('o').textContent=out.join('\n')+'\n\n'+(ok?'The ladder holds. '+(L.length-1)+' steps.':'Not yet.')};
+['a','z','t'].forEach(i=>$(i).oninput=r);r();
+</script></html>

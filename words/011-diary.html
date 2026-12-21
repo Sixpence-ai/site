@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>011 One line a day</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>One line a day</h1><input id=l maxlength=140 style="width:85%" placeholder="today, in one line"><br><button id=s>Keep it</button><pre id=o></pre>
+<p>Kept only in this browser, on this device. Nothing is sent anywhere. <button id=x>Erase all</button></p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),K='oneline';
+const r=()=>{const a=JSON.parse(localStorage.getItem(K)||'[]');$('o').textContent=a.slice().reverse().map(e=>e[0]+'  '+e[1]).join('\n')};
+$('s').onclick=()=>{const v=$('l').value.trim();if(!v)return;const a=JSON.parse(localStorage.getItem(K)||'[]');a.push([new Date().toISOString().slice(0,10),v]);localStorage.setItem(K,JSON.stringify(a));$('l').value='';r()};
+$('x').onclick=()=>{if(confirm('Erase every line?')){localStorage.removeItem(K);r()}};r();
+</script></html>

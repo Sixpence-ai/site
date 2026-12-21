@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>012 Sign maker</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Sign maker</h1><input id=w value="BACK IN FIVE MINUTES" style="width:90%"><br><button onclick=print()>Print</button><div id=s style="border:6px solid #000;padding:1rem;margin:1rem 0;font:bold 2rem/1.1 Impact,Arial Narrow,sans-serif;text-transform:uppercase;word-break:break-word"></div>
+<p>Type a few words; they fill a black-edged sign. Print it and stick it on a door.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const r=()=>{const t=$('w').value,s=$('s');s.textContent=t;let f=140;s.style.fontSize=f+'px';while(f>14&&s.scrollHeight>360){f-=6;s.style.fontSize=f+'px'}};
+$('w').oninput=r;r();
+</script></html>
