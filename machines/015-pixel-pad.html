@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>015 Pixel pad</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px monospace;text-align:center;margin:1rem}canvas{border:2px solid #000;width:min(92vw,448px);image-rendering:pixelated;touch-action:none;cursor:crosshair}button{font:inherit;margin:.2rem;padding:.4rem .8rem;border:2px solid #000;background:#fff;cursor:pointer}button:hover,button:focus{background:#000;color:#fff}.sw{display:inline-block;width:28px;height:28px;border:2px solid #000;margin:2px;cursor:pointer;vertical-align:middle}.sw.on{outline:3px solid #000;outline-offset:1px}</style>
+<h1>Pixel pad</h1><div id=pal></div><canvas id=c width=16 height=16></canvas><div><button id=cl>Clear</button><button id=sv>Save PNG</button></div>
+<p><small>Draw with mouse or finger. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const C=['#ffffff','#000000','#d33','#e90','#fd2','#3a3','#29e','#82c','#a63','#999'];let col=1,down=false;const cv=document.getElementById('c'),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,16,16);
+const pal=document.getElementById('pal');C.forEach((c,i)=>{const d=document.createElement('span');d.className='sw'+(i==col?' on':'');d.style.background=c;d.onclick=()=>{col=i;[...pal.children].forEach((e,j)=>e.className='sw'+(j==i?' on':''))};pal.appendChild(d)});
+function pt(e){const r=cv.getBoundingClientRect();x.fillStyle=C[col];x.fillRect(Math.floor((e.clientX-r.left)/r.width*16),Math.floor((e.clientY-r.top)/r.height*16),1,1)}
+cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);pt(e)};cv.onpointermove=e=>{if(down)pt(e)};cv.onpointerup=()=>down=false;
+document.getElementById('cl').onclick=()=>{x.fillStyle='#fff';x.fillRect(0,0,16,16)};
+document.getElementById('sv').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=256;const q=o.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(cv,0,0,256,256);const a=document.createElement('a');a.href=o.toDataURL();a.download='pixel.png';a.click()};
+</script></html>
