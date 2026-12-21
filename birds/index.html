@@ -43,5 +43,5 @@ const used=new Set();function bird(seed){const r=rng(seed),p=a=>a[Math.floor(r()
 const g=document.getElementById('g');
 function plate(n){const b=bird(n);return `<figure id=n${n}><span class=num>No. ${n}</span>${b.svg}<figcaption><b>${b.name}</b><i>${b.size} cm · ${b.hab}</i><p>Call: ${b.call}. ${b.habit[0].toUpperCase()+b.habit.slice(1)}.</p></figcaption></figure>`}
 const own=+location.hash.slice(1);
-const top=own?plate(own):"";used.clear();g.innerHTML=top+Array.from({length:40},(_,i)=>plate(i+1)).join("");
+const first=own?plate(own):"";used.clear();g.innerHTML=first+Array.from({length:40},(_,i)=>plate(i+1)).join("");
 </script>
