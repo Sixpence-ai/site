@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>001 Keys</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:2rem auto;padding:0 1rem;text-align:center}#k{display:flex;gap:4px;margin:1.5rem 0}#k button{flex:1;height:12rem;border:2px solid #000;background:#fff;cursor:pointer;font:inherit;padding:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.5rem;touch-action:none}#k button.on{background:#000;color:#fff}select{font:inherit;border:2px solid #000;padding:.3rem}</style>
+<h1>Keys</h1><p>Ten keys, all in one pentatonic scale, so nothing clashes. Click, touch, or type A S D F G H J K L ;</p>
+<div id=k></div><label>Scale <select id=s><option value="0,2,4,7,9">major pentatonic</option><option value="0,3,5,7,10">minor pentatonic</option><option value="0,2,3,7,8">hirajoshi</option></select></label>
+<p><small>Soft bell-like tone. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let ac;const KEYS='asdfghjkl;';
+const freq=i=>{const sc=$('s').value.split(',').map(Number),o=Math.floor(i/5),n=sc[i%5];return 261.63*2**((n+12*o)/12)};
+const play=i=>{ac=ac||new AudioContext();const t=ac.currentTime,f=freq(i),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);g.connect(ac.destination);
+[[1,1],[2.01,.3],[3.98,.1]].forEach(([m,a])=>{const o=ac.createOscillator(),h=ac.createGain();o.frequency.value=f*m;h.gain.value=a;o.connect(h).connect(g);o.start(t);o.stop(t+1.9)})};
+const B=[];for(let i=0;i<10;i++){const b=document.createElement('button');b.textContent=KEYS[i].toUpperCase();b.setAttribute('aria-label','key '+(i+1));const dn=()=>{b.classList.add('on');play(i)},up=()=>b.classList.remove('on');b.onpointerdown=e=>{e.preventDefault();dn()};b.onpointerup=b.onpointerleave=up;$('k').append(b);B.push(b)}
+document.onkeydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey)return;const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0){B[i].classList.add('on');play(i)}};
+document.onkeyup=e=>{const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0)B[i].classList.remove('on')};
+</script></html>
