@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>001 Lights out</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:24rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:1rem 0}#g button{aspect-ratio:1;border:2px solid #000;background:#fff;cursor:pointer;padding:0}#g button.on{background:#000}#g button:focus-visible{outline:3px dashed #888;outline-offset:2px}button.n{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Lights out</h1><p>Press a square: it and its four neighbours flip. Turn them all off.</p>
+<div id=g></div><p id=m aria-live=polite></p><button class=n id=n>New puzzle</button>
+<p><small>Every puzzle is solvable. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let s,mv;
+const flip=(i,j)=>{for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b;if(x>=0&&x<5&&y>=0&&y<5)s[x][y]^=1}};
+const draw=()=>{$('g').textContent='';for(let i=0;i<5;i++)for(let j=0;j<5;j++){const b=document.createElement('button');b.className=s[i][j]?'on':'';b.setAttribute('aria-label','row '+(i+1)+' column '+(j+1)+(s[i][j]?' on':' off'));b.onclick=()=>{flip(i,j);mv++;draw();chk()};$('g').append(b)}};
+const chk=()=>{$('m').textContent=s.every(r=>!r.some(x=>x))?'All dark in '+mv+' moves.':mv+' moves'};
+const nw=()=>{s=Array.from({length:5},()=>Array(5).fill(0));do{for(let k=0;k<10;k++)flip(Math.random()*5|0,Math.random()*5|0)}while(s.every(r=>!r.some(x=>x)));mv=0;draw();chk()};
+$('n').onclick=nw;nw();
+</script></html>
