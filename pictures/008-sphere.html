@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>008 Sphere</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Sphere</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=picture.png href=#><button>Save PNG</button></a>
+<p><small>A ball drawn only with hatching, lit from a random side. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function go(){x.fillStyle='#fff';x.fillRect(0,0,480,480);const a=Math.random()*6.28,lx=Math.cos(a)*.7,ly=Math.sin(a)*.7,lz=.5,ln=Math.hypot(lx,ly,lz),R=190;x.strokeStyle='#000';x.lineWidth=1;
+for(let pass=0;pass<3;pass++){const ang=pass*.9+.3,ca=Math.cos(ang),sa=Math.sin(ang),thr=[.75,.5,.25][pass];
+for(let o=-R-R;o<R*2;o+=5){x.beginPath();let on=0;for(let t=-R;t<=R;t+=2){const px=ca*t-sa*o,py=sa*t+ca*o;if(px*px+py*py>=R*R){on=0;continue}const nz=Math.sqrt(1-(px*px+py*py)/R/R),l=(px/R*lx+py/R*ly+nz*lz)/ln;if(l<thr){if(!on){x.moveTo(240+px,240+py);on=1}else x.lineTo(240+px,240+py)}else on=0}x.stroke()}}
+x.lineWidth=2;x.beginPath();x.arc(240,240,R,0,7);x.stroke();
+document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>

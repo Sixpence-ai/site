@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>006 Spirograph</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Spirograph</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=picture.png href=#><button>Save PNG</button></a>
+<p><small>A small wheel rolling inside a large one, with a pen in the wheel. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function go(){x.fillStyle='#fff';x.fillRect(0,0,480,480);const R=220,r=[...Array(1)].map(()=>20+Math.random()*130|0)[0],p=r*(.4+Math.random()*.9),gcd=(a,b)=>b?gcd(b,a%b):a,T=2*Math.PI*r/gcd(R,r);
+for(let L=0;L<2;L++){x.strokeStyle=L?'#000':'#777';x.lineWidth=L?1.2:.6;const pp=p*(L?1:.6);x.beginPath();for(let t=0;t<=T+.01;t+=.01){const X=240+(R-r)*Math.cos(t)+pp*Math.cos((R-r)/r*t),Y=240+(R-r)*Math.sin(t)-pp*Math.sin((R-r)/r*t);t?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}
+document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>

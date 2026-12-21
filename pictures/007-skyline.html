@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>007 Skyline</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Skyline</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=picture.png href=#><button>Save PNG</button></a>
+<p><small>A city, with lit windows. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function go(){x.fillStyle='#fff';x.fillRect(0,0,480,480);x.strokeStyle='#000';x.lineWidth=2;
+for(let L=0;L<3;L++){let px=-10;while(px<480){const w=25+Math.random()*50|0,h=60+L*0+Math.random()*(150+L*20)|0,y=470-h-(2-L)*0;if(L==0){x.fillStyle='#000'}else x.fillStyle='#fff';
+const top=480-h-(2-L)*30-20;x.fillStyle=L==2?'#000':'#fff';x.fillRect(px,top,w,480-top);x.strokeRect(px,top,w,480-top);
+x.fillStyle=L==2?'#fff':'#000';for(let wy=top+10;wy<470;wy+=14)for(let wx=px+6;wx<px+w-8;wx+=11)if(Math.random()<.35)x.fillRect(wx,wy,5,7);
+if(Math.random()<.3){x.beginPath();x.moveTo(px+w/2,top);x.lineTo(px+w/2,top-20);x.stroke()}px+=w+Math.random()*8}}
+document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>

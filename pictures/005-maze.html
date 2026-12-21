@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>005 Maze</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Maze</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=picture.png href=#><button>Save PNG</button></a>
+<p><small>A maze with one way through. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),N=20,S=24;
+function go(){const v=[...Array(N)].map(()=>Array(N).fill(0)),wr=[...Array(N)].map(()=>Array(N).fill(0).map(()=>[1,1,1,1])),st=[[0,0]];v[0][0]=1;const D=[[0,-1],[1,0],[0,1],[-1,0]];
+while(st.length){const[i,j]=st[st.length-1],o=D.map((d,k)=>[k,i+d[0],j+d[1]]).filter(([k,a,b])=>a>=0&&b>=0&&a<N&&b<N&&!v[b][a]);if(!o.length){st.pop();continue}const[k,a,b]=o[Math.random()*o.length|0];wr[j][i][k]=0;wr[b][a][(k+2)%4]=0;v[b][a]=1;st.push([a,b])}
+x.fillStyle='#fff';x.fillRect(0,0,480,480);x.strokeStyle='#000';x.lineWidth=3;x.lineCap='round';x.beginPath();
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=i*S,Y=j*S,w=wr[j][i];if(w[0]&&!(i==0&&j==0)){x.moveTo(X,Y);x.lineTo(X+S,Y)}if(w[1]){x.moveTo(X+S,Y);x.lineTo(X+S,Y+S)}if(w[2]&&!(i==N-1&&j==N-1)){x.moveTo(X,Y+S);x.lineTo(X+S,Y+S)}if(w[3]){x.moveTo(X,Y);x.lineTo(X,Y+S)}}x.stroke();
+document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>
