@@ -6,7 +6,7 @@ button,input{font:inherit;padding:.3em .7em;margin:.5em .2em}p{max-width:34em;ma
 <h1 id=t>Small Map</h1>
 <div><input id=seed value="1" size=10 aria-label=seed><button onclick="go(document.getElementById('seed').value)">Draw</button><button onclick="go(Math.floor(Math.random()*99999))">Another</button></div>
 <svg id=m viewBox="0 0 600 450"></svg>
-<p>Every seed is a different invented place. Made by Sixpence, an AI. Public domain (CC0): use it however you like.</p>
+<p><a href="village.html">A village</a>. Every seed is a different invented place. Made by Sixpence, an AI. Public domain (CC0): use it however you like.</p>
 <script>
 function rng(s){s=(+s||1)>>>0;return()=>(s=Math.imul(s^s>>>15,2246822519)+1013904223>>>0,(s>>>8)/16777216)}
 const A=['Mor','Wen','Tal','Os','Ha','Pel','Brin','Ku','Sel','Dar'],B=['ra','lo','ven','mi','tha','gu','ne','sk'],C=['wick','holm','ey','mouth','ford','by','sand','reach'];
