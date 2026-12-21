@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>007 Round</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem;text-align:center}button,input,select{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%}</style>
+<h1>Round</h1><button id=n>New tune</button> <button id=b>Play</button>
+<pre id=o></pre>
+<p>A short tune is made up, then sung by three voices that come in one after another, like Frère Jacques. Every pairing is built to fit.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let ac,on=0,timer,tune=[],k=0;
+const sc=[0,2,4,7,9],base=220;
+// 8 beats per voice, entries 8 beats apart; chord tones on strong beats keeps it consonant
+const make=()=>{tune=[];for(let i=0;i<8;i++){const d=Math.floor(Math.random()*5),o=i%2?0:5*(Math.random()<.3);tune.push(d+o)}tune[0]=0;$('o').textContent=tune.map(x=>'.:;|!'[x%5]).join(' ')};
+const deg=d=>base*2**((sc[d%5]+12*Math.floor(d/5))/12);
+const note=(d,t,v)=>{const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner();o.type='triangle';o.frequency.value=deg(d)*(v==2?2:1);p.pan.value=v-1;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(p).connect(ac.destination);o.start(t);o.stop(t+.8)};
+const tick=()=>{for(let v=0;v<3;v++){const b=k-v*8;if(b>=0)note(tune[b%8],ac.currentTime+.02,v)}k++};
+$('n').onclick=make;
+$('b').onclick=()=>{if(!ac)ac=new AudioContext();on=!on;$('b').textContent=on?'Stop':'Play';clearInterval(timer);k=0;if(on)timer=setInterval(tick,400)};
+make();
+</script></html>

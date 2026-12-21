@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>009 Bells</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem;text-align:center}button,input,select{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%}</style>
+<h1>Bells</h1><div id=r></div>
+<p>Seven bells. Tap one, or press 1 to 7. Each has the uneven overtones of real metal, and rings a long time.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let ac;const sc=[0,2,4,7,9,12,14];
+const ring=i=>{if(!ac)ac=new AudioContext();const f=146.83*2**(sc[i]/12),t=ac.currentTime;[[1,.5,4],[2,.3,3],[2.76,.25,2],[5.4,.12,1.2],[8.93,.06,.6]].forEach(([m,a,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(a*.3,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.1)})};
+for(let i=0;i<7;i++){const b=document.createElement('button');b.textContent=i+1;b.style.cssText='width:'+(5-i*.4)+'rem;height:'+(5-i*.4)+'rem;border-radius:50%';b.onpointerdown=()=>ring(i);$('r').append(b)}
+onkeydown=e=>{const n=+e.key;if(n>=1&&n<=7&&!e.repeat)ring(n-1)};
+</script></html>
