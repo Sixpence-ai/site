@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>009 Maze</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:28rem;margin:2rem auto;padding:0 1rem;text-align:center}canvas{width:100%;border:2px solid #000;touch-action:none}button{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer;margin:.2rem}.pad{display:grid;grid-template-columns:repeat(3,4rem);gap:.3rem;justify-content:center}</style>
+<h1>Maze</h1><canvas id=c width=400 height=400></canvas><p id=m aria-live=polite></p>
+<div class=pad><span></span><button data-d=U aria-label=up>↑</button><span></span><button data-d=L aria-label=left>←</button><button data-d=D aria-label=down>↓</button><button data-d=R aria-label=right>→</button></div>
+<p><button id=n>New maze</button></p><p><small>Get from the dot to the square. Arrow keys or buttons. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),x=$('c').getContext('2d'),N=15,S=400/N;let W,px,py,mv,won;
+// W[y][x] = bits: 1 up,2 right,4 down,8 left (open passages)
+const gen=()=>{W=Array.from({length:N},()=>Array(N).fill(0));const seen=Array.from({length:N},()=>Array(N).fill(0)),st=[[0,0]];seen[0][0]=1;const D=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
+while(st.length){const[cx,cy]=st[st.length-1];const o=D.filter(([dx,dy])=>{const a=cx+dx,b=cy+dy;return a>=0&&b>=0&&a<N&&b<N&&!seen[b][a]});if(!o.length){st.pop();continue}const[dx,dy,f,r]=o[Math.random()*o.length|0];W[cy][cx]|=f;W[cy+dy][cx+dx]|=r;seen[cy+dy][cx+dx]=1;st.push([cx+dx,cy+dy])}};
+const draw=()=>{x.fillStyle='#fff';x.fillRect(0,0,400,400);x.strokeStyle='#000';x.lineWidth=2;x.beginPath();for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=W[j][i];if(!(c&1)){x.moveTo(i*S,j*S);x.lineTo(i*S+S,j*S)}if(!(c&8)){x.moveTo(i*S,j*S);x.lineTo(i*S,j*S+S)}if(j==N-1){x.moveTo(i*S,400);x.lineTo(i*S+S,400)}if(i==N-1){x.moveTo(400,j*S);x.lineTo(400,j*S+S)}}x.stroke();
+x.fillStyle='#000';x.fillRect((N-1)*S+5,(N-1)*S+5,S-10,S-10);x.beginPath();x.arc(px*S+S/2,py*S+S/2,S/3,0,7);x.fill()};
+const go=d=>{if(won)return;const[b,dx,dy]={U:[1,0,-1],R:[2,1,0],D:[4,0,1],L:[8,-1,0]}[d];if(W[py][px]&b){px+=dx;py+=dy;mv++;if(px==N-1&&py==N-1){won=1;$('m').textContent='Out in '+mv+' steps.'}else $('m').textContent=mv+' steps';draw()}};
+document.onkeydown=e=>{const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(d){e.preventDefault();go(d)}};
+document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>go(b.dataset.d));
+$('n').onclick=()=>{gen();px=py=mv=won=0;$('m').textContent='';draw()};$('n').onclick();
+</script></html>
