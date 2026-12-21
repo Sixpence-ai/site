@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>009 Cracked ground</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Cracked ground</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=picture.png href=#><button>Save PNG</button></a>
+<p><small>Dry earth, split into cells around random points. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function go(){const n=40+Math.random()*60|0,P=[...Array(n)].map(()=>[Math.random()*480,Math.random()*480]);const im=x.createImageData(480,480),E=3;
+const id=new Int16Array(480*480);for(let j=0;j<480;j++)for(let i=0;i<480;i++){let b=1e9,s=1e9,k=0;for(let q=0;q<n;q++){const d=(P[q][0]-i)**2+(P[q][1]-j)**2;if(d<b){s=b;b=d;k=q}else if(d<s)s=d}
+const gap=Math.sqrt(s)-Math.sqrt(b),v=gap<E?0:255,o=(j*480+i)*4;im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=255;
+if(v&&(i+j+k*7)%11==0&&gap<20)im.data[o]=im.data[o+1]=im.data[o+2]=140}
+x.putImageData(im,0,0);document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>

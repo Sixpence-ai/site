@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>012 Weave</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Weave</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=picture.png href=#><button>Save PNG</button></a>
+<p><small>Rings that pass over and under one another, like a chain mail of rope. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function go(){x.fillStyle='#fff';x.fillRect(0,0,480,480);const N=5+Math.random()*4|0,S=440/N,R=S*.62,o=20+S/2,h=.2,t=Math.acos(S/2/R);x.lineCap='butt';
+const ring=(cx,cy,a0,a1)=>{x.beginPath();x.arc(cx,cy,R,a0,a1);x.strokeStyle='#fff';x.lineWidth=14;x.stroke();x.strokeStyle='#000';x.lineWidth=7;x.stroke()};
+const arc=(cx,cy,a)=>ring(cx,cy,a-h,a+h);
+for(let j=0;j<N;j++)for(let i=0;i<N;i++)ring(o+i*S,o+j*S,0,6.3);
+const P=Math.PI,f=t=>t;const ph=Math.asin(S/2/R);
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const cx=o+i*S,cy=o+j*S;
+if(i<N-1){arc(cx,cy,-t);arc(cx+S,cy,P-t)}
+if(j<N-1){arc(cx,cy,ph);arc(cx,cy+S,-(P-ph))}}
+document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>

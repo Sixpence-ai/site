@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>011 Constellations</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Constellations</h1><canvas id=c width=480 height=480 style="background:#000"></canvas><br><button id=n>Again</button> <a id=d download=picture.png href=#><button>Save PNG</button></a>
+<p><small>Stars scattered, near ones joined by thin lines. Click to add a star. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let S;
+const draw=()=>{x.fillStyle='#000';x.fillRect(0,0,480,480);x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=1;
+S.forEach((a,i)=>{S.forEach((b,j)=>{if(j>i&&Math.hypot(a.x-b.x,a.y-b.y)<70&&((i*31+j*17)%5<2)){x.globalAlpha=.6;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}})});x.globalAlpha=1;
+S.forEach(a=>{x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill();if(a.r>2){x.beginPath();x.moveTo(a.x-a.r*3,a.y);x.lineTo(a.x+a.r*3,a.y);x.moveTo(a.x,a.y-a.r*3);x.lineTo(a.x,a.y+a.r*3);x.stroke()}});document.getElementById('d').href=c.toDataURL()};
+const go=()=>{S=[...Array(70)].map(()=>({x:Math.random()*460+10,y:Math.random()*460+10,r:Math.random()<.12?2.6:1+Math.random()*1.2}));draw()};
+c.onpointerdown=e=>{const b=c.getBoundingClientRect();S.push({x:(e.clientX-b.left)/b.width*480,y:(e.clientY-b.top)/b.height*480,r:2.4});draw()};
+document.getElementById('n').onclick=go;go();
+</script></html>

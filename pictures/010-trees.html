@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>010 Trees</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:1.5rem auto;padding:0 1rem;text-align:center}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem 1rem;cursor:pointer;margin:.3rem}canvas{border:2px solid #000;max-width:100%;touch-action:none}</style>
+<h1>Trees</h1><canvas id=c width=480 height=480></canvas><br><button id=n>Again</button> <a id=d download=picture.png href=#><button>Save PNG</button></a>
+<p><small>A tree that grows by splitting itself again and again. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function go(){x.fillStyle='#fff';x.fillRect(0,0,480,480);x.strokeStyle='#000';x.lineCap='round';const sp=.25+Math.random()*.45,sh=.68+Math.random()*.12,lean=(Math.random()-.5)*.3;
+const br=(X,Y,a,l,d)=>{if(d==0||l<3)return;const X2=X+Math.sin(a)*l,Y2=Y-Math.cos(a)*l;x.lineWidth=d*.9;x.beginPath();x.moveTo(X,Y);x.lineTo(X2,Y2);x.stroke();
+br(X2,Y2,a-sp+lean+(Math.random()-.5)*.2,l*sh,d-1);br(X2,Y2,a+sp+lean+(Math.random()-.5)*.2,l*sh,d-1);if(d<4&&Math.random()<.4){x.beginPath();x.arc(X2,Y2,3,0,7);x.stroke()}};
+br(240,470,0,95,10);x.lineWidth=2;x.beginPath();x.moveTo(0,470);x.lineTo(480,470);x.stroke();
+document.getElementById('d').href=c.toDataURL()}
+document.getElementById('n').onclick=go;go();
+</script></html>
