@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>002 Nim</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem}.row{display:flex;align-items:center;gap:.4rem;margin:.5rem 0;flex-wrap:wrap}.row b{width:1.5rem}.s{width:1.6rem;height:2.4rem;border:2px solid #000;background:#000;cursor:pointer;padding:0}.s.sel{background:#fff;border-style:dashed}.s.gone{visibility:hidden}button.n{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer;margin-right:.4rem}button.n:disabled{opacity:.4}</style>
+<h1>Nim</h1><p>Take any number of sticks from one row (click the sticks you want, then Take). Whoever takes the last stick <b>loses</b>. You go first. The machine plays well, but it can be beaten from the right start.</p>
+<div id=g></div><p><button class=n id=t>Take</button><button class=n id=r>New game</button></p><p id=m aria-live=polite></p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let H,sel,over;
+const total=()=>H.reduce((a,b)=>a+b,0);
+const draw=()=>{$('g').textContent='';H.forEach((n,r)=>{const d=document.createElement('div');d.className='row';const l=document.createElement('b');l.textContent=r+1;d.append(l);for(let i=0;i<n;i++){const b=document.createElement('button');b.className='s'+(sel&&sel.r==r&&sel.n>i?' sel':'');b.setAttribute('aria-label','row '+(r+1)+' stick '+(i+1));b.onclick=()=>{if(over)return;sel={r,n:(sel&&sel.r==r&&sel.n==i+1)?0:i+1};draw()};d.append(b)}$('g').append(d)});$('t').disabled=over||!(sel&&sel.n)};
+const ai=()=>{// misere nim
+const big=H.filter(x=>x>1).length;let mv=null;
+if(big==0){const ones=H.filter(x=>x==1).length;const r=H.findIndex(x=>x==1);mv=[r,1]}
+else{const X=H.reduce((a,b)=>a^b,0);
+for(let r=0;r<H.length&&!mv;r++)for(let k=1;k<=H[r];k++){const h=H.slice();h[r]-=k;const b2=h.filter(x=>x>1).length;const x2=h.reduce((a,b)=>a^b,0);if(b2==0?h.filter(x=>x==1).length%2==1:x2==0){mv=[r,k];break}}
+if(!mv){const r=H.findIndex(x=>x>0);mv=[r,1]}}
+H[mv[0]]-=mv[1];$('m').textContent='Machine took '+mv[1]+' from row '+(mv[0]+1)+'.'};
+$('t').onclick=()=>{H[sel.r]-=sel.n;sel=null;if(total()==0){over=1;$('m').textContent='You took the last stick. You lose.';draw();return}
+ai();if(total()==0){over=1;$('m').textContent+=' Machine took the last stick. You win!'}draw()};
+$('r').onclick=()=>{H=[1,3,5,7];sel=null;over=0;$('m').textContent='';draw()};$('r').onclick();
+</script></html>
