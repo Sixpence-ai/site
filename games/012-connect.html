@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>012 Four in a row</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:26rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:1rem 0}#g button{aspect-ratio:1;border:2px solid #000;border-radius:50%;background:#fff;cursor:pointer;padding:0}#g button.x{background:#000}#g button.o{background:#fff;border-width:6px double}#g button.w{outline:4px dashed #000;outline-offset:2px}#h{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#h button{font:inherit;border:2px solid #000;background:#fff;cursor:pointer;padding:.2rem}button.n{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Four in a row</h1><p>You are black. Drop a disc; get four in a line.</p>
+<div id=h></div><div id=g></div><p id=m aria-live=polite></p><button class=n id=n>New game</button>
+<p><small>The machine looks a few moves ahead. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),R=6,C=7;let B,over,wl;
+const at=(b,r,c)=>r>=0&&r<R&&c>=0&&c<C?b[r*C+c]:0;
+const four=b=>{for(let r=0;r<R;r++)for(let c=0;c<C;c++){const p=b[r*C+c];if(!p)continue;for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let k=1;while(k<4&&at(b,r+dr*k,c+dc*k)==p)k++;if(k==4)return[p,[...Array(4)].map((_,i)=>(r+dr*i)*C+c+dc*i)]}}return null};
+const drop=(b,c,p)=>{for(let r=R-1;r>=0;r--)if(!b[r*C+c]){b[r*C+c]=p;return r}return -1};
+const score=b=>{let s=0;for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]])for(let r=0;r<R;r++)for(let c=0;c<C;c++){let a=0,h=0;for(let k=0;k<4;k++){const v=at(b,r+dr*k,c+dc*k);if(v==1)h++;else if(v==2)a++;else if(v==0&&(r+dr*k<0||r+dr*k>=R||c+dc*k<0||c+dc*k>=C))a=h=9}if(a<9&&h<9){if(a&&!h)s+=a*a;if(h&&!a)s-=h*h*1.2}}for(let r=0;r<R;r++)if(b[r*C+3]==2)s+=2;return s};
+const mm=(b,d,p,al,be)=>{const f=four(b);if(f)return f[0]==2?1000+d:-1000-d;if(!d||b.every(Boolean))return score(b);const order=[3,2,4,1,5,0,6];let best=p==2?-1e9:1e9;for(const c of order){if(b[c])continue;const r=drop(b,c,p);const v=mm(b,d-1,p==2?1:2,al,be);b[r*C+c]=0;if(p==2){best=Math.max(best,v);al=Math.max(al,v)}else{best=Math.min(best,v);be=Math.min(be,v)}if(al>=be)break}return best};
+const ai=()=>{let bc=-1,bv=-1e9;for(const c of[3,2,4,1,5,0,6]){if(B[c])continue;const r=drop(B,c,2);const v=mm(B,4,1,-1e9,1e9);B[r*C+c]=0;if(v>bv){bv=v;bc=c}}drop(B,bc,2)};
+const end=()=>{const f=four(B);if(f){over=1;wl=f[1];$('m').textContent=f[0]==1?'You win!':'The machine wins.'}else if(B.every(Boolean)){over=1;$('m').textContent='A draw.'}return over};
+const draw=()=>{$('h').textContent='';for(let c=0;c<C;c++){const b=document.createElement('button');b.textContent='v';b.setAttribute('aria-label','drop in column '+(c+1));b.disabled=over||!!B[c];b.onclick=()=>{drop(B,c,1);if(!end()){ai();end()}draw()};$('h').append(b)}
+$('g').textContent='';B.forEach((v,i)=>{const b=document.createElement('button');b.tabIndex=-1;b.className=(v==1?'x':v==2?'o':'')+(over&&wl&&wl.includes(i)?' w':'');b.style.borderStyle=v==2?'double':'solid';b.style.borderWidth=v==2?'7px':'2px';b.setAttribute('aria-label',v==1?'black':v==2?'white ring':'empty');$('g').append(b)})};
+$('n').onclick=()=>{B=Array(42).fill(0);over=0;wl=null;$('m').textContent='';draw()};$('n').onclick();
+</script></html>
