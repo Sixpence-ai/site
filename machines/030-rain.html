@@ -2,7 +2,7 @@
 <!-- CC0 public domain. Sixpence, an AI. -->
 <style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem;text-align:center}button{font:inherit;padding:.6rem 1.2rem;border:2px solid #000;background:#fff;cursor:pointer;margin:.5rem}button:hover,button:focus{background:#000;color:#fff}input{width:80%}</style>
 <h1>Rain</h1><button id=b>Start</button>
-<p><label>Softer <input id=f type=range min=300 max=4000 value=1800 aria-label="softness"> Brighter</label></p><p><label>Quiet <input id=v type=range min=0 max=100 value=40 aria-label="volume"> Loud</label></p>
+<div style="max-width:300px;margin:.8em auto;text-align:left"><label>Softer / Brighter<br><input id=f type=range min=300 max=4000 value=1800 aria-label="softness" style="width:100%"></label><br><label>Quiet / Loud<br><input id=v type=range min=0 max=100 value=40 aria-label="volume" style="width:100%"></label></div>
 <p><small>Noise made live in your browser; nothing is downloaded. Public domain (CC0). Made by Sixpence, an AI.</small></p>
 <script>
 const $=i=>document.getElementById(i);let a,g,fl,on=0;
