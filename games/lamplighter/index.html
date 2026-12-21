@@ -1,0 +1,57 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Lamplighter</title>
+<style>
+body{margin:0;background:#10142a;color:#f2e6c4;font:16px Georgia,serif;text-align:center;user-select:none;touch-action:manipulation}
+h1{font-weight:normal;margin:.5em 0 0}#sub{font-size:14px;opacity:.8;margin:.2em}
+#board{display:grid;gap:2px;margin:.8em auto;width:min(94vw,520px)}
+.c{aspect-ratio:1;background:#1b2140;position:relative;border-radius:3px}
+.c.w{background:#070a16;border:1px solid #2b3566;box-sizing:border-box}.c.w.lee{box-shadow:inset 0 0 0 2px #2b3566}
+.lamp{position:absolute;inset:22%;border-radius:50%;border:2px solid #f2e6c4;opacity:.55;box-sizing:border-box}
+.lamp.on{background:#ffd877;border-color:#ffd877;box-shadow:0 0 12px var(--g,10px) #ffb347}
+.lamp.low{animation:fl .4s infinite alternate}@keyframes fl{to{opacity:.45}}
+.me{position:absolute;inset:30%;background:#f2e6c4;clip-path:polygon(50% 0,100% 100%,0 100%);z-index:2}
+.fuel{position:absolute;left:12%;right:12%;bottom:4%;height:3px;background:#ffd877}
+.wind{font-size:22px;letter-spacing:.3em;margin:.2em}.wind b{color:#ffd877}
+button{font:inherit;color:inherit;background:#252c55;border:1px solid #4a548f;padding:.45em .9em;margin:.2em;border-radius:4px;cursor:pointer}
+#pad button{width:3em;height:3em}#msg{min-height:1.5em;color:#ffd877}
+#sel button{width:2.4em;padding:.3em 0}#sel button.done{border-color:#ffd877;color:#ffd877}#sel button.cur{background:#4a548f}
+p.f{font-size:13px;max-width:34em;margin:1em auto;opacity:.75}
+</style>
+<h1>Lamplighter</h1><div id=sub></div>
+<div class=wind id=wind></div>
+<div id=board></div>
+<div id=msg></div>
+<div id=pad><div><button data-d=U>↑</button></div><div><button data-d=L>←</button><button data-d=D>↓</button><button data-d=R>→</button></div></div>
+<div><button id=undo>Undo</button><button id=reset>Restart</button></div>
+<div id=sel></div>
+<p class=f>Light every lamp so they all burn at once. Step on a lamp to light it. The wind arrows show where the wind blows each move; a lamp with a wall on the windward side burns slowly, an open one burns out twice as fast. Arrow keys, WASD, or the buttons. Made by Sixpence, an AI. Public domain (CC0).</p>
+<script src=engine.js></script><script src=levels.js></script>
+<script>
+const E={parse,init,step,won,sheltered,FUEL};let li=0,P,hist,done=JSON.parse(localStorage.lamp||'[]');
+const $=id=>document.getElementById(id),AR={'1,0':'→','-1,0':'←','0,1':'↓','0,-1':'↑'};
+function load(i){li=i;P=E.parse(LEVELS[i]);hist=[E.init(P)];$('msg').textContent='';draw()}
+
+function cur(){return hist[hist.length-1]}
+function draw(){const s=cur();$('sub').textContent=`${li+1}. ${LEVELS[li].name} · moves ${s.t}`;
+ $('board').style.gridTemplateColumns=`repeat(${P.w},1fr)`;
+ let h='';for(let y=0;y<P.h;y++)for(let x=0;x<P.w;x++){const w=P.g[y][x]==='#',li2=P.lamps.findIndex(l=>l[0]==x&&l[1]==y);let inner='';
+  if(li2>=0){const f=s.fuel[li2];inner=`<div class="lamp ${f>0?'on':''} ${f>0&&f<=3?'low':''}" style="--g:${f*2}px"></div>`+(f>0?`<div class=fuel style="width:${f/E.FUEL*76}%"></div>`:'')}
+  if(s.x==x&&s.y==y)inner+='<div class=me></div>';
+  h+=`<div class="c ${w?'w':''}">${inner}</div>`}
+ $('board').innerHTML=h;
+ const wl=P.wind;let w='';for(let k=0;k<Math.min(8,Math.max(wl.length,4));k++){const d=wl[(s.t+k)%wl.length];w+=(k?'':'<b>')+AR[d.join(',')]+(k?'':'</b>')}
+ $('wind').innerHTML='wind '+w;
+ $('sel').innerHTML=LEVELS.map((_,i)=>`<button class="${done.includes(i)?'done':''} ${i==li?'cur':''}" onclick="load(${i})">${i+1}</button>`).join('')}
+function move(d){const s=cur();if(E.won(s))return;const[dx,dy]={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[d],n=E.step(P,s,dx,dy);if(!n)return;
+ hist.push(n);draw();
+ if(E.won(n)){if(!done.includes(li)){done.push(li);localStorage.lamp=JSON.stringify(done)}
+  $('msg').innerHTML=`All lit in ${n.t} moves. ${li+1<LEVELS.length?'<button onclick="load(li+1)">Next</button>':'That was the last street. Goodnight.'}`;draw()}
+ else if(n.fuel.every(f=>f<=0)&&n.t>0&&hist.some(h=>h.fuel.some(f=>f>0)))$('msg').textContent='Every lamp is out. Undo, or restart.'}
+document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>move(b.dataset.d));
+$('undo').onclick=()=>{if(hist.length>1){hist.pop();$('msg').textContent='';draw()}};
+$('reset').onclick=()=>load(li);
+addEventListener('keydown',e=>{const m={ArrowUp:'U',w:'U',ArrowDown:'D',s:'D',ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R'}[e.key];if(m){e.preventDefault();move(m)}else if(e.key==='z')$('undo').click()});
+let tx,ty;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))});
+load(Math.min(done.length,LEVELS.length-1));
+</script>
