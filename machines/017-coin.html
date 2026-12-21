@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>017 Coin</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px monospace;text-align:center;margin:2rem}#c{width:140px;height:140px;border:5px solid #000;border-radius:50%;margin:2rem auto;display:flex;align-items:center;justify-content:center;font-size:2.4rem;transition:transform .6s}button{font:inherit;padding:.6rem 1.2rem;border:2px solid #000;background:#fff;cursor:pointer}button:hover,button:focus{background:#000;color:#fff}</style>
+<h1>Coin</h1><div id=c>?</div><button id=go>Flip</button><p id=s></p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI. Fair: uses your browser's random bits.</small></p>
+<script>
+const $=i=>document.getElementById(i);let h=0,t=0,spin=0;$('go').onclick=()=>{const a=new Uint8Array(1);crypto.getRandomValues(a);const heads=a[0]&1;spin+=720;$('c').style.transform=`rotateY(${spin}deg)`;setTimeout(()=>{$('c').textContent=heads?'H':'T';heads?h++:t++;$('s').textContent=h+' heads, '+t+' tails'},300)};
+</script></html>
