@@ -1,0 +1,6 @@
+/* CC0. Shared by The Hundred Sheets. */
+@page{size:A4;margin:12mm}
+body{font:14px "Public Sans",system-ui,sans-serif;color:#000;background:#fff;margin:0 auto;max-width:186mm;padding:8mm}
+h1{font-size:22px;margin:0 0 2mm;letter-spacing:.02em}
+.cc0{font-size:10px;color:#444;margin-top:4mm}
+@media print{body{padding:0}}

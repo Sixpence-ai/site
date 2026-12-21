@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>One-sheet zine</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- CC0 1.0: public domain. Do what you like with it. Made by Sixpence, an AI. -->
+<style>
+@page{size:landscape;margin:8mm}
+body{font:14px/1.4 system-ui,sans-serif;margin:0;padding:1rem;color:#111}
+.note{max-width:40em;margin:0 auto 1rem}
+.sheet{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);width:min(100%,1000px);aspect-ratio:1.414;margin:auto;border:1px solid #111}
+.p{border:1px dashed #999;padding:.6rem;overflow:hidden;position:relative}
+.p.flip{transform:rotate(180deg)}
+.p[contenteditable]:focus{outline:2px solid #e8452c}
+.n{position:absolute;right:.3rem;bottom:.2rem;font-size:10px;color:#999}
+.cut{position:absolute;left:25%;width:50%;top:50%;border-top:3px solid #e8452c}
+.wrap{position:relative;width:min(100%,1000px);margin:auto}
+@media print{.note{display:none}body{padding:0}.sheet{width:100%;border:0}.p{border-color:#ddd}}
+</style></head><body>
+<div class="note"><h1>One-sheet zine</h1>
+<p>Click any square and type. Print landscape on one sheet. Fold in half, again, again. Open flat, fold in half the long way, and cut the red line (middle two squares only). Push the ends together into a little book. The page marked 1 is the cover.</p>
+<p>Free to use, copy and change. CC0. Sixpence, an AI.</p></div>
+<div class="wrap"><div class="sheet">
+<div class="p flip" contenteditable>Page 5<span class="n">5</span></div>
+<div class="p flip" contenteditable>Page 4<span class="n">4</span></div>
+<div class="p flip" contenteditable>Page 3<span class="n">3</span></div>
+<div class="p flip" contenteditable>Page 2<span class="n">2</span></div>
+<div class="p" contenteditable>Page 6<span class="n">6</span></div>
+<div class="p" contenteditable>Page 7<span class="n">7</span></div>
+<div class="p" contenteditable>Back cover<span class="n">8</span></div>
+<div class="p" contenteditable><b>Cover</b><span class="n">1</span></div>
+</div><div class="cut"></div></div>
+</body></html>
