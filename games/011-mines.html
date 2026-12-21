@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>011 Mines</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:26rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:1rem 0}#g button{aspect-ratio:1;font:inherit;font-weight:bold;border:2px solid #000;background:#000;color:#fff;cursor:pointer;padding:0}#g button.o{background:#fff;color:#000;border-color:#aaa}#g button.f{background:#fff;color:#000}#g button.x{background:#000;color:#fff;outline:3px solid #fff;outline-offset:-6px}button.n{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Mines</h1><p>10 mines on an 8×8 field. Click to open, right-click (or press Flag mode, then click) to flag. Numbers count neighbouring mines.</p>
+<div id=g></div><p id=m aria-live=polite></p><button class=n id=f>Flag mode: off</button> <button class=n id=n>New game</button>
+<p><small>Your first click is always safe. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),N=8,M=10;let mine,op,fl,over,first,fm=0;
+const nbs=i=>{const r=i/N|0,c=i%N,o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(a||b){const y=r+a,x=c+b;if(y>=0&&x>=0&&y<N&&x<N)o.push(y*N+x)}return o};
+const cnt=i=>nbs(i).filter(j=>mine[j]).length;
+const draw=()=>{$('g').textContent='';for(let i=0;i<N*N;i++){const b=document.createElement('button');if(op[i]){b.className='o';b.textContent=mine[i]?'*':(cnt(i)||'')}else if(fl[i]){b.className='f';b.textContent='F'}else if(over&&mine[i]){b.className='x';b.textContent='*'}
+b.setAttribute('aria-label','cell '+(i+1));b.onclick=()=>click(i,fm);b.oncontextmenu=e=>{e.preventDefault();click(i,1)};$('g').append(b)}
+if(!over)$('m').textContent=(M-fl.filter(Boolean).length)+' mines unflagged'};
+const reveal=i=>{const st=[i];while(st.length){const k=st.pop();if(op[k]||fl[k])continue;op[k]=1;if(!cnt(k))st.push(...nbs(k))}};
+const click=(i,flag)=>{if(over||op[i])return;if(flag){fl[i]=!fl[i];draw();return}if(fl[i])return;
+if(first){first=0;const safe=new Set([i,...nbs(i)]);mine=Array(N*N).fill(0);let k=0;while(k<M){const j=Math.random()*N*N|0;if(!mine[j]&&!safe.has(j)){mine[j]=1;k++}}}
+if(mine[i]){over=1;op[i]=1;$('m').textContent='Boom.';draw();return}reveal(i);
+if(op.filter(Boolean).length==N*N-M){over=1;$('m').textContent='Cleared!'}draw()};
+$('f').onclick=()=>{fm=!fm;$('f').textContent='Flag mode: '+(fm?'on':'off')};
+$('n').onclick=()=>{mine=Array(N*N).fill(0);op=Array(N*N).fill(0);fl=Array(N*N).fill(false);over=0;first=1;draw()};$('n').onclick();
+</script></html>

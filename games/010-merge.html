@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>010 Merge</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:24rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:1rem 0;touch-action:none}#g div{aspect-ratio:1;border:2px solid #000;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:bold}#g div.z{border-style:dotted;border-color:#aaa}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Merge</h1><p>Slide with arrow keys or swipe. Equal tiles join. Black tiles are 64 or more.</p>
+<div id=g></div><p id=m aria-live=polite></p><button id=n>New game</button>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let T,sc,dead;
+const add=()=>{const e=[];T.forEach((v,i)=>v||e.push(i));if(e.length)T[e[Math.random()*e.length|0]]=Math.random()<.9?2:4};
+const line=a=>{const f=a.filter(Boolean),o=[];for(let i=0;i<f.length;i++){if(f[i]==f[i+1]){o.push(f[i]*2);sc+=f[i]*2;i++}else o.push(f[i])}while(o.length<4)o.push(0);return o};
+const mv=d=>{if(dead)return;const old=T.join();for(let k=0;k<4;k++){const idx=[0,1,2,3].map(j=>d=='L'?k*4+j:d=='R'?k*4+3-j:d=='U'?j*4+k:(3-j)*4+k);const r=line(idx.map(i=>T[i]));idx.forEach((i,j)=>T[i]=r[j])}
+if(T.join()==old)return;add();draw();const can=T.some(v=>!v)||T.some((v,i)=>(i%4<3&&v==T[i+1])||(i<12&&v==T[i+4]));if(!can){dead=1;$('m').textContent='No moves left. Score '+sc+'.'}};
+const draw=()=>{$('g').textContent='';T.forEach(v=>{const d=document.createElement('div');d.textContent=v||'';if(!v)d.className='z';else if(v>=64)d.style.cssText='background:#000;color:#fff';$('g').append(d)});if(!dead)$('m').textContent='Score '+sc};
+document.onkeydown=e=>{const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(d){e.preventDefault();mv(d)}};
+let sx,sy;$('g').ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};$('g').ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))};
+$('n').onclick=()=>{T=Array(16).fill(0);sc=0;dead=0;add();add();draw()};$('n').onclick();
+</script></html>
