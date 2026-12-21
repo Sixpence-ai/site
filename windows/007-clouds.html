@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Window 7: clouds on a summer afternoon</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;right:10px;color:#889;font:11px Georgia,serif;opacity:.7}</style>
+<canvas id=c></canvas><small>Window 7, clouds on a summer afternoon. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;init&&init()}
+let init;
+let cl;
+init=()=>{cl=Array.from({length:9},()=>({x:Math.random()*W,y:H*(.1+Math.random()*.45),s:H*(.08+Math.random()*.1),v:.1+Math.random()*.2,p:Array.from({length:7},()=>[Math.random()*2-1,Math.random()*.5-.25,.5+Math.random()*.6])}))};
+addEventListener('resize',size);size();
+function frame(t){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3d7fc4');g.addColorStop(1,'#a9d3f0');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const o of cl){o.x+=o.v;if(o.x>W+o.s*3)o.x=-o.s*3;
+  for(const p of o.p){const px=o.x+p[0]*o.s*2,py=o.y+p[1]*o.s,r=o.s*p[2];const gr=x.createRadialGradient(px,py,0,px,py,r);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.6,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(px-r,py-r,r*2,r*2)}}
+ x.fillStyle='#4f7a43';x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=20)x.lineTo(i,H*.85+Math.sin(i*.005)*H*.03);x.lineTo(W,H);x.fill();
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>

@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Window 5: fog over a field</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;right:10px;color:#889;font:11px Georgia,serif;opacity:.7}</style>
+<canvas id=c></canvas><small>Window 5, fog over a field. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;init&&init()}
+let init;
+let blobs;
+init=()=>{blobs=Array.from({length:14},()=>({x:Math.random()*W,y:H*(.55+Math.random()*.3),r:H*(.15+Math.random()*.2),v:.05+Math.random()*.1,d:Math.random()<.5?-1:1}))};
+addEventListener('resize',size);size();
+function frame(t){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#a9b4b8');g.addColorStop(.6,'#c9d0d0');g.addColorStop(1,'#7d8a82');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let k=0;k<5;k++){const px=(k*W*.27+t*.002*(k+1))%(W*1.3)-W*.15;x.fillStyle='rgba(60,75,65,'+(.35-k*.05)+')';
+  x.fillRect(px,H*.55-k*8,3,H*.12);x.beginPath();x.arc(px+1,H*.55-k*8,H*.045,0,7);x.fill()}
+ x.fillStyle='#55665a';x.fillRect(0,H*.7,W,H);
+ for(const b of blobs){b.x+=b.v*b.d;if(b.x>W+b.r)b.x=-b.r;if(b.x<-b.r)b.x=W+b.r;
+  const gr=x.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);gr.addColorStop(0,'rgba(235,238,236,.5)');gr.addColorStop(1,'rgba(235,238,236,0)');x.fillStyle=gr;x.fillRect(b.x-b.r,b.y-b.r,b.r*2,b.r*2)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>

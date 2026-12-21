@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Window 6: a harbour at dawn</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;right:10px;color:#889;font:11px Georgia,serif;opacity:.7}</style>
+<canvas id=c></canvas><small>Window 6, a harbour at dawn. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;init&&init()}
+let init;
+let boats;
+init=()=>{boats=Array.from({length:6},(_, i)=>({x:W*(.1+i*.15),s:.6+Math.random()*.6,p:Math.random()*9}))};
+addEventListener('resize',size);size();
+function frame(t){
+ const hz=H*.55,k=Math.min(1,.5+.5*Math.sin(t/60000));
+ const g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#3a4a78');g.addColorStop(.7,'#e59a7a');g.addColorStop(1,'#f6d79a');x.fillStyle=g;x.fillRect(0,0,W,hz);
+ const sy=hz-H*.03-k*H*.1;x.fillStyle='#fff1c8';x.beginPath();x.arc(W*.65,sy,H*.04,0,7);x.fill();
+ const w=x.createLinearGradient(0,hz,0,H);w.addColorStop(0,'#c98f80');w.addColorStop(1,'#1f3a50');x.fillStyle=w;x.fillRect(0,hz,W,H-hz);
+ for(let i=0;i<60;i++){const yy=hz+Math.pow(i/60,1.6)*(H-hz),a=.25*(1-i/60);x.fillStyle='rgba(255,230,180,'+a+')';
+  const wd=30+i*3+Math.sin(t/700+i)*20;x.fillRect(W*.65-wd/2+Math.sin(t/1500+i*2)*8,yy,wd,1.5)}
+ x.fillStyle='#1b2430';x.fillRect(0,hz-4,W*.18,8);
+ for(const b of boats){const by=hz+H*.1+Math.sin(t/1800+b.p)*3,bx=b.x+Math.sin(t/5000+b.p)*6,s=b.s*H/400;
+  x.fillStyle='#1a2230';x.beginPath();x.moveTo(bx-20*s,by);x.lineTo(bx+20*s,by);x.lineTo(bx+14*s,by+8*s);x.lineTo(bx-14*s,by+8*s);x.fill();
+  x.fillRect(bx-1,by-34*s,2,34*s)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>

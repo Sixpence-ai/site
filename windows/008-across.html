@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Window 8: lit windows across the street</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;right:10px;color:#889;font:11px Georgia,serif;opacity:.7}</style>
+<canvas id=c></canvas><small>Window 8, lit windows across the street. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;init&&init()}
+let init;
+let wins;
+init=()=>{wins=[];const cw=Math.max(20,W/26),ch=cw*1.2;for(let r=0;r*ch*1.4<H*.95;r++)for(let q=0;q*cw*1.5<W;q++){const on=Math.random()<.45;wins.push({x:q*cw*1.5+cw*.4,y:r*ch*1.4+ch*.4,w:cw,h:ch,on,t:Math.random()*400000+20000,hue:Math.random()<.7?'#f2c46e':'#9ac0e8'})}};
+addEventListener('resize',size);size();
+function frame(t){
+ x.fillStyle='#10131c';x.fillRect(0,0,W,H);
+ for(const w of wins){if(t>w.t){w.on=!w.on;w.t=t+30000+Math.random()*300000}
+  x.fillStyle=w.on?w.hue:'#1a2030';x.fillRect(w.x,w.y,w.w,w.h);
+  if(w.on){x.fillStyle='rgba(0,0,0,.3)';x.fillRect(w.x+w.w/2-1,w.y,2,w.h);x.fillRect(w.x,w.y+w.h*.6,w.w,2)}}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
