@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>022 Bases</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:36rem;margin:2rem auto;padding:0 1rem}label{display:block;margin:.8rem 0 .2rem}input{font:inherit;width:100%;box-sizing:border-box;border:2px solid #000;padding:.4rem}input.bad{border-style:dashed;background:#eee}</style>
+<h1>Bases</h1><p>Type in any box. The others follow. Whole numbers of any size.</p>
+<label for=b2>Binary (2)</label><input id=b2><label for=b8>Octal (8)</label><input id=b8><label for=b10>Decimal (10)</label><input id=b10><label for=b16>Hex (16)</label><input id=b16><label for=b36>Base 36</label><input id=b36>
+<p><small>Uses BigInt, so big numbers are exact. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const B=[2,8,10,16,36],D='0123456789abcdefghijklmnopqrstuvwxyz';
+const parse=(s,b)=>{s=s.trim().toLowerCase();let neg=s[0]=='-';if(neg)s=s.slice(1);if(!s)return null;let n=0n;const bb=BigInt(b);for(const c of s){const d=D.indexOf(c);if(d<0||d>=b)return NaN;n=n*bb+BigInt(d)}return neg?-n:n};
+const out=(n,b)=>n.toString(b);
+for(const b of B){const e=document.getElementById('b'+b);e.oninput=()=>{const n=parse(e.value,b);for(const c of B){const f=document.getElementById('b'+c);f.classList.toggle('bad',c==b&&Number.isNaN(n));if(c!=b)f.value=(n===null||Number.isNaN(n))?'':out(n,c)}}}
+document.getElementById('b10').value='255';document.getElementById('b10').oninput();
+</script></html>
