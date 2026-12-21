@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>007 Echo</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:22rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:1rem 0}#g button{aspect-ratio:1;border:2px solid #000;background:#fff;cursor:pointer;font:inherit;font-size:1.6rem}#g button.lit{background:#000;color:#fff}button.n{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Echo</h1><p>Watch the squares light up, then repeat the order.</p>
+<div id=g><button>1</button><button>2</button><button>3</button><button>4</button></div><p id=m aria-live=polite></p><button class=n id=n>Start</button>
+<p><small>Each square has its own note. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);const B=[...document.querySelectorAll('#g button')];let seq,pos,play,ac;const F=[262,330,392,523];
+const tone=i=>{try{ac=ac||new AudioContext();const o=ac.createOscillator();o.frequency.value=F[i];o.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}};
+const flash=(i,ms=350)=>new Promise(r=>{B[i].classList.add('lit');tone(i);setTimeout(()=>{B[i].classList.remove('lit');setTimeout(r,120)},ms)});
+const show=async()=>{play=0;$('m').textContent='Watch…';for(const i of seq)await flash(i);play=1;pos=0;$('m').textContent='Your turn. Round '+seq.length};
+B.forEach((b,i)=>b.onclick=async()=>{if(!play)return;flash(i,200);if(seq[pos]!=i){play=0;$('m').textContent='Missed. You reached round '+(seq.length-1||0)+' cleanly.';return}pos++;if(pos==seq.length){play=0;seq.push(Math.random()*4|0);setTimeout(show,700)}});
+$('n').onclick=()=>{seq=[Math.random()*4|0];show()};
+</script></html>

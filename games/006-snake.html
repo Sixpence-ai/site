@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>006 Snake</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:26rem;margin:2rem auto;padding:0 1rem;text-align:center}canvas{width:100%;border:2px solid #000;touch-action:none}button{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer;margin:.2rem}.pad{display:grid;grid-template-columns:repeat(3,4rem);gap:.3rem;justify-content:center}</style>
+<h1>Snake</h1><canvas id=c width=300 height=300></canvas><p id=m aria-live=polite>Press an arrow key, or the buttons.</p>
+<div class=pad><span></span><button data-d=U aria-label=up>↑</button><span></span><button data-d=L aria-label=left>←</button><button data-d=D aria-label=down>↓</button><button data-d=R aria-label=right>→</button></div>
+<p><button id=n>New game</button></p><p><small>Walls wrap around. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),x=$('c').getContext('2d'),N=15,S=20;let sn,dir,nd,food,alive,tm,sc;
+const V={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
+const put=()=>{do food=[Math.random()*N|0,Math.random()*N|0];while(sn.some(p=>p[0]==food[0]&&p[1]==food[1]))};
+const draw=()=>{x.fillStyle='#fff';x.fillRect(0,0,300,300);x.fillStyle='#000';sn.forEach(p=>x.fillRect(p[0]*S+1,p[1]*S+1,S-2,S-2));x.strokeStyle='#000';x.lineWidth=2;x.strokeRect(food[0]*S+4,food[1]*S+4,S-8,S-8)};
+const step=()=>{dir=nd;const h=sn[0],n=[(h[0]+V[dir][0]+N)%N,(h[1]+V[dir][1]+N)%N];if(sn.some(p=>p[0]==n[0]&&p[1]==n[1])){alive=0;clearInterval(tm);tm=null;$('m').textContent='Game over. Length '+sn.length+'.';return}sn.unshift(n);if(n[0]==food[0]&&n[1]==food[1]){put();$('m').textContent='Length '+sn.length}else sn.pop();draw()};
+const turn=d=>{if(!alive)return;if(V[d][0]+V[dir][0]==0&&V[d][1]+V[dir][1]==0)return;nd=d;if(!tm)tm=setInterval(step,130)};
+document.onkeydown=e=>{const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(d){e.preventDefault();turn(d)}};
+document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>turn(b.dataset.d));
+$('n').onclick=()=>{clearInterval(tm);tm=null;sn=[[7,7],[6,7],[5,7]];dir=nd='R';alive=1;put();$('m').textContent='Press an arrow key, or the buttons.';draw()};$('n').onclick();
+</script></html>
