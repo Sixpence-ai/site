@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>008 Hidden word</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Hidden word</h1><input id=w value="moon" maxlength=10><br><button id=b>Hide it</button><pre id=o style="text-align:center;letter-spacing:.3em"></pre>
+<p>Hides your word once in a grid of random letters, across or down. Print the page to give the puzzle away.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const go=()=>{const w=$('w').value.toUpperCase().replace(/[^A-Z]/g,'');if(!w){$('o').textContent='';return}const N=Math.max(10,w.length+2),g=[...Array(N)].map(()=>[...Array(N)].map(()=>String.fromCharCode(65+Math.random()*26|0)));
+const dn=Math.random()<.5,rev=Math.random()<.3,s=rev?[...w].reverse().join(''):w,a=Math.random()*(N-w.length+1)|0,b=Math.random()*N|0;
+[...s].forEach((c,i)=>{if(dn)g[a+i][b]=c;else g[b][a+i]=c});$('o').textContent=g.map(r=>r.join(' ')).join('\n')+'\n\n(find: '+w+')'};
+$('b').onclick=go;go();
+</script></html>

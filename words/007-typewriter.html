@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>007 Typewriter</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Typewriter</h1><textarea id=t>Dear you, I am writing this slowly so that it arrives slowly.</textarea><br><button id=b>Type it out</button><pre id=o style="min-height:6rem"></pre>
+<p>Your words appear one letter at a time, with small pauses at commas and full stops. Good for letters you want read slowly.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let tm;
+$('b').onclick=()=>{clearTimeout(tm);const s=$('t').value;let i=0;$('o').textContent='';const step=()=>{if(i>=s.length)return;const c=s[i++];$('o').textContent+=c;tm=setTimeout(step,/[.!?]/.test(c)?600:/[,;:]/.test(c)?300:c=='\n'?400:50+Math.random()*70)};step()};
+</script></html>

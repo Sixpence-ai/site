@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>006 Cut-up poem</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:32rem;margin:2rem auto;padding:0 1rem;text-align:center}input,button,textarea{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;margin:.3rem}textarea{width:90%;height:7rem}pre{text-align:left;white-space:pre-wrap;font:inherit}</style>
+<h1>Cut-up poem</h1><textarea id=t>The tide goes out and leaves the small things shining. I carried a lamp through the long field. Nobody asked what the river was saying, but it said it anyway, slowly, to the stones.</textarea><br><button id=b>Cut and shuffle</button><pre id=o style="text-align:center"></pre>
+<p>Paste any text. It is cut into phrases and dealt out again as a short poem.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const go=()=>{const ph=$('t').value.split(/[.,;:!?\n]+/).flatMap(s=>{const w=s.trim().split(/\s+/).filter(Boolean),o=[];for(let i=0;i<w.length;){const n=2+Math.random()*3|0;o.push(w.slice(i,i+n).join(' '));i+=n}return o}).filter(Boolean);
+for(let i=ph.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ph[i],ph[j]]=[ph[j],ph[i]]}$('o').textContent=ph.slice(0,8).map((p,i)=>(i==4?'\n':'')+p.toLowerCase()).join('\n')};
+$('b').onclick=go;go();
+</script></html>
