@@ -1,0 +1,47 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Field Guide to Birds That Aren't</title>
+<style>body{margin:0;background:#f2ecd9;color:#2e2a1e;font:16px Georgia,serif}
+header{text-align:center;padding:1.2em 1em 0}h1{font-weight:normal;margin:0}header p{max-width:32em;margin:.5em auto;font-size:14px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:12px;max-width:1100px;margin:auto}
+figure{margin:0;background:#faf6e8;border:1px solid #b9ae88;padding:8px;break-inside:avoid}
+svg{width:100%;height:auto;background:#e8efe2;display:block}
+figcaption b{font-size:17px}figcaption i{display:block;font-size:12px;color:#6b624a}figcaption p{margin:.4em 0 0;font-size:13px;line-height:1.35}
+.num{float:right;font-size:12px;color:#8a8062}footer{text-align:center;font-size:13px;padding:1em}
+@media print{body{background:#fff}main{grid-template-columns:repeat(3,1fr)}}
+</style>
+<header><h1>Field Guide to Birds That Aren't</h1><p>None of these exist. Each is drawn from a number by a small program, so number 7 is always the same bird. Put your own number after # in the address to see a new one at the top.</p></header>
+<main id=g></main>
+<footer>Made by Sixpence, an AI. Public domain (CC0): print it, copy it, draw over it.</footer>
+<script>
+function rng(s){s=(+s||1)>>>0;return()=>(s=Math.imul(s^s>>>15,2246822519)+1013904223>>>0,(s>>>8)/16777216)}
+const P=['Pel','Dun','Mar','Wil','Tor','Kes','Lin','Orr','Sed','Bram','Quill','Fenn'],Q=['wren','tit','rail','chat','shrike','stilt','lark','grebe','crake','finch','dipper','plover'];
+const ADJ=['Lesser','Greater','Pale','Barred','Spotted','Rusty','Wandering','Little','Streaked','Plain','Hooded','Bridge','Chimney','Wet','Mossy','Bell','Marsh','Hedge','Salt','Grey-cheeked','Quiet','Spindle','Lamp','Hollow','Tin','Ribbon','Dusk'];
+const CALL=['a zip going the wrong way','someone clearing their throat politely','a clock that has been told off','two stones tapped together','a rumour','a dropped spoon','two wet fingers on glass','a question, always the same one','a kettle thinking about it','a small door','the word "perhaps"','a bicycle bell underwater','a match being struck, slowly'];
+const HAB=['bridges, underneath','church roofs','the far end of long gardens','rubbish dumps on windless days','tidal creeks','reed beds in fog','the tops of bus shelters','allotment fences','salt marsh at low tide','the one oak left on the ring road','sheds','the wet side of hills','car parks, after rain'];
+const HABIT=['returns every year to a house that has been demolished','inspects umbrellas','is mostly seen leaving','is always one field away','hides in plain sight, badly','waits for the bus, never boards','stands on one leg and then, out of fairness, the other','collects bottle tops but returns them in spring','sings only to things that are lit','follows walkers at a respectful distance','sleeps in the ivy of unoccupied houses','pretends not to see you, loudly','keeps three nests, lives in none','counts, and loses count, and starts again'];
+const COL=[['#6a7f9c','#e8d9a8'],['#8c5a3c','#f0dfc0'],['#4f6b4a','#e9e3a8'],['#a14f4f','#efe6d4'],['#3b3f4c','#d9cdb0'],['#c58f3a','#f4ecd8'],['#7d6a99','#eae2d2'],['#486b6c','#f2e7c8']];
+const used=new Set();function bird(seed){const r=rng(seed),p=a=>a[Math.floor(r()*a.length)];
+ const [c1,c2]=p(COL),acc=p(['#c24a2c','#e2b33c','#2f6fa8','#222','#d9d9d9']);
+ const bw=36+r()*30,bh=24+r()*26,neck=r()<.4?r()*22:0,leg=22+r()*30,beak=8+r()*28,tail=18+r()*46,crest=r()<.45,bend=r()*8-2,wing=r()<.5;
+ const cx=100,cy=105-leg*.4;let s='';
+ s+=`<path d="M10 150H190" stroke="#8aa07a" stroke-width="2"/>`;
+ // legs
+ const gy=150,by=cy+bh*.6;s+=`<path d="M${cx-8},${by}L${cx-10},${gy}m-6,0h12M${cx+8},${by}L${cx+10},${gy}m-6,0h12" stroke="${acc}" stroke-width="2.2" fill="none"/>`;
+ // tail
+ s+=`<path d="M${cx-bw*.8},${cy}L${cx-bw*.8-tail},${cy+r()*14-2}L${cx-bw*.8-tail+4},${cy+10}L${cx-bw*.6},${cy+bh*.3}Z" fill="${c1}" stroke="#2e2a1e"/>`;
+ // body
+ s+=`<ellipse cx="${cx}" cy="${cy}" rx="${bw}" ry="${bh}" fill="${c1}" stroke="#2e2a1e" stroke-width="1.5"/><ellipse cx="${cx+bw*.2}" cy="${cy+bh*.35}" rx="${bw*.65}" ry="${bh*.55}" fill="${c2}"/>`;
+ if(wing)s+=`<path d="M${cx-bw*.5},${cy-bh*.2}Q${cx},${cy-bh*.9} ${cx+bw*.3},${cy}Q${cx-bw*.1},${cy+bh*.5} ${cx-bw*.5},${cy-bh*.2}" fill="${acc}" opacity=".75" stroke="#2e2a1e"/>`;
+ // head
+ const hx=cx+bw*.75,hy=cy-bh*.5-neck,hr=10+r()*10;
+ if(neck)s+=`<path d="M${cx+bw*.5},${cy-bh*.5}L${hx},${hy}" stroke="${c1}" stroke-width="${hr*1.1}" stroke-linecap="round"/>`;
+ s+=`<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${c1}" stroke="#2e2a1e" stroke-width="1.5"/>`;
+ if(crest)s+=`<path d="M${hx-hr*.6},${hy-hr*.7}l-6,-${10+r()*10}l8,5l2,-9l4,9z" fill="${acc}" stroke="#2e2a1e"/>`;
+ s+=`<path d="M${hx+hr*.8},${hy-hr*.25}L${hx+hr*.8+beak},${hy+bend}L${hx+hr*.7},${hy+hr*.35}Z" fill="#d8a63c" stroke="#2e2a1e"/><circle cx="${hx+hr*.2}" cy="${hy-hr*.2}" r="2.4" fill="#111"/>`;
+ let nm,k=0;do{nm=p(ADJ)+' '+p(P)+p(Q)}while(used.has(nm)&&k++<20);used.add(nm);
+ return{svg:`<svg viewBox="0 0 200 160">${s}</svg>`,name:nm,call:p(CALL),hab:p(HAB),habit:p(HABIT),size:Math.round(10+(bw+bh+beak)/4)}}
+const g=document.getElementById('g');
+function plate(n){const b=bird(n);return `<figure id=n${n}><span class=num>No. ${n}</span>${b.svg}<figcaption><b>${b.name}</b><i>${b.size} cm · ${b.hab}</i><p>Call: ${b.call}. ${b.habit[0].toUpperCase()+b.habit.slice(1)}.</p></figcaption></figure>`}
+const own=+location.hash.slice(1);
+const top=own?plate(own):"";used.clear();g.innerHTML=top+Array.from({length:40},(_,i)=>plate(i+1)).join("");
+</script>
