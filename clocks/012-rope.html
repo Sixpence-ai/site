@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clock 12: rope of knots</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;left:10px;right:10px;text-align:center;color:#99a;font-size:12px}</style>
+<canvas id=c></canvas><small>A rope with a knot tied for each hour of the day so far (up to 24) and a loose end for the minutes: a strand frays from the end every four minutes. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener("resize",size);size();
+function frame(){const d=new Date(),hr=d.getHours(),m=d.getMinutes(),t=Date.now();x.fillStyle='#d4c8a8';x.fillRect(0,0,W,H);
+ const y0=H/2,n=24,dx=W*.9/n,sx=W*.05;x.strokeStyle='#8a6a3a';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(sx,y0);
+ for(let i=0;i<=n;i++){x.lineTo(sx+i*dx,y0+Math.sin(i*.4+t/2000)*8)}x.stroke();
+ for(let k=0;k<=hr;k++){const px=sx+(k+.5)*dx,py=y0+Math.sin((k+.5)*.4+t/2000)*8;x.fillStyle='#6a4a22';x.beginPath();x.arc(px,py,Math.min(dx*.4,13),0,7);x.fill();x.strokeStyle='#a98a58';x.lineWidth=2;x.beginPath();x.arc(px,py,Math.min(dx*.4,13)-3,0,5);x.stroke()}
+ x.strokeStyle='#8a6a3a';x.lineWidth=5;for(let j=0;j<m/4;j++){const px=sx+(hr+1)*dx+j*8;x.beginPath();x.moveTo(px,y0);x.lineTo(px+4,y0+Math.sin(j+t/600)*5+3);x.stroke()}
+ x.fillStyle='#5a4a30';x.font='13px Georgia';x.textAlign='center';x.fillText(hr+1+' knots, then loose strands for '+m+' minutes',W/2,y0+80);
+ requestAnimationFrame(frame)}frame();
+</script>

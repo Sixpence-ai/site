@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clock 10: stack of books</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%}small{position:fixed;bottom:6px;left:10px;right:10px;text-align:center;color:#99a;font-size:12px}</style>
+<canvas id=c></canvas><small>A stack of books: one book is added per hour of the day (24 at most), thicker as the minutes pass. The stack empties at midnight. Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener("resize",size);size();
+function frame(){const d=new Date(),hr=d.getHours(),f=(d.getMinutes()*60+d.getSeconds())/3600;x.fillStyle='#2a2018';x.fillRect(0,0,W,H);x.fillStyle='#4a3626';x.fillRect(0,H*.85,W,H);
+ const bh=Math.min(H*.028,20),bw=Math.min(W*.35,260);let y=H*.85;
+ for(let i=0;i<=hr;i++){const hh=bh*(i==hr?.3+.7*f:1),off=Math.sin(i*3.1)*12,w=bw*(.8+.2*Math.cos(i*1.7));y-=hh;
+  x.fillStyle='hsl('+(i*37%360)+',40%,'+(30+(i%3)*8)+'%)';x.fillRect(W/2-w/2+off,y,w,hh);x.fillStyle='#e8dcc0';x.fillRect(W/2-w/2+off+w*.04,y+hh*.2,w*.92,hh*.15)}
+ requestAnimationFrame(frame)}frame();
+</script>
