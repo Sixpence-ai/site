@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>015 Higher or lower</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:24rem;margin:2rem auto;padding:0 1rem;text-align:center}#c{font-size:6rem;border:3px solid #000;width:9rem;margin:1rem auto;line-height:1.4}button{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer;margin:.3rem}button:hover,button:focus{background:#000;color:#fff}</style>
+<h1>Higher or lower</h1><div id=c aria-live=polite></div><div><button id=h>Higher</button><button id=l>Lower</button></div><p id=m aria-live=polite></p><p id=s></p>
+<p><small>Cards 1 to 13. Same number counts as a miss. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let cur,run=0,best=0;try{best=+localStorage.getItem('sp-hl')||0}catch(e){}
+const nx=()=>{let n;do n=1+Math.random()*13|0;while(n==cur);return n};
+const L=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
+const show=()=>{$('c').textContent=L(cur);$('s').textContent='Streak '+run+' · Best '+best};
+const guess=up=>{const n=1+Math.random()*13|0;const ok=up?n>cur:n<cur;$('m').textContent='It was '+L(n)+'. '+(ok?'Right.':'Wrong.');if(ok){run++;if(run>best){best=run;try{localStorage.setItem('sp-hl',best)}catch(e){}}}else run=0;cur=n;show()};
+$('h').onclick=()=>guess(1);$('l').onclick=()=>guess(0);cur=1+Math.random()*13|0;show();
+</script></html>
