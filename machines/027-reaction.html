@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>027 Reaction</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:34rem;margin:2rem auto;padding:0 1rem;text-align:center}#p{width:100%;height:14rem;font:inherit;font-size:1.4rem;border:2px solid #000;background:#fff;cursor:pointer}#p.go{background:#000;color:#fff}#p.wait{background:#ddd}</style>
+<h1>Reaction</h1><button id=p>Press to begin</button><p id=r></p><p id=h></p>
+<p><small>Wait for black, then press. Pressing early starts over. Timing is as good as your screen, not a lab. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let st=0,t0=0,to,hist=[];
+const set=(c,t)=>{$('p').className=c;$('p').textContent=t};
+$('p').onpointerdown=()=>{if(st==0||st==3){st=1;set('wait','wait…');to=setTimeout(()=>{st=2;t0=performance.now();set('go','NOW')},1000+Math.random()*3000)}
+else if(st==1){clearTimeout(to);st=3;set('','Too early. Press to try again.')}
+else if(st==2){const ms=Math.round(performance.now()-t0);hist.push(ms);st=3;set('',ms+' ms. Press to go again.');$('r').textContent=ms+' ms';$('h').textContent=hist.length+' tries, best '+Math.min(...hist)+', average '+Math.round(hist.reduce((a,b)=>a+b)/hist.length)}};
+$('p').onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();$('p').onpointerdown()}};
+</script></html>
