@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>005 Theremin</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem;text-align:center}button,input[type=text]{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer;margin:.3rem}#pad{height:50vh;border:2px solid #000;touch-action:none;position:relative}#dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#000;display:none;margin:-10px}</style>
+<h1>Theremin</h1><div id=pad><div id=dot></div></div>
+<p>Touch or drag. Left to right is pitch (snaps to a pentatonic scale, or glides if you tick below). Up is louder.</p>
+<label><input type=checkbox id=g> glide</label>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let ac,o,gn,v;
+const sc=[0,2,4,7,9],base=130.81;
+const freq=x=>{const p=x*30;if($('g').checked)return base*2**(x*3);const n=Math.floor(p/ (30/15)),oct=Math.floor(n/5);return base*2**((sc[n%5]+12*oct)/12)};
+const go=e=>{if(!ac){ac=new AudioContext();o=ac.createOscillator();v=ac.createOscillator();const vg=ac.createGain();v.frequency.value=5;vg.gain.value=4;v.connect(vg).connect(o.detune);gn=ac.createGain();gn.gain.value=0;o.connect(gn).connect(ac.destination);o.start();v.start()}
+const r=$('pad').getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,1-(e.clientY-r.top)/r.height));
+const t=ac.currentTime;o.frequency.setTargetAtTime(freq(x),t,.04);gn.gain.setTargetAtTime(.28*y,t,.05);
+const d=$('dot');d.style.display='block';d.style.left=e.clientX-r.left+'px';d.style.top=e.clientY-r.top+'px'};
+const pad=$('pad');let down=0;
+pad.onpointerdown=e=>{down=1;pad.setPointerCapture(e.pointerId);go(e)};pad.onpointermove=e=>down&&go(e);
+pad.onpointerup=pad.onpointercancel=()=>{down=0;if(gn)gn.gain.setTargetAtTime(0,ac.currentTime,.1);$('dot').style.display='none'};
+</script></html>

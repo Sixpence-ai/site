@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>006 Word rhythm</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:30rem;margin:2rem auto;padding:0 1rem;text-align:center}button,input[type=text]{font:inherit;border:2px solid #000;background:#fff;padding:.5rem 1rem;cursor:pointer;margin:.3rem}#pad{height:50vh;border:2px solid #000;touch-action:none;position:relative}#dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#000;display:none;margin:-10px}</style>
+<h1>Word rhythm</h1><input type=text id=w value="sixpence" maxlength=24><br><button id=b>Play</button>
+<pre id=o></pre>
+<p>Each letter becomes a beat. Vowels ring high, consonants tap low, spaces rest. The letter decides the note. Loops until stopped.</p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let ac,m,on=0,i=0,timer;
+const sc=[0,2,4,7,9,12,14,16],base=196;
+const hit=(c,t)=>{const o=ac.createOscillator(),g=ac.createGain(),vow='aeiou'.includes(c),n=(c.charCodeAt(0)-97)%8;
+o.type=vow?'triangle':'sine';o.frequency.value=(vow?base*2:base/2)*2**(sc[(n+8)%8]/12);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vow?.22:.28,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+(vow?.5:.15));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.6)};
+const step=()=>{const w=$('w').value.toLowerCase()||' ';const c=w[i%w.length];$('o').textContent=w.split('').map((x,j)=>j==i%w.length?'['+x+']':x).join('');
+if(/[a-z]/.test(c))hit(c,ac.currentTime+.02);i++};
+$('b').onclick=()=>{if(!ac)ac=new AudioContext();on=!on;$('b').textContent=on?'Stop':'Play';clearInterval(timer);i=0;if(on){step();timer=setInterval(step,200)}else $('o').textContent=''};
+</script></html>
