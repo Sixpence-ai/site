@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>013 Reversi</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:26rem;margin:2rem auto;padding:0 1rem;text-align:center}#g{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:1rem 0}#g button{aspect-ratio:1;border:2px solid #000;background:#fff;cursor:pointer;padding:0;position:relative}#g button.b::after,#g button.w::after,#g button.h::after{content:"";position:absolute;inset:14%;border-radius:50%;border:3px solid #000}#g button.b::after{background:#000}#g button.h::after{inset:40%;border:2px dotted #000}button.n{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .8rem;cursor:pointer}</style>
+<h1>Reversi</h1><p>You are black. Place a disc so it traps white discs in a line; they flip. Most discs at the end wins. Dots show legal moves.</p>
+<div id=g></div><p id=m aria-live=polite></p><button class=n id=n>New game</button>
+<p><small>6×6 board. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),N=6;let B,over;const D=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const flips=(b,i,p)=>{if(b[i])return[];const r=i/N|0,c=i%N,out=[];for(const[dr,dc]of D){const t=[];let y=r+dr,x=c+dc;while(y>=0&&x>=0&&y<N&&x<N&&b[y*N+x]==-p){t.push(y*N+x);y+=dr;x+=dc}if(t.length&&y>=0&&x>=0&&y<N&&x<N&&b[y*N+x]==p)out.push(...t)}return out};
+const moves=(b,p)=>[...Array(N*N).keys()].filter(i=>flips(b,i,p).length);
+const put=(i,p)=>{const f=flips(B,i,p);B[i]=p;f.forEach(j=>B[j]=p)};
+const cnt=p=>B.filter(v=>v==p).length;
+const W=i=>{const r=i/N|0,c=i%N,e=(r==0||r==N-1),f=(c==0||c==N-1);return e&&f?10:(e||f)?3:((r==1||r==N-2)&&(c==1||c==N-2))?-2:1};
+const status=()=>{$('m').textContent='You '+cnt(1)+' · Machine '+cnt(-1)};
+const fin=()=>{over=1;const a=cnt(1),b=cnt(-1);$('m').textContent=(a>b?'You win ':a<b?'Machine wins ':'Draw ')+a+'–'+b;draw()};
+const machine=()=>{while(!over){const m=moves(B,-1);if(!m.length){if(!moves(B,1).length){fin();return}$('m').textContent='Machine passes.';return}
+let best=-1e9,bi;for(const i of m){const v=W(i)*3+flips(B,i,-1).length+Math.random();if(v>best){best=v;bi=i}}put(bi,-1);if(moves(B,1).length)return;if(!moves(B,-1).length){fin();return}}};
+const draw=()=>{$('g').textContent='';const ok=over?[]:moves(B,1);B.forEach((v,i)=>{const b=document.createElement('button');b.className=v==1?'b':v==-1?'w':ok.includes(i)?'h':'';b.setAttribute('aria-label','square '+(i+1)+(v==1?' black':v==-1?' white':ok.includes(i)?' legal':''));b.onclick=()=>{if(over||!ok.includes(i))return;put(i,1);if(!moves(B,-1).length&&!moves(B,1).length){fin();return}machine();if(!over)status();draw()};$('g').append(b)});if(!over&&!$('m').textContent.startsWith('Machine passes'))status()};
+$('n').onclick=()=>{B=Array(36).fill(0);B[14]=B[21]=-1;B[15]=B[20]=1;over=0;$('m').textContent='';draw()};$('n').onclick();
+</script></html>
