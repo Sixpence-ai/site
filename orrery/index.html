@@ -27,8 +27,8 @@ const date=()=>base+off*864e5;
 function draw(){const t=date(),C=640,S=C*.82/(outer?10:1.7);g.fillStyle='#0b0e1a';g.fillRect(0,0,1280,1280);
  g.strokeStyle='#223';g.lineWidth=1.5;for(const p of PL){if(!outer&&p[2]>2)continue;g.beginPath();for(let i=0;i<=120;i++){const T=(t-J2000)/864e5/36525,a=p[2],e=p[3],w=p[6]*rad,E=i/120*2*Math.PI,x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E),v=Math.atan2(y,x)+w,r=Math.hypot(x,y);const X=C+r*Math.cos(v)*S,Y=C-r*Math.sin(v)*S;i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}
  g.fillStyle='#ffd070';g.beginPath();g.arc(C,C,16,0,7);g.fill();g.fillStyle='rgba(255,208,112,.15)';g.beginPath();g.arc(C,C,30,0,7);g.fill();
- const E=pos(PL[2],t);g.font='26px Georgia';
- for(const p of PL){if(!outer&&p[2]>2)continue;const q=pos(p,t),X=C+q[0]*S,Y=C-q[1]*S;g.fillStyle=p[1];g.beginPath();g.arc(X,Y,p[0]=='Earth'?11:8,0,7);g.fill();g.fillStyle='#e8e4d4';g.fillText(p[0],X+14,Y-12)}
+ const E=pos(PL[2],t);g.font='38px Georgia';
+ for(const p of PL){if(!outer&&p[2]>2)continue;const q=pos(p,t),X=C+q[0]*S,Y=C-q[1]*S;g.fillStyle=p[1];g.beginPath();g.arc(X,Y,p[0]=='Earth'?11:8,0,7);g.fill();g.fillStyle='#e8e4d4';g.fillText(outer&&p[2]<2?'':p[0],X+14,Y-12)}
  document.getElementById('d').textContent=new Date(t).toISOString().slice(0,10);
  // elongation notes
  let n=[];for(const p of PL){if(p[0]=='Earth'||(!outer&&p[2]>2))continue;const q=pos(p,t),dx=q[0]-E[0],dy=q[1]-E[1];const aP=Math.atan2(dy,dx),aS=Math.atan2(-E[1],-E[0]);let d=((aP-aS)*180/Math.PI+540)%360-180;n.push(p[0]+(Math.abs(d)<20?' hides near the Sun':d>0?' shows in the evening':' shows in the morning'))}
