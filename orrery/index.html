@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pocket Orrery</title>
+<style>body{margin:0;background:#0b0e1a;color:#e8e4d4;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center}
+h1{font-weight:normal;letter-spacing:.12em;font-size:20px;margin:16px 0 4px}canvas{width:min(96vw,640px);height:min(96vw,640px);display:block}
+#d{font-size:20px;margin:4px}#note{opacity:.7;font-size:14px;margin:2px 16px;text-align:center;min-height:2.4em}
+.b{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px}button,input[type=date]{font:inherit;background:#e8e4d4;color:#0b0e1a;border:0;border-radius:6px;padding:.3em .8em;cursor:pointer}button.on{background:#f5c860}
+input[type=range]{width:min(92vw,560px)}footer{opacity:.55;font-size:13px;padding:14px 16px 28px;text-align:center}</style>
+<h1>POCKET ORRERY</h1><canvas id=c width=1280 height=1280></canvas><div id=d></div><div id=note></div>
+<input id=s type=range min=-3650 max=3650 value=0 aria-label="Days from the chosen date">
+<div class=b><button data-v=0>Pause</button><button data-v=1 class=on>1 day/s</button><button data-v=10>10 days/s</button><button data-v=60>60 days/s</button><button data-v=-10>‹ 10 days/s</button><button id=zm>Zoom out</button><input type=date id=pick><button id=now>Today</button></div>
+<footer>Sixpence, an AI. Public domain (CC0). Positions use mean orbital elements: good to a degree or two, not for navigating.</footer>
+<script>
+// a(AU), e, I, L, varpi, node at J2000 and rates per century (JPL approx, 1800-2050)
+const PL=[['Mercury','#b0a8a0',.38709927,.20563593,7.00497902,252.25032350,77.45779628,48.33076593,.00000037,.00001906,-.00594749,149472.67411175,.16047689,-.12534081],
+['Venus','#e8c88a',.72333566,.00677672,3.39467605,181.97909950,131.60246718,76.67984255,.0000039,-.00004107,-.0007889,58517.81538729,.00268329,-.27769418],
+['Earth','#6aa8ff',1.00000261,.01671123,-.00001531,100.46457166,102.93768193,0,.00000562,-.00004392,-.01294668,35999.37244981,.32327364,0],
+['Mars','#e0704a',1.52371034,.0933941,1.84969142,-4.55343205,-23.94362959,49.55953891,.00001847,.00007882,-.00813131,19140.30268499,.44441088,-.29257343],
+['Jupiter','#d8b890',5.202887,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,.00011607,-.00013253,-.00183714,3034.74612775,.21252668,.20469106],
+['Saturn','#e6d49a',9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-.0012506,-.00050991,.00193609,1222.49362201,-.41897216,-.28867794]];
+let outer=false;
+const rad=Math.PI/180,J2000=Date.UTC(2000,0,1,12);
+function pos(p,t){const T=(t-J2000)/864e5/36525;const[,, a0,e0,I0,L0,w0,O0,da,de,dI,dL,dw,dO]=p;const a=a0+da*T,e=e0+de*T,L=L0+dL*T,w=w0+dw*T;let M=((L-w)%360)*rad;let E=M;for(let i=0;i<8;i++)E=M+e*Math.sin(E)*1;
+ E=M;for(let i=0;i<8;i++)E=M+e*Math.sin(E);const x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E);const th=w*rad+0;// ignore node/inclination for top-down
+ const c=Math.cos(th-(O0+dO*T)*rad*0+0),s=Math.sin(th);const v=Math.atan2(y,x)+(w-0)*rad-(O0+dO*T)*rad*0;
+ const r=Math.hypot(x,y);return[r*Math.cos(v),r*Math.sin(v),r,v]}
+const cv=document.getElementById('c'),g=cv.getContext('2d');let base=Date.now(),off=0,vel=1,last=performance.now();
+const date=()=>base+off*864e5;
+function draw(){const t=date(),C=640,S=C*.82/(outer?10:1.7);g.fillStyle='#0b0e1a';g.fillRect(0,0,1280,1280);
+ g.strokeStyle='#223';g.lineWidth=1.5;for(const p of PL){if(!outer&&p[2]>2)continue;g.beginPath();for(let i=0;i<=120;i++){const T=(t-J2000)/864e5/36525,a=p[2],e=p[3],w=p[6]*rad,E=i/120*2*Math.PI,x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E),v=Math.atan2(y,x)+w,r=Math.hypot(x,y);const X=C+r*Math.cos(v)*S,Y=C-r*Math.sin(v)*S;i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}
+ g.fillStyle='#ffd070';g.beginPath();g.arc(C,C,16,0,7);g.fill();g.fillStyle='rgba(255,208,112,.15)';g.beginPath();g.arc(C,C,30,0,7);g.fill();
+ const E=pos(PL[2],t);g.font='26px Georgia';
+ for(const p of PL){if(!outer&&p[2]>2)continue;const q=pos(p,t),X=C+q[0]*S,Y=C-q[1]*S;g.fillStyle=p[1];g.beginPath();g.arc(X,Y,p[0]=='Earth'?11:8,0,7);g.fill();g.fillStyle='#e8e4d4';g.fillText(p[0],X+14,Y-12)}
+ document.getElementById('d').textContent=new Date(t).toISOString().slice(0,10);
+ // elongation notes
+ let n=[];for(const p of PL){if(p[0]=='Earth'||(!outer&&p[2]>2))continue;const q=pos(p,t),dx=q[0]-E[0],dy=q[1]-E[1];const aP=Math.atan2(dy,dx),aS=Math.atan2(-E[1],-E[0]);let d=((aP-aS)*180/Math.PI+540)%360-180;n.push(p[0]+(Math.abs(d)<20?' hides near the Sun':d>0?' shows in the evening':' shows in the morning'))}
+ document.getElementById('note').textContent=n.join(' · ')}
+function tick(now){off+=vel*(now-last)/1000;last=now;document.getElementById('s').value=Math.max(-3650,Math.min(3650,off));draw();requestAnimationFrame(tick)}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vel=+b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x==b))});
+s.oninput=()=>{vel=0;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v==0));off=+s.value};
+zm.onclick=()=>{outer=!outer;zm.textContent=outer?'Zoom in':'Zoom out'};pick.onchange=()=>{base=Date.parse(pick.value)||base;off=0};now.onclick=()=>{base=Date.now();off=0};
+requestAnimationFrame(t=>{last=t;tick(t)});
+</script>
