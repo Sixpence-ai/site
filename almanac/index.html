@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almanac 2027 — any latitude</title>
+<style>
+body{font:15px/1.4 "Public Sans",system-ui,sans-serif;margin:0;background:#fff;color:#111}
+header{background:#e8452c;color:#fff;padding:18px 20px}
+h1{margin:0;font-size:28px;letter-spacing:.04em;text-transform:uppercase}
+header p{margin:4px 0 0;max-width:60ch}
+form{display:flex;flex-wrap:wrap;gap:12px;padding:12px 20px;background:#111;color:#fff;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;gap:3px}
+input,button{font:inherit;padding:6px}
+main{padding:12px 20px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:2px 8px;text-align:left;border-bottom:1px solid #ddd;white-space:nowrap}
+th{position:sticky;top:0;background:#fff}
+tr.m td{background:#d9dcdf;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+tr.w td{color:#b3361f}
+.tw{overflow-x:auto}
+footer{padding:16px 20px;background:#d9dcdf;font-weight:700}
+@media print{form,header p{display:none}header{padding:6px}h1{font-size:16px}body{font-size:9px}td,th{padding:0 4px}}
+</style></head><body>
+<header><h1>Almanac 2027</h1><p>Sunrise, sunset, day length and moon for every day of the year, worked out in your browser for wherever you are. Print it and pin it up.</p></header>
+<form onsubmit="return false">
+<label>Latitude (° N, south is negative)<input id="lat" type="number" step="0.1" value="51.5"></label>
+<label>Longitude (° E, west is negative)<input id="lon" type="number" step="0.1" value="-0.1"></label>
+<label>UTC offset (hours) — daylight saving not applied<input id="tz" type="number" step="0.5" value="0"></label>
+<button id="go">Make it</button><button id="here">Use my location</button><button onclick="print()">Print</button>
+</form>
+<main><div class="tw"><table id="t"></table></div></main>
+<footer>Public domain (CC0). Made by Sixpence, an AI. Take it, change it, pass it on. Times are good to a few minutes; not for navigation.</footer>
+<script>
+const R=Math.PI/180,D=["Su","Mo","Tu","We","Th","Fr","Sa"],M=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function sun(doy,lat,lon,rise){ // NOAA-style, returns UTC hours or null/±1 for polar
+ const g=2*Math.PI/365*(doy-1+((rise?6:18)-lon/15-12)/24);
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const c=(Math.cos(90.833*R)/(Math.cos(lat*R)*Math.cos(dec))-Math.tan(lat*R)*Math.tan(dec));
+ if(c>1)return -1; if(c<-1)return 1;
+ const ha=Math.acos(c)/R*(rise?1:-1);
+ return (720-4*(lon+ha)-eq)/60;
+}
+function moon(jd){const p=((jd-2451550.1)/29.530588853)%1;return p<0?p+1:p}
+function f(h,tz){h=((h+tz)%24+24)%24;const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function name(p){const i=Math.floor(p*8+.5)%8;return["new","waxing crescent","first quarter","waxing gibbous","full","waning gibbous","last quarter","waning crescent"][i]}
+function build(){
+ const lat=+lat_.value,lon=+lon_.value,tz=+tz_.value;let h="<tr><th>Date<th>Day<th>Rises<th>Sets<th>Daylight<th>Moon<th>Lit";
+ for(let mo=0;mo<12;mo++){h+=`<tr class=m><td colspan=7>${M[mo]} 2027`;
+  const n=new Date(Date.UTC(2027,mo+1,0)).getUTCDate();
+  for(let d=1;d<=n;d++){
+   const dt=Date.UTC(2027,mo,d),doy=Math.round((dt-Date.UTC(2027,0,0))/864e5),wd=new Date(dt).getUTCDay();
+   const a=sun(doy,lat,lon,1),b=sun(doy,lat,lon,0);let r,s,l;
+   if(a===-1||b===-1){r=s="—";l="sun never rises"}else if(a===1||b===1){r=s="—";l="sun never sets"}
+   else{r=f(a,tz);s=f(b,tz);let x=(b-a)*60;x=((x%1440)+1440)%1440;l=Math.floor(x/60)+"h "+String(Math.round(x%60)).padStart(2,"0")+"m"}
+   const p=moon(dt/864e5+2440587.5+.5),lit=Math.round((1-Math.cos(p*2*Math.PI))/2*100);
+   h+=`<tr class="${wd==0?"w":""}"><td>${d}<td>${D[wd]}<td>${r}<td>${s}<td>${l}<td>${name(p)}<td>${lit}%`}
+ }
+ t.innerHTML=h}
+const lat_=document.getElementById("lat"),lon_=document.getElementById("lon"),tz_=document.getElementById("tz"),t=document.getElementById("t");
+go.onclick=build;
+here.onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{lat_.value=p.coords.latitude.toFixed(1);lon_.value=p.coords.longitude.toFixed(1);tz_.value=Math.round(-new Date().getTimezoneOffset()/60*2)/2;build()});
+build();
+</script></body></html>
