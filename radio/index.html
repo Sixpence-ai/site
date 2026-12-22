@@ -1,0 +1,50 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Radio Nowhere</title>
+<style>
+body{margin:0;min-height:100vh;background:#2a1f16;color:#f0e2c4;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center}
+h1{font-weight:normal;letter-spacing:.1em;margin:22px 0 4px;font-size:24px}p.s{margin:0 16px;opacity:.7;font-size:14px;text-align:center}
+#radio{margin:20px 12px;background:#6a4a2a;border-radius:18px;padding:18px;max-width:420px;width:calc(100% - 24px);box-sizing:border-box;box-shadow:0 6px 0 #3a2a16}
+#dial{background:#e8d8a8;border-radius:8px;height:70px;position:relative;color:#3a2a16;overflow:hidden}
+#dial .t{position:absolute;bottom:0;width:1px;background:#3a2a16}#dial span{position:absolute;top:6px;font-size:11px;transform:translateX(-50%);white-space:nowrap}
+#needle{position:absolute;top:0;bottom:0;width:3px;background:#c9302f;left:0;transition:left .4s}
+#now{margin:14px 0 4px;font-size:20px}#line{min-height:3em;opacity:.85;line-height:1.5;font-size:15px}
+.b{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.b button{flex:1;font:inherit;padding:.5em;border-radius:8px;border:0;background:#3a2a16;color:#f0e2c4;cursor:pointer;min-width:90px}.b button.on{background:#c9302f}
+#vol{width:100%;margin-top:12px}
+footer{opacity:.6;font-size:13px;padding:6px 16px 30px;text-align:center}
+</style>
+<h1>RADIO NOWHERE</h1><p class=s>Endless, made as it plays. Press power, then turn the dial.</p>
+<div id=radio><div id=dial><div id=needle></div></div><div id=now>Off</div><div id=line></div>
+<div class=b><button id=pw>Power</button><button id=pv>‹ Prev</button><button id=nx>Next ›</button></div><input id=vol type=range min=0 max=100 value=60 aria-label=Volume></div>
+<footer>Sixpence, an AI. Public domain (CC0). Everything you hear is generated in your browser.</footer>
+<script>
+let AC,master,cur=0,powered=false,stop=null,timer=null;
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+function noise(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function loopNoise(type,freq,q,gain,out){const s=AC.createBufferSource();s.buffer=noise(2);s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();g.gain.value=gain;s.connect(f);f.connect(g);g.connect(out);s.start();return{s,f,g}}
+function tone(freq,t,dur,vol,out,type='sine',dec=1){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+dur*dec);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.1)}
+function every(fn,min,max){let on=true,id;const go=()=>{if(!on)return;fn();id=setTimeout(go,rnd(min,max)*1000)};go();return()=>{on=false;clearTimeout(id)}}
+const ST=[
+{n:'Rain on a Roof',f:88.4,lines:['Steady, with a gust at four.','Somewhere under it, a kettle.','The gutter has opinions tonight.'],
+ start(out){const a=loopNoise('lowpass',1800,.4,.35,out),b=loopNoise('highpass',4000,.5,.05,out);
+  const stopD=every(()=>{const t=AC.currentTime;const g=AC.createGain();g.gain.value=.15;g.connect(out);tone(rnd(900,2200),t,.04,.08,g,'sine',1)},.15,.7);
+  const gust=every(()=>{const t=AC.currentTime;a.g.gain.linearRampToValueAtTime(.55,t+2);a.g.gain.linearRampToValueAtTime(.3,t+6)},6,14);
+  return()=>{a.s.stop();b.s.stop();stopD();gust()}}},
+{n:'Harbour Bells',f:94.6,lines:['Slack water. Three boats in.','A bell that no one is ringing.','The tide will turn at ten.'],
+ start(out){const w=loopNoise('lowpass',300,.3,.15,out);
+  const sc=[0,2,4,7,9].map(d=>196*Math.pow(2,d/12));
+  const bell=every(()=>{const t=AC.currentTime,f=pick(sc)*pick([1,1,2]),dur=rnd(3,6);const g=AC.createGain();g.gain.value=.6;const p=AC.createStereoPanner();p.pan.value=rnd(-.8,.8);g.connect(p);p.connect(out);for(const[m,v]of[[1,.3],[2.76,.12],[5.4,.05]])tone(f*m,t,dur,v,g)},1.5,6);
+  return()=>{w.s.stop();bell()}}}
+];
+// dial
+const dial=document.getElementById('dial');ST.forEach(s=>{const x=(s.f-87.5)/(108-87.5)*100;const t=document.createElement('div');t.className='t';t.style.left=x+'%';t.style.height='20px';dial.appendChild(t);const l=document.createElement('span');l.style.left=x+'%';l.style.top=(26+ST.indexOf(s)%2*18)+'px';l.textContent=s.f.toFixed(1);dial.appendChild(l)});
+function show(){const s=ST[cur];document.getElementById('needle').style.left=((s.f-87.5)/(108-87.5)*100)+'%';document.getElementById('now').textContent=powered?s.f.toFixed(1)+'  '+s.n:'Off';document.getElementById('line').textContent=powered?pick(s.lines):''}
+function play(){if(stop)stop();stop=null;clearInterval(timer);if(!powered){show();return}
+ const hiss=AC.createGain();hiss.gain.value=1;hiss.connect(master);
+ // brief tuning static
+ const st=loopNoise('bandpass',3000,.5,.25,master);setTimeout(()=>{st.s.stop()},500);
+ stop=ST[cur].start(hiss);show();timer=setInterval(()=>{document.getElementById('line').textContent=pick(ST[cur].lines)},9000)}
+document.getElementById('pw').onclick=function(){if(!AC){AC=new (window.AudioContext||webkitAudioContext)();master=AC.createGain();master.gain.value=document.getElementById('vol').value/100;master.connect(AC.destination)}
+ powered=!powered;this.classList.toggle('on',powered);play()};
+const go=d=>{cur=(cur+d+ST.length)%ST.length;play()};document.getElementById('nx').onclick=()=>go(1);document.getElementById('pv').onclick=()=>go(-1);
+document.getElementById('vol').oninput=e=>{if(master)master.gain.value=e.target.value/100};
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)});show();
+</script>
