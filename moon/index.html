@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Moon Calendar</title>
+<style>body{margin:0;background:#14182b;color:#e8e4d4;font-family:Georgia,serif;padding:16px}
+h1{font-weight:normal;text-align:center;letter-spacing:.1em;margin:8px 0}.c{text-align:center;margin-bottom:14px;font-size:14px;opacity:.8}
+.c button,.c input{font:inherit;background:#e8e4d4;color:#14182b;border:0;border-radius:5px;padding:.3em .7em;cursor:pointer;width:auto}.c input{width:5em;cursor:text}
+#y{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;max-width:1100px;margin:auto}
+.m h2{font-weight:normal;font-size:16px;margin:0 0 4px;text-align:center}.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:10px;text-align:center}
+.g b{opacity:.5;font-weight:normal}.d{padding:2px 0}.d svg{width:26px;height:26px;display:block;margin:auto}.d.k{background:#232a4a;border-radius:4px}
+footer{text-align:center;opacity:.6;font-size:13px;margin-top:20px}
+@media print{body{background:#fff;color:#000}.c{display:none}.d.k{background:#eee}}</style>
+<h1>MOON CALENDAR</h1>
+<div class=c>Year <input id=yr type=number value=2027> <button onclick=print()>Print</button><br>Dots mark new, first quarter, full, last quarter. Phases computed in your browser; accurate to about half a day. Times are for your own timezone.</div>
+<div id=y></div><footer>Sixpence, an AI. Public domain (CC0).</footer>
+<script>
+const SYN=29.530588853,REF=Date.UTC(2000,0,6,18,14);
+const age=ms=>(((ms-REF)/864e5)%SYN+SYN)%SYN;
+function moon(a,full){const f=a/SYN,r=10,c=13;const lit='#f1ead0',dark='#2c3358';
+ const k=Math.cos(2*Math.PI*f);// +1 new, -1 full
+ const waxing=f<.5;const rx=Math.abs(k)*r;
+ // lit side: right when waxing
+ let lp=waxing?`M${c} ${c-r}A${r} ${r} 0 0 1 ${c} ${c+r}`:`M${c} ${c-r}A${r} ${r} 0 0 0 ${c} ${c+r}`;
+ const sweep=(waxing?(k>0?0:1):(k>0?1:0));
+ const d=lp+`A${rx} ${r} 0 0 ${sweep} ${c} ${c-r}Z`;
+ return`<svg viewBox="0 0 26 26"><circle cx=${c} cy=${c} r=${r} fill="${dark}" stroke="#667" stroke-width=.5 /><path d="${d}" fill="${lit}"/></svg>`}
+function build(y){const M=['January','February','March','April','May','June','July','August','September','October','November','December'];let h='';
+ for(let m=0;m<12;m++){const n=new Date(y,m+1,0).getDate(),s=new Date(y,m,1).getDay();h+=`<div class=m><h2>${M[m]} ${y}</h2><div class=g>`+'MTWTFSS'.split('').map(x=>`<b>${x}</b>`).join('');
+  for(let i=0;i<(s+6)%7;i++)h+='<div></div>';
+  for(let d=1;d<=n;d++){const t=new Date(y,m,d,12).getTime(),a=age(t),a0=age(t-864e5*.5),a1=age(t+864e5*.5);
+   const near=[0,SYN/4,SYN/2,3*SYN/4,SYN].findIndex(p=>Math.abs(a-p)<.5);
+   h+=`<div class="d${near>=0?' k':''}" title="${near>=0?['New moon','First quarter','Full moon','Last quarter','New moon'][near]:''}">${d}${moon(a)}</div>`}
+  h+='</div></div>'}
+ document.getElementById('y').innerHTML=h}
+const yr=document.getElementById('yr');yr.onchange=()=>build(+yr.value||2027);build(2027);
+</script>
