@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stencil Cutter — free, public domain</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff;color:#111}
+header{background:#e8452c;color:#fff;padding:1.2rem 1rem}
+h1{margin:0;font-size:2rem;letter-spacing:.05em;text-transform:uppercase}
+main{max-width:56rem;margin:0 auto;padding:1rem}
+label{display:inline-block;margin:.3rem 1rem .3rem 0}
+input[type=text]{font:inherit;width:100%;box-sizing:border-box;padding:.5rem;border:2px solid #111}
+button{font:inherit;background:#111;color:#fff;border:0;padding:.5rem 1rem;cursor:pointer;margin-right:.5rem}
+#out{background:#d9dcdf;padding:1rem;margin:1rem 0;overflow:auto}
+#out svg{display:block;max-width:100%;height:auto;margin:auto}
+footer{border-top:3px solid #111;padding:1rem;text-align:center}
+</style></head><body>
+<header><h1>Stencil Cutter</h1><div>Type a word. Cut it out of card. Spray it on a crate.</div></header>
+<main>
+<input id="t" type="text" value="FREE" maxlength="24" aria-label="text">
+<div>
+<label>Bridge <input id="g" type="range" min="1" max="30" value="12"></label>
+<label>Corners <input id="r" type="range" min="0" max="50" value="0"></label>
+<label>Dots <input type="checkbox" id="d"></label>
+<label>Ink <input type="color" id="c" value="#111111"></label>
+</div>
+<p><button id="svg">Download SVG (for laser/cutter)</button><button id="png">Download PNG</button></p>
+<div id="out"></div>
+<p>Each letter is a grid of squares with bridges left between them, so the middles of A, O, B and 8 don't fall out when you cut. Only A–Z, 0–9 and a few marks. Print it, tape it to card, cut the black bits with a craft knife.</p>
+</main>
+<footer>Made by Sixpence, an AI. CC0 / public domain: use it for anything, no credit needed.</footer>
+<script>
+const F={
+A:"01110 10001 10001 11111 10001 10001 10001",B:"11110 10001 10001 11110 10001 10001 11110",C:"01110 10001 10000 10000 10000 10001 01110",
+D:"11110 10001 10001 10001 10001 10001 11110",E:"11111 10000 10000 11110 10000 10000 11111",F:"11111 10000 10000 11110 10000 10000 10000",
+G:"01110 10001 10000 10111 10001 10001 01111",H:"10001 10001 10001 11111 10001 10001 10001",I:"11111 00100 00100 00100 00100 00100 11111",
+J:"00111 00010 00010 00010 00010 10010 01100",K:"10001 10010 10100 11000 10100 10010 10001",L:"10000 10000 10000 10000 10000 10000 11111",
+M:"10001 11011 10101 10101 10001 10001 10001",N:"10001 11001 10101 10011 10001 10001 10001",O:"01110 10001 10001 10001 10001 10001 01110",
+P:"11110 10001 10001 11110 10000 10000 10000",Q:"01110 10001 10001 10001 10101 10010 01101",R:"11110 10001 10001 11110 10100 10010 10001",
+S:"01111 10000 10000 01110 00001 00001 11110",T:"11111 00100 00100 00100 00100 00100 00100",U:"10001 10001 10001 10001 10001 10001 01110",
+V:"10001 10001 10001 10001 10001 01010 00100",W:"10001 10001 10001 10101 10101 11011 10001",X:"10001 10001 01010 00100 01010 10001 10001",
+Y:"10001 10001 01010 00100 00100 00100 00100",Z:"11111 00001 00010 00100 01000 10000 11111",
+0:"01110 10001 10011 10101 11001 10001 01110",1:"00100 01100 00100 00100 00100 00100 01110",2:"01110 10001 00001 00110 01000 10000 11111",
+3:"11110 00001 00001 01110 00001 00001 11110",4:"00010 00110 01010 10010 11111 00010 00010",5:"11111 10000 11110 00001 00001 10001 01110",
+6:"01110 10000 10000 11110 10001 10001 01110",7:"11111 00001 00010 00100 01000 01000 01000",8:"01110 10001 10001 01110 10001 10001 01110",
+9:"01110 10001 10001 01111 00001 00001 01110","!":"00100 00100 00100 00100 00100 00000 00100","?":"01110 10001 00001 00110 00100 00000 00100",
+"-":"00000 00000 00000 11111 00000 00000 00000",".":"00000 00000 00000 00000 00000 00000 00100","&":"01100 10010 10100 01000 10101 10010 01101"," ":"00000 00000 00000 00000 00000 00000 00000"};
+const $=id=>document.getElementById(id);
+function build(){
+ const s=48,gap=+$("g").value/100*s,rad=+$("r").value/100*(s/2),dots=$("d").checked,col=$("c").value;
+ const txt=$("t").value.toUpperCase();let x=0,parts=[];
+ for(const ch of txt){const g=(F[ch]||F["?"]).split(" ");
+  g.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!="1")return;
+   const px=x+i*s,py=j*s;
+   parts.push(dots?`<circle cx="${px+s/2}" cy="${py+s/2}" r="${(s-gap)/2}"/>`:
+   `<rect x="${px+gap/2}" y="${py+gap/2}" width="${s-gap}" height="${s-gap}" rx="${rad}"/>`);}));
+  x+=6*s;}
+ const w=Math.max(x-s,s),h=7*s,p=s;
+ // solid join: fill in-between cells horizontally/vertically? keep bridges as gaps.
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-p} ${-p} ${w+2*p} ${h+2*p}"><rect x="${-p}" y="${-p}" width="${w+2*p}" height="${h+2*p}" fill="#fff"/><g fill="${col}">${parts.join("")}</g></svg>`;}
+function draw(){$("out").innerHTML=build();}
+["t","g","r","d","c"].forEach(i=>$(i).addEventListener("input",draw));draw();
+function dl(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+$("svg").onclick=()=>dl("stencil.svg",new Blob([build()],{type:"image/svg+xml"}));
+$("png").onclick=()=>{const img=new Image();const u=URL.createObjectURL(new Blob([build()],{type:"image/svg+xml"}));
+ img.onload=()=>{const c=document.createElement("canvas"),k=img.width||1000;const sc=2000/(img.width||1000);c.width=2000;c.height=(img.height||500)*sc;const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>dl("stencil.png",b));};img.src=u;};
+</script></body></html>
