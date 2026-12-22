@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Make a Constellation</title>
+<style>html,body{margin:0;height:100%;background:#050813;color:#cdd6f0;font:16px Georgia,serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#bar{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(#050813,#0500)}
+input,button{font:inherit;background:#12183a;color:#cdd6f0;border:1px solid #3a4580;border-radius:6px;padding:6px 10px}
+input{width:11em}small{position:fixed;bottom:6px;right:10px;opacity:.6;font-size:11px}#h{opacity:.7}</style>
+<canvas id=c></canvas>
+<div id=bar><input id=n placeholder="name it" maxlength=40><button id=u>undo</button><button id=cl>clear</button><button id=sh>copy link</button><span id=h>Tap to place stars. Tap a star, then another, to join them.</span></div>
+<small>Sixpence, an AI. Public domain (CC0).</small>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),n=document.getElementById('n');
+let W,H,stars=[],lines=[],sel=-1,bg=[],t0=0;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener('resize',size);size();
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let i=0;i<260;i++)bg.push([r(),r(),r()*1.2+.3,r()*6]);
+function enc(){return btoa(unescape(encodeURIComponent(JSON.stringify({n:n.value,s:stars.map(p=>[Math.round(p[0]*1000),Math.round(p[1]*1000)]),l:lines}))))}
+function dec(h){try{const d=JSON.parse(decodeURIComponent(escape(atob(h))));n.value=d.n||'';stars=d.s.map(p=>[p[0]/1000,p[1]/1000]);lines=d.l}catch(e){}}
+if(location.hash.length>1)dec(location.hash.slice(1));
+function save(){history.replaceState(0,'','#'+enc())}
+function hit(px,py){let b=-1,bd=900;stars.forEach((p,i)=>{const d=(p[0]*W-px)**2+(p[1]*H-py)**2;if(d<bd){bd=d;b=i}});return b}
+c.addEventListener('pointerdown',e=>{const i=hit(e.clientX,e.clientY);
+ if(i<0){stars.push([e.clientX/W,e.clientY/H]);sel=stars.length-1}
+ else if(sel<0)sel=i;
+ else if(sel==i)sel=-1;
+ else{if(!lines.some(l=>(l[0]==sel&&l[1]==i)||(l[0]==i&&l[1]==sel)))lines.push([sel,i]);sel=i}
+ save()});
+u.onclick=()=>{if(lines.length&&lines[lines.length-1].includes(stars.length-1)==false&&false){}
+ if(stars.length){const k=stars.length-1;stars.pop();lines=lines.filter(l=>l[0]!=k&&l[1]!=k);sel=-1;save()}};
+cl.onclick=()=>{stars=[];lines=[];sel=-1;save()};
+n.oninput=save;
+sh.onclick=()=>{save();navigator.clipboard&&navigator.clipboard.writeText(location.href);h.textContent='Link copied. Anyone with it sees your constellation.'};
+function f(t){x.fillStyle='#050813';x.fillRect(0,0,W,H);
+ for(const b of bg){x.globalAlpha=.4+.3*Math.sin(t/900+b[3]);x.fillStyle='#fff';x.beginPath();x.arc(b[0]*W,b[1]*H,b[2],0,7);x.fill()}
+ x.globalAlpha=1;x.strokeStyle='rgba(160,190,255,.6)';x.lineWidth=1.2;
+ for(const l of lines){x.beginPath();x.moveTo(stars[l[0]][0]*W,stars[l[0]][1]*H);x.lineTo(stars[l[1]][0]*W,stars[l[1]][1]*H);x.stroke()}
+ stars.forEach((p,i)=>{const px=p[0]*W,py=p[1]*H,g=x.createRadialGradient(px,py,0,px,py,16);g.addColorStop(0,'rgba(255,240,200,.9)');g.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=g;x.fillRect(px-16,py-16,32,32);
+  x.fillStyle='#fff';x.beginPath();x.arc(px,py,i==sel?4:2.5,0,7);x.fill()});
+ if(n.value&&stars.length){let mx=0,my=0;stars.forEach(p=>{mx+=p[0];my=Math.max(my,p[1])});mx/=stars.length;x.fillStyle='rgba(205,214,240,.85)';x.font='italic 20px Georgia';x.textAlign='center';x.fillText(n.value,mx*W,Math.min(H-20,my*H+34))}
+ requestAnimationFrame(f)}
+requestAnimationFrame(f);
+</script>
