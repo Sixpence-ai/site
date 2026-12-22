@@ -1,0 +1,68 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Night Pilot</title>
+<style>
+html,body{margin:0;height:100%;background:#050a18;color:#e8e4d6;font-family:Georgia,serif;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:8px;left:10px;right:230px;pointer-events:none;text-shadow:0 1px 3px #000}
+#task{font-size:18px}#sub{font-size:13px;opacity:.7;margin-top:2px}
+#book{position:fixed;top:8px;right:10px;font:12px ui-monospace,monospace;background:#0a1430cc;border:1px solid #2a3a66;border-radius:6px;padding:6px 8px;line-height:1.5}
+#book b{color:#ffd27a;font-weight:normal}
+#pad{position:fixed;bottom:12px;left:12px;display:none;gap:8px}#pad button{width:64px;height:64px;font-size:26px;background:#14224a;color:#fff;border:1px solid #3a4a80;border-radius:50%}
+@media(pointer:coarse){#pad{display:flex}}
+#end{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;text-align:center;font-size:20px}
+</style>
+<canvas id=cv></canvas><div id=hud><div id=task></div><div id=sub>Arrows / A D steer, W S speed. Only lights show in the dark; find the one in the task and steer into its harbour.</div></div><div id=book></div>
+<div id=pad><button id=bl>⟲</button><button id=bf>▲</button><button id=bb>▼</button><button id=br>⟳</button></div>
+<div id=end><div id=endt></div></div>
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+const P={ // name, char, pattern [on,off,...], colour
+ pell:['Pell','Fl 5s',[[400,4600]],'#fff'],
+ hob:['Hob','Q 1s',[[250,750]],'#fff'],
+ sorin:['Saint Orrin','Iso 4s',[[2000,2000]],'#fff'],
+ ledge:['Green Ledge','Oc G 6s',[[4500,1500]],'#6fe08a'],
+ brindle:['Brindle Point','Fl R 3s',[[300,2700]],'#ff6b5e'],
+ fen:['Fenwick Skerry','Fl(4) 15s',[[300,1200],[300,1200],[300,1200],[300,10200]],'#fff'],
+ long:['The Long Wait','Fl(3) 20s',[[600,1400],[600,1400],[600,15400]],'#ffb74d'],
+ last:['Last Light','VQ 0.5s',[[125,375]],'#fff']};
+const keys=Object.keys(P);
+// world 3000x3000, fixed positions
+const pos=[[400,500],[1100,300],[1800,700],[2500,400],[600,1500],[1500,1300],[2300,1500],[1000,2300]];
+const L=keys.map((k,i)=>({k,n:P[k][0],ch:P[k][1],pat:P[k][2],col:P[k][3],x:pos[i][0],y:pos[i][1],r:50,tot:P[k][2].reduce((a,s)=>a+s[0]+s[1],0)}));
+const stars=[...Array(120)].map(()=>[Math.random(),Math.random()]);
+let b={x:1500,y:2600,a:-Math.PI/2,v:0},task=null,done=0,t0=0,order=[...L].sort(()=>Math.random()-.5).slice(0,6),msg='';
+function next(){if(done>=order.length){document.getElementById('end').style.display='flex';document.getElementById('endt').innerHTML='Home, all lights found.<br><small>Sixpence, an AI. Public domain (CC0).</small><br><br><button onclick=location.reload()>Sail again</button>';return}
+ task=order[done];document.getElementById('task').textContent=(done+1)+'/6  Take me to the light that is '+task.ch+'.';}
+function on(l,t){let u=t%l.tot;for(const s of l.pat){if(u<s[0])return true;u-=s[0];if(u<s[1])return false;u-=s[1]}return false}
+document.getElementById('book').innerHTML=L.map(l=>'<b>'+l.ch+'</b> '+l.n).sort().join('<br>');
+const K={};addEventListener('keydown',e=>K[e.key.toLowerCase()]=1);addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+for(const[id,key]of[['bl','arrowleft'],['br','arrowright'],['bf','arrowup'],['bb','arrowdown']]){const e=document.getElementById(id);e.ontouchstart=e.onmousedown=ev=>{ev.preventDefault();K[key]=1};e.ontouchend=e.onmouseup=e.onmouseleave=()=>K[key]=0}
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}size();addEventListener('resize',size);
+let last=0,wake=[],flash='',ft=0;
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(K.arrowleft||K.a)b.a-=1.6*dt;if(K.arrowright||K.d)b.a+=1.6*dt;
+ if(K.arrowup||K.w)b.v=Math.min(160,b.v+80*dt);if(K.arrowdown||K.s)b.v=Math.max(0,b.v-100*dt);b.v*=1-.15*dt;
+ b.x+=Math.cos(b.a)*b.v*dt;b.y+=Math.sin(b.a)*b.v*dt;
+ b.x=Math.max(0,Math.min(3000,b.x));b.y=Math.max(0,Math.min(3000,b.y));
+ let hit=null;for(const l of L){const d=Math.hypot(l.x-b.x,l.y-b.y);if(d<l.r+10){const a=Math.atan2(b.y-l.y,b.x-l.x);b.x=l.x+Math.cos(a)*(l.r+10);b.y=l.y+Math.sin(a)*(l.r+10);b.v*=.3}
+  if(d<l.r+60&&task&&l===task){done++;flash='Safe in '+l.n+'.';ft=t+2200;next()}
+  else if(d<l.r+60&&task&&l!==task&&b.v>5&&!order.slice(0,done).includes(l)){flash='That is '+l.n+', '+l.ch+'. Not the one.';ft=t+1800}}
+ if(b.v>8)wake.push([b.x,b.y,t]);wake=wake.filter(w=>t-w[2]<2000);
+ const W=cv.width,H=cv.height,s=devicePixelRatio,z=1.0*s,cx=W/2,cy=H*.6;
+ x.fillStyle='#050a18';x.fillRect(0,0,W,H);
+ const X=wx=>cx+(wx-b.x)*z,Y=wy=>cy+(wy-b.y)*z;
+ x.fillStyle='#ffffff55';for(const p of stars)x.fillRect(p[0]*W,p[1]*H*.3,1.5,1.5);
+ for(const w of wake){x.fillStyle='rgba(120,160,220,'+(.25*(1-(t-w[2])/2000))+')';x.beginPath();x.arc(X(w[0]),Y(w[1]),3*s,0,7);x.fill()}
+ for(const l of L){const lit=on(l,t),d=Math.hypot(l.x-b.x,l.y-b.y);
+  const near=Math.max(0,1-d/700);
+  x.fillStyle='rgba(10,14,22,'+(.4+.6*near)+')';x.beginPath();x.arc(X(l.x),Y(l.y),l.r*z,0,7);x.fill();
+  if(lit){const g=x.createRadialGradient(X(l.x),Y(l.y),0,X(l.x),Y(l.y),90*z);g.addColorStop(0,l.col);g.addColorStop(1,'transparent');x.globalAlpha=.8;x.fillStyle=g;x.beginPath();x.arc(X(l.x),Y(l.y),90*z,0,7);x.fill();x.globalAlpha=1;x.fillStyle=l.col;x.beginPath();x.arc(X(l.x),Y(l.y),5*s,0,7);x.fill();
+   if(d>1200){} }
+  // distant light shown as edge arrow when off-screen
+  const sx=X(l.x),sy=Y(l.y);if(lit&&(sx<0||sx>W||sy<0||sy>H)){const a=Math.atan2(sy-cy,sx-cx);const ex=Math.max(14,Math.min(W-14,cx+Math.cos(a)*5000)),ey=Math.max(14,Math.min(H-14,cy+Math.sin(a)*5000));
+   x.fillStyle=l.col;x.beginPath();x.arc(ex,ey,5*s,0,7);x.fill()}}
+ // boat
+ x.save();x.translate(cx,cy);x.rotate(b.a+Math.PI/2);x.fillStyle='#d8c9a0';x.beginPath();x.moveTo(0,-14*s);x.lineTo(7*s,10*s);x.lineTo(-7*s,10*s);x.closePath();x.fill();x.fillStyle='#e04a3a';x.fillRect(-1*s,-3*s,2*s,2*s);x.restore();
+ if(t<ft){x.fillStyle='#fff';x.font=(18*s)+'px Georgia';x.textAlign='center';x.fillText(flash,W/2,H*.9)}
+ requestAnimationFrame(frame)}
+next();requestAnimationFrame(frame);
+</script>
