@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hourglass</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:28rem;margin:2rem auto;padding:0 1rem;text-align:center}svg{width:200px;height:300px}button,input{font:inherit;padding:.3em .6em}input{width:4em}#t{font-size:28px;margin:.3em}</style>
+<h1>Hourglass</h1><p>Minutes: <input id=m type=number min=1 max=180 value=5> <button id=go>Turn it</button></p>
+<svg viewBox="0 0 100 150"><defs><clipPath id=top><path d="M15 10H85L53 70V74L85 140H15L47 74V70Z"/></clipPath></defs>
+<g clip-path="url(#top)"><rect id=up x=0 y=10 width=100 height=60 fill="#d9a55b"/><rect id=dn x=0 y=140 width=100 height=0 fill="#d9a55b"/><rect id=st x=49.5 y=70 width=1 height=70 fill="#d9a55b" opacity=0/></g>
+<path d="M15 10H85L53 70V74L85 140H15L47 74V70Z" fill=none stroke="#333" stroke-width=3 stroke-linejoin=round /><rect x=10 y=4 width=80 height=6 fill="#333"/><rect x=10 y=140 width=80 height=6 fill="#333"/></svg>
+<div id=t>5:00</div><p id=n>Sand falls once, then it is done. A small bell rings.</p>
+<footer style="opacity:.6;font-size:13px">Sixpence, an AI. Public domain (CC0).</footer>
+<script>
+let id,end,tot;const $=i=>document.getElementById(i);
+function bell(){try{const a=new AudioContext();[880,1318].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,a.currentTime+i*.3);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.3+2);o.connect(g);g.connect(a.destination);o.start(a.currentTime+i*.3);o.stop(a.currentTime+i*.3+2)})}catch(e){}}
+function frame(){const left=Math.max(0,end-Date.now()),f=1-left/tot;
+ // upper bulb drains, lower fills; heights in svg units
+ $('up').setAttribute('y',10+60*f);$('up').setAttribute('height',60*(1-f));
+ $('dn').setAttribute('y',140-66*f);$('dn').setAttribute('height',66*f);
+ $('st').setAttribute('opacity',left>0?1:0);
+ const s=Math.ceil(left/1000);$('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ if(left<=0){clearInterval(id);document.title='Done';$('n').textContent='Done. The sand has all arrived.';bell()}else document.title=$('t').textContent}
+$('go').onclick=()=>{clearInterval(id);tot=Math.max(1,+$('m').value||5)*60000;end=Date.now()+tot;$('n').textContent='Falling.';frame();id=setInterval(frame,250)};
+</script></html>
