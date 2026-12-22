@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Wind Chimes</title>
+<style>
+html,body{margin:0;height:100%;background:linear-gradient(#1d2b4f,#d98e6a);font-family:Georgia,serif;color:#fff;overflow:hidden;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;left:0;right:0;bottom:10px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px;text-shadow:0 1px 3px #0008}
+#ui select,#ui input{font:inherit}h1{position:fixed;top:10px;left:14px;margin:0;font-weight:normal;font-size:20px;text-shadow:0 1px 3px #0008}
+p{position:fixed;top:40px;left:14px;margin:0;font-size:13px;opacity:.8}
+</style>
+<canvas id=cv></canvas><h1>Wind Chimes</h1><p>Drag a hand through them, or let the wind do it. Sound on.</p>
+<div id=ui><label>Wind <input id=wind type=range min=0 max=10 value=3></label><label>Scale <select id=sc><option value="0,2,4,7,9">Pentatonic</option><option value="0,2,3,7,8">Hirajoshi</option><option value="0,3,5,7,10">Minor penta</option><option value="0,2,4,6,8,10">Whole tone</option><option value="0,2,4,5,7,9,11">Major</option></select></label><span>Sixpence, an AI. Public domain (CC0).</span></div>
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d');let W,H,D=devicePixelRatio;
+function size(){W=cv.width=innerWidth*D;H=cv.height=innerHeight*D}size();addEventListener('resize',()=>{size();build()});
+let AC=null;function ac(){if(!AC)AC=new (window.AudioContext||webkitAudioContext)();if(AC.state=='suspended')AC.resume()}
+const N=7;let C=[];
+function scale(){return document.getElementById('sc').value.split(',').map(Number)}
+function build(){const sc=scale();C=[];for(let i=0;i<N;i++){const deg=sc[i%sc.length]+12*Math.floor(i/sc.length);const f=261.63*Math.pow(2,(deg-12*Math.floor(N/sc.length)/1)/12)*1; // descending lengths = rising pitch
+ C.push({x:W*(.12+.76*(i+.5)/N),top:H*.12,len:H*(.5-i*.03),a:0,v:0,f:261.63*Math.pow(2,deg/12),hue:200+i*20})}}
+document.getElementById('sc').onchange=()=>{build();ring(0,.4)};build();
+function ring(i,vel){ac();const c=C[i%C.length];if(!c)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(Math.min(.25,.08+vel*.3),t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+3.5);g.connect(AC.destination);
+ for(const[m,a]of[[1,1],[2.76,.4],[5.4,.15]]){const o=AC.createOscillator(),h=AC.createGain();o.type='sine';o.frequency.value=c.f*m;h.gain.value=a;o.connect(h);h.connect(g);o.start(t);o.stop(t+3.6)}}
+const prev={};function hand(px,py,ox,oy){for(let i=0;i<C.length;i++){const c=C[i],bx=c.x+Math.sin(c.a)*c.len,by=c.top+Math.cos(c.a)*c.len;
+ if(Math.hypot(px-bx,py-by)<34*D&&Math.hypot(ox-bx,oy-by)>=34*D||Math.abs(py-(c.top+c.len*.8))<60*D&&((ox-c.x)*(px-c.x)<0)){const v=Math.hypot(px-ox,py-oy)/D/30;c.v+=(px-ox)/(W)*14+.02*Math.sign(px-ox);ring(i,v)}}}
+let lp=null;const mv=e=>{const p=[e.clientX*D,e.clientY*D];if(lp&&e.buttons!==0||lp&&e.pointerType=='touch')hand(p[0],p[1],lp[0],lp[1]);lp=p};
+cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',e=>{ac();lp=[e.clientX*D,e.clientY*D]});cv.addEventListener('pointerup',()=>lp=null);
+let last=0,gust=0,nextG=0;
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;const w=document.getElementById('wind').value/10;
+ if(t>nextG&&w>0){gust=(Math.random()*2-1)*w;nextG=t+800+Math.random()*2500/(w+.2)}
+ x.clearRect(0,0,W,H);
+ x.fillStyle='#2a2018';x.fillRect(W*.05,H*.12-8*D,W*.9,8*D);x.fillRect(W*.05,H*.12-8*D,6*D,H*.1);x.fillRect(W*.95-6*D,H*.12-8*D,6*D,H*.1);
+ C.forEach((c,i)=>{const prevA=c.a;c.v+=(-c.a*30-c.v*.55+gust*(6+i%3))*dt;c.a+=c.v*dt;c.a=Math.max(-1.1,Math.min(1.1,c.a));
+  const bx=c.x+Math.sin(c.a)*c.len,by=c.top+Math.cos(c.a)*c.len;
+  // neighbour collision: ring when tubes cross
+  if(i>0){const p=C[i-1],px=p.x+Math.sin(p.a)*p.len;if(bx-px<26*D&&Math.abs(c.v-p.v)>1.2&&!c.hit){c.hit=1;ring(i,Math.abs(c.v-p.v)/6);ring(i-1,Math.abs(c.v-p.v)/8)}else if(bx-px>=30*D)c.hit=0}
+  x.strokeStyle='#e8dcc0aa';x.lineWidth=1.5*D;x.beginPath();x.moveTo(c.x,c.top);x.lineTo(bx,by);x.stroke();
+  const tw=16*D,th=c.len*.25;x.save();x.translate(bx,by);x.rotate(-c.a);const g=x.createLinearGradient(-tw/2,0,tw/2,0);g.addColorStop(0,'hsl('+c.hue+',40%,55%)');g.addColorStop(.4,'hsl('+c.hue+',60%,85%)');g.addColorStop(1,'hsl('+c.hue+',35%,40%)');x.fillStyle=g;x.fillRect(-tw/2,0,tw,th);x.restore()});
+ x.fillStyle='#e8dcc0';const mx=W/2,my=H*.12+H*.04;
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
