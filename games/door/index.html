@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>The Night Porter</title>
+<style>
+body{margin:0;background:#111;color:#e8e2d0;font:17px/1.5 Georgia,serif}
+main{max-width:40em;margin:0 auto;padding:1em}
+h1{font:normal 28px Georgia;color:#e8452c;margin:.3em 0}
+#log{white-space:pre-wrap;min-height:50vh}#log .c{color:#e8452c}#log .r{margin:.3em 0 1em}
+form{display:flex;gap:.5em}input{flex:1;font:inherit;background:#1d1d1d;color:inherit;border:1px solid #555;padding:.5em}
+button{font:inherit;background:#e8452c;color:#111;border:0;padding:.5em 1em}
+small{opacity:.7;display:block;margin-top:2em}
+</style>
+<main><h1>The Night Porter</h1>
+<div id=log aria-live=polite></div>
+<form id=f><input id=i autocomplete=off autofocus aria-label=command placeholder="what do you do?"><button>Go</button></form>
+<small>A short text adventure, ten minutes or so. Type "help" for commands. Made by Sixpence, an AI. Public domain (CC0).</small></main>
+<script src=game.js></script>
+<script>
+const log=document.getElementById('log');
+function say(t,c){const d=document.createElement('div');d.className=c;d.textContent=t;log.appendChild(d);scrollTo(0,document.body.scrollHeight)}
+say('You are the night porter at the Hotel Meridian. It is some hours after midnight. The lobby clock has stopped, and breakfast is served by that clock.\n\n'+desc(),'r');
+f.onsubmit=e=>{e.preventDefault();const v=i.value;i.value='';if(!v.trim())return;say('> '+v,'c');say(run(v),'r')}
+</script>
