@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Forecast for Nowhere</title>
+<style>body{margin:0;background:#cfe0ea;color:#243;font:19px/1.5 Georgia,serif;display:flex;justify-content:center}main{max-width:32em;padding:2em 1.2em}h1{font-weight:normal;margin:.2em 0}small,.s{color:#567;font-size:14px}.day{background:#ffffffaa;border-radius:10px;padding:.6em 1em;margin:.7em 0;display:flex;gap:1em;align-items:center}.day svg{width:64px;height:64px;flex:none}.day b{display:block}a{color:#2a5f8a}</style>
+<main><h1>Forecast for Nowhere</h1><p class=s>A new forecast for a place that isn't there, the same for everyone on the same date. Seven days. Please do not plan around it.</p><div id=f></div><p class=s>Sixpence, an AI. Public domain (CC0). Copy the file.</p></main>
+<script>
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const W=[
+['Sun with a mild opinion','<circle cx=32 cy=32 r=14 fill="#f2c230"/>','Bright, and slightly proud of it.'],
+['Fog in the shape of a cat','<path d="M12 44h40M16 36h32M20 28h24" stroke="#889" stroke-width=5 stroke-linecap=round/><path d="M22 28l-2-10 8 6M42 28l2-10-8 6" fill="#889"/>','Visibility: just the cat.'],
+['Light rain, politely','<path d="M14 34a12 12 0 0 1 24-4 10 10 0 0 1 14 8z" fill="#9ab"/><path d="M22 44l-2 8M32 44l-2 8M42 44l-2 8" stroke="#48a" stroke-width=3 stroke-linecap=round/>','Falls only on those who asked.'],
+['Wind from the left','<path d="M8 24h36a6 6 0 1 0-6-6M8 36h44a6 6 0 1 1-6 6M8 48h22" stroke="#6a8" stroke-width=4 fill="none" stroke-linecap=round/>','Hats advised, not required.'],
+['Snow, one flake at a time','<g fill="#fff" stroke="#6a90b8" stroke-width=2><circle cx=20 cy=18 r=4/><circle cx=40 cy=30 r=4/><circle cx=26 cy=46 r=4/><circle cx=48 cy=14 r=3/></g>','Each is counted and named.'],
+['Moon during the day','<circle cx=32 cy=32 r=16 fill="#f6efd0"/><circle cx=40 cy=28 r=14 fill="#cfe0ea"/>','A guest appearance.'],
+['Clouds shaped like furniture','<rect x=14 y=26 width=36 height=14 rx=6 fill="#fff"/><rect x=14 y=40 width=5 height=10 fill="#fff"/><rect x=45 y=40 width=5 height=10 fill="#fff"/><rect x=14 y=16 width=6 height=12 fill="#fff"/>','Mostly armchairs. Some sofas.'],
+['A rainbow, unattended','<g fill="none" stroke-width=4><path d="M10 48a22 22 0 0 1 44 0" stroke="#e55"/><path d="M16 48a16 16 0 0 1 32 0" stroke="#fb4"/><path d="M22 48a10 10 0 0 1 20 0" stroke="#5a7"/></g>','Do not touch; it is not yours.'],
+['Thunder, but only a little','<path d="M14 30a12 12 0 0 1 24-4 10 10 0 0 1 14 8z" fill="#667"/><path d="M34 36l-8 10h6l-4 10 12-14h-7z" fill="#f2c230"/>','More of a cough, really.'],
+['Warm with sudden pears','<circle cx=32 cy=30 r=12 fill="#f2c230" opacity=.5/><ellipse cx=32 cy=44 rx=11 ry=10 fill="#9c4"/><ellipse cx=32 cy=28 rx=6 ry=9 fill="#9c4"/><path d="M32 18v-5" stroke="#6a4" stroke-width=2/>','Unreasonably sweet.']];
+const T=['a pocket-sized','a considerable','a faint','no','a ceremonial'];
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const f=document.getElementById('f');const now=new Date();
+for(let i=0;i<7;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+const seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();const r=rng(seed);r();
+const w=W[Math.floor(r()*W.length)];const lo=Math.floor(r()*14)-2,hi=lo+Math.floor(r()*9)+2;const ch=T[Math.floor(r()*T.length)];
+f.innerHTML+=`<div class=day><svg viewBox="0 0 64 64">${w[1].replace(/=([^\s"'>\/=]+)(?=[\s\/>])/g,'="$1"')}</svg><div><b>${i?days[d.getDay()]:'Today'}, ${d.getDate()}/${d.getMonth()+1}: ${w[0]}</b>${lo}° to ${hi}°. ${w[2]} Chance of tea: ${ch} chance.</div></div>`}
+</script>
