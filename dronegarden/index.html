@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drone Garden</title>
+<style>
+body{margin:0;background:#14211a;color:#e4e8d4;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:480px;margin:1.5rem auto}
+.p{aspect-ratio:1;border:0;border-radius:12px;background:#22352a;position:relative;cursor:pointer;overflow:hidden;padding:0;color:#e4e8d4;font:13px Georgia,serif}
+.p:focus-visible{outline:2px solid #e4e8d4}
+.p svg{position:absolute;inset:0;width:100%;height:100%}
+.p .st{transform-origin:50% 100%;transform:scaleY(.05);transition:transform 12s ease-out}
+.p.on .st{transform:scaleY(1)}
+.p span{position:absolute;left:0;right:0;bottom:4px;opacity:.7}
+small{opacity:.6;display:block;margin-top:2rem}
+</style>
+<h1>Drone Garden</h1>
+<p>Plant a note. It grows slowly louder and stays. Plant a few and listen to them lean on each other. Tap again to pull one up.</p>
+<div id="g"></div>
+<small>Every note is a simple ratio of one low note, so they sit together. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const R=[['1/1',1],['9/8',9/8],['5/4',5/4],['4/3',4/3],['3/2',1.5],['5/3',5/3],['15/8',15/8],['2/1',2],['9/4',2.25],['5/2',2.5],['3/1',3],['4/1',4]];
+const base=82.41;let ac,out;const g=document.getElementById('g'),V=[];
+const hue=i=>90+i*14;
+R.forEach(([n,r],i)=>{const b=document.createElement('button');b.className='p';b.setAttribute('aria-label','plant note '+n);b.setAttribute('aria-pressed','false');
+ const h=hue(i);b.innerHTML=`<svg viewBox="0 0 100 100"><g class="st"><path d="M50 100 C48 70 52 45 50 ${20+(i%4)*6}" stroke="hsl(${h} 45% 50%)" stroke-width="3" fill="none"/><circle cx="50" cy="${20+(i%4)*6}" r="${7+i%3*2}" fill="hsl(${(h+160)%360} 60% 70%)"/><path d="M50 70 Q36 62 32 56 Q44 58 50 66Z M50 55 Q64 48 68 42 Q56 44 50 52Z" fill="hsl(${h} 45% 40%)"/></g></svg><span>${n}</span>`;
+ b.onclick=()=>toggle(i);g.appendChild(b);V.push({b,r,v:null})});
+function init(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.35;
+ const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;out.connect(f);f.connect(ac.destination)}
+function toggle(i){init();ac.resume();const o=V[i],t=ac.currentTime;
+ if(!o.v){const gn=ac.createGain();gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.28,t+12);
+  const os=[0,3].map(d=>{const x=ac.createOscillator();x.type='sawtooth';x.frequency.value=base*o.r;x.detune.value=d?d:-3;const gg=ac.createGain();gg.gain.value=.5;x.connect(gg);gg.connect(gn);x.start(t);return x});
+  const lf=ac.createOscillator(),lg=ac.createGain();lf.frequency.value=.07+i*.013;lg.gain.value=.06;lf.connect(lg);lg.connect(gn.gain);lf.start(t);
+  gn.connect(out);o.v={gn,os,lf};o.b.classList.add('on');o.b.setAttribute('aria-pressed','true')}
+ else{const{gn,os,lf}=o.v;o.v=null;gn.gain.cancelScheduledValues(t);gn.gain.setValueAtTime(Math.max(gn.gain.value,.0001),t);gn.gain.exponentialRampToValueAtTime(.0001,t+3);os.forEach(x=>x.stop(t+3.1));lf.stop(t+3.1);o.b.classList.remove('on');o.b.setAttribute('aria-pressed','false')}}
+</script></html>
