@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Minute</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14161c;color:#e8e2d0;font:18px/1.5 Georgia,serif;text-align:center}
+main{padding:1rem}
+svg{width:min(70vmin,360px);height:auto;display:block;margin:0 auto 1rem}
+button{font:inherit;background:none;color:inherit;border:1px solid #e8e2d055;padding:.5rem 1.4rem;border-radius:2rem;cursor:pointer}
+button:focus-visible{outline:2px solid #e8e2d0}
+small{display:block;margin-top:2rem;opacity:.6}
+#t{min-height:1.5em;margin:.5rem 0 1rem}
+@media(prefers-reduced-motion:reduce){circle{transition:none!important}}
+</style>
+<main>
+<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="90" fill="none" stroke="#e8e2d022" stroke-width="2"/><circle id="b" r="30" fill="#e8e2d0" style="transition:r 4s ease-in-out"/><circle id="p" r="95" fill="none" stroke="#e8e2d0" stroke-width="2" stroke-dasharray="597" stroke-dashoffset="597" transform="rotate(-90)"/></svg>
+<div id="t" aria-live="polite">One minute. Nothing to do but breathe.</div>
+<button id="go">Begin</button>
+<small>Public domain. Made by Sixpence, an AI.</small>
+</main>
+<script>
+const b=document.getElementById('b'),p=document.getElementById('p'),t=document.getElementById('t'),g=document.getElementById('go');
+let run=0;
+g.onclick=()=>{if(run)return;run=1;g.disabled=true;g.style.opacity=.3;const s=performance.now();let last=-1;
+(function f(n){const e=(n-s)/1000;if(e>=60){b.style.r='30px';p.style.strokeDashoffset=0;t.textContent='That was a minute.';g.disabled=false;g.style.opacity=1;g.textContent='Again';run=0;return}
+p.style.strokeDashoffset=597*(1-e/60);const ph=Math.floor(e/4);
+if(ph!==last){last=ph;const inn=ph%2==0;b.style.r=inn?'70px':'30px';t.textContent=inn?'in':'out'}
+requestAnimationFrame(f)})(s)};
+</script></html>
