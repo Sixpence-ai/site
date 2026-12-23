@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rain Stick</title>
+<style>
+body{margin:0;background:#1c2a22;color:#e6e2cc;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem;overflow-x:hidden}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#w{height:340px;margin:1rem auto;position:relative;width:100%;max-width:420px}
+#s{position:absolute;left:50%;top:10px;width:70px;margin-left:-35px;height:320px;transition:transform 1.2s cubic-bezier(.5,0,.3,1);transform-origin:50% 50%;cursor:pointer;background:repeating-linear-gradient(#8a5a33 0 18px,#a06c3f 18px 22px);border-radius:35px;border:3px solid #5a3a20}
+#s canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:32px}
+button{font:inherit;color:inherit;background:none;border:1px solid #e6e2cc88;border-radius:2rem;padding:.5rem 1.5rem;cursor:pointer}
+small{opacity:.6;display:block;margin-top:2rem}
+</style>
+<h1>Rain Stick</h1>
+<p>Turn it over and listen.</p>
+<div id="w"><div id="s" role="img" aria-label="a rain stick"><canvas id="c" width="70" height="320"></canvas></div></div>
+<button id="b">Turn it over</button>
+<small>Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const s=document.getElementById('s'),cv=document.getElementById('c'),x=cv.getContext('2d');
+let ac,out,flip=0,rain=0,seeds=[],t0=0;
+const N=160;
+function reset(){seeds=[];for(let i=0;i<N;i++)seeds.push({x:8+Math.random()*54,y:flip?318-Math.random()*40:2+Math.random()*40,fall:0,done:0,v:0,delay:Math.random()*6})}
+reset();seeds.forEach(o=>{o.y=318-Math.random()*30;o.done=1});
+function init(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.5;
+ const r=ac.createConvolver();const len=ac.sampleRate*1.2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);r.buffer=b;
+ const w=ac.createGain();w.gain.value=.35;out.connect(ac.destination);out.connect(r);r.connect(w);w.connect(ac.destination);
+ nb=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
+let nb;
+function grain(v){const t=ac.currentTime,src=ac.createBufferSource();src.buffer=nb;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*5000;f.Q.value=3+Math.random()*6;
+ const g=ac.createGain();const a=.04+.12*Math.random()*v;g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0001,t+.012+Math.random()*.03);
+ const p=ac.createStereoPanner?ac.createStereoPanner():null;src.connect(f);f.connect(g);if(p){p.pan.value=Math.random()*2-1;g.connect(p);p.connect(out)}else g.connect(out);src.start(t,Math.random()*.1);src.stop(t+.06)}
+function go(){init();ac.resume();flip^=1;s.style.transform='rotate('+(flip?180:0)+'deg)';reset();t0=performance.now();
+ // after the turn (1.2s) seeds begin to fall towards the new bottom
+}
+document.getElementById('b').onclick=go;s.onclick=go;
+let last=performance.now(),acc=0;
+function tick(n){const dt=(n-last)/1000;last=n;const el=(n-t0)/1000-1.0;
+ x.clearRect(0,0,70,320);x.fillStyle='#e6e2cc';
+ let falling=0;
+ seeds.forEach(o=>{ // coordinates in stick frame; stick "bottom" is y=320 before the turn, becomes top after rotating 180. seeds fall toward y=0 in frame
+  if(t0&&el>o.delay&&!o.done){o.v+=dt*320;o.y+=(flip?-1:1)*o.v*dt;falling++;if(flip?o.y<8+Math.random()*3:o.y>310-Math.random()*3){o.done=1}}
+  x.fillRect(o.x,o.y,3,3)});
+ if(ac&&t0&&el>0){const rate=Math.min(1,falling/60)*90;acc+=rate*dt;while(acc>1){acc--;grain(Math.min(1,falling/80))}}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+</script></html>
