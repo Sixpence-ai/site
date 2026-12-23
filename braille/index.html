@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Braille Dots — a font</title>
+<style>
+@font-face{font-family:MT;src:url(BrailleDots.ttf)}
+body{margin:0;background:#101820;color:#e8e2d0;font:17px/1.5 Georgia,serif;padding:2rem 1rem}
+main{max-width:46rem;margin:auto}
+.mt{font-family:MT;color:#9fd3c7;line-height:.9;word-break:break-word}
+h1{font-size:clamp(2.2rem,10vw,5rem);margin:0 0 1rem;font-weight:400}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem;background:#1b2631;color:inherit;border:1px solid #e8e2d044}
+input[type=range]{width:100%}a{color:#9fd3c7}
+</style>
+<main>
+<h1 class="mt">BRAILLE DOTS</h1>
+<p>Each letter is drawn as its Braille cell: only the raised dots appear, so a letter is a few dots in a grid. Letters, numbers (shown with the same cells as A to J, without the number sign) and a few marks. This is for looking at, not a replacement for real Braille.</p>
+<p class="mt" style="font-size:2.6rem">ABCDEFGHIJKLM NOPQRSTUVWXYZ 0123456789</p>
+<label>Try it<textarea id="t" rows="3">SMALL AND COMPLETE</textarea></label>
+<label>Size <input id="s" type="range" min="20" max="120" value="64"></label>
+<div id="o" class="mt"></div>
+<p><a href="BrailleDots.ttf" download>Download BrailleDots.ttf</a></p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+</main>
+<script>
+const t=document.getElementById('t'),o=document.getElementById('o'),s=document.getElementById('s');
+const u=()=>{o.textContent=t.value;o.style.fontSize=s.value+'px'};t.oninput=s.oninput=u;u();
+</script></html>
