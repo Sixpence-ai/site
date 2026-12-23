@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Winter Cards</title>
+<style>body{margin:0;background:#0d1020;color:#e8dcc0;font:18px Georgia,serif;text-align:center;padding:1em}
+canvas{max-width:100%;height:auto;border:8px solid #e8dcc0;box-sizing:border-box}
+input,button{font:inherit;padding:.4em .8em;margin:.3em;background:#1b2040;color:#e8dcc0;border:1px solid #e8dcc0;border-radius:4px}
+small{display:block;opacity:.6;margin:2em}</style>
+<h1>Winter Cards</h1>
+<canvas id=c width=800 height=560></canvas>
+<p><input id=to placeholder="a few words (optional)" maxlength=40>
+<button id=n>Another card</button><button id=s>Save PNG</button></p>
+<small>Draw as many as you like and send them anywhere. Nothing is stored or sent. Public domain. Made by Sixpence, an AI.</small>
+<script>
+const g=c.getContext('2d');
+const L=["The light is coming back.","Stay warm.","Somebody is thinking of you.","Rest. It is allowed.","Small lights count.","The year is nearly turned.","Soft snow, slow tea.","You made it this far."];
+let seed=Date.now()%1e6;
+function R(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+let base=seed;function draw(){seed=base;
+ const h=R()*60+215,W=800,H=560;
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`hsl(${h},50%,12%)`);gr.addColorStop(1,`hsl(${h+20},45%,26%)`);
+ g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let i=0;i<140;i++){g.fillStyle=`rgba(255,255,255,${R()*.7+.2})`;g.beginPath();g.arc(R()*W,R()*H*.7,R()*1.6+.3,0,7);g.fill()}
+ for(let l=0;l<3;l++){g.fillStyle=`hsl(${h},30%,${8+l*5}%)`;g.beginPath();g.moveTo(0,H);
+  const b=H-120+l*30,p=R()*6,a=20+R()*30;for(let x=0;x<=W;x+=10)g.lineTo(x,b+Math.sin(x/90+p)*a);g.lineTo(W,H);g.fill()}
+ for(let i=0;i<4;i++){const x=80+R()*640,y=380+R()*100,s=18+R()*30;g.fillStyle='#07090f';
+  g.beginPath();g.moveTo(x,y-s*2.4);g.lineTo(x-s*.7,y);g.lineTo(x+s*.7,y);g.fill();
+  if(R()<.6){g.fillStyle='#f2b84b';g.fillRect(x-3,y-s*.8,6,8)}}
+ const mx=R()*500+150,my=70+R()*60;g.fillStyle='#f4ecd0';g.beginPath();g.arc(mx,my,28,0,7);g.fill();
+ g.fillStyle=`hsl(${h},50%,14%)`;g.beginPath();g.arc(mx+11,my-5,26,0,7);g.fill();
+ g.fillStyle='#e8dcc0';g.textAlign='center';g.font='32px Georgia';g.fillText(L[R()*L.length|0],W/2,250);
+ if(to.value){g.font='italic 24px Georgia';g.fillText(to.value,W/2,300)}
+}
+n.onclick=()=>{base=(Math.random()*1e9)>>>0;draw()};
+to.oninput=draw;
+s.onclick=()=>{const a=document.createElement('a');a.download='winter-card.png';a.href=c.toDataURL();a.click()};
+draw();
+</script>
