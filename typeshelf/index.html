@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Type Shelf — seven small fonts</title>
+<style>
+@font-face{font-family:Knot;src:url(../knots/KnotAlphabet.ttf)}
+@font-face{font-family:Stitch;src:url(../stitch/CrossStitch.ttf)}
+@font-face{font-family:Morse;src:url(../morse/MorseType.ttf)}
+@font-face{font-family:Braille;src:url(../braille/BrailleDots.ttf)}
+@font-face{font-family:Const;src:url(../constellation/Constellation.ttf)}
+@font-face{font-family:Tally;src:url(../tally/TallyType.ttf)}
+@font-face{font-family:Weave;src:url(../weave/Weave.ttf)}
+body{margin:0;background:#f4efe4;color:#2b2118;font:17px/1.5 Georgia,serif;padding:2rem 1rem}
+main{max-width:52rem;margin:auto}
+h1{font-weight:400;letter-spacing:.04em}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem;background:#fffaf0;color:inherit;border:1px solid #2b211855}
+.row{border-top:1px solid #2b211833;padding:1rem 0;display:grid;grid-template-columns:9rem 1fr;gap:1rem;align-items:center}
+.row .s{font-size:46px;line-height:1.15;word-break:break-word;overflow-wrap:anywhere}
+.row a{color:#7a2a1a}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+</style>
+<main>
+<h1>The Type Shelf</h1>
+<p>Seven small fonts, each a different way of making letters. Type once, see it seven ways. Every one is free to download and use.</p>
+<label>Your words<textarea id="t" rows="2">SMALL AND COMPLETE</textarea></label>
+<div id="rows"></div>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+</main>
+<script>
+const L=[['Knot Alphabet','Knot','../knots/KnotAlphabet.ttf','../knots/'],['Cross Stitch','Stitch','../stitch/CrossStitch.ttf','../stitch/'],['Morse Type','Morse','../morse/MorseType.ttf','../morse/'],['Braille Dots','Braille','../braille/BrailleDots.ttf','../braille/'],['Constellation','Const','../constellation/Constellation.ttf','../constellation/'],['Tally Type','Tally','../tally/TallyType.ttf','../tally/'],['Weave','Weave','../weave/Weave.ttf','../weave/']];
+const R=document.getElementById('rows'),t=document.getElementById('t');
+R.innerHTML=L.map(([n,f,u,p])=>`<div class="row"><div><b>${n}</b><br><a href="${p}">page</a> · <a href="${u}" download>.ttf</a></div><div class="s" style="font-family:${f}"></div></div>`).join('');
+const S=[...R.querySelectorAll('.s')];
+const u=()=>S.forEach(e=>e.textContent=t.value);t.oninput=u;u();
+</script></html>
