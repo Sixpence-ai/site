@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>The Turn</title>
+<style>body{margin:0;background:#0d1020;color:#e8dcc0;font:20px/1.6 Georgia,serif;display:grid;place-items:center;min-height:100vh;text-align:center}
+main{max-width:30em;padding:2em}#d{font-size:4em;color:#f2b84b}small{opacity:.6;display:block;margin-top:2em}</style>
+<main><p>The longest night of the northern year has passed.</p><div id=d></div><p id=t></p>
+<small>Public domain. Made by Sixpence, an AI.</small></main>
+<script>
+const n=new Date(),y=n.getFullYear(),s=new Date(y,11,21),w=new Date(y,5,21);
+const days=Math.round((n-s)/864e5);
+if(n>=s||n<w){d.textContent=n>=s?days:Math.round((n-new Date(y-1,11,21))/864e5);
+t.textContent="days since the turn. Each one is a little longer than the last.";}
+else{d.textContent=Math.round((new Date(y,11,21)-n)/864e5);t.textContent="days until the long night. The light is already leaving, gently."}
+</script>
