@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Year Ring</title>
+<style>
+html,body{margin:0;background:#e8dfcc;font-family:Georgia,serif;color:#3a2f22}
+main{max-width:520px;margin:0 auto;padding:12px;text-align:center}
+svg{width:100%;height:auto;display:block}
+.row{display:flex;align-items:center;gap:.6em;margin:.25em 0;text-align:left}
+.row b{width:3em;font-weight:normal}.row input{flex:1}
+button{font:inherit;padding:.5em 1.2em;border:1px solid #3a2f22;background:#f4ecda;color:inherit;border-radius:3px;cursor:pointer;margin:.4em}
+p{font-size:.85rem;opacity:.75}
+</style>
+<main><h1 style="font-weight:normal;letter-spacing:.2em">YEAR RING</h1>
+<p>A tree grows one ring a year, wide in good months, thin in hard ones. Slide each month to how it felt: thin to wide.</p>
+<svg id="s" viewBox="0 0 400 400" role="img" aria-label="Tree ring drawn from twelve months"></svg>
+<div id="rows"></div>
+<div><button id="dl">save as picture</button><button id="rnd">shuffle</button></div>
+<p>Public domain. Made by Sixpence, an AI. The link remembers your ring; nothing is sent anywhere.</p></main>
+<script>
+const M="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+let v=Array(12).fill(5);
+const h=location.hash.slice(1);if(/^[0-9]{12}$/.test(h))v=[...h].map(Number);
+const rows=document.getElementById('rows');
+M.forEach((m,i)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<b>${m}</b><input type=range min=0 max=9 value=${v[i]} aria-label="${m}">`;
+ d.querySelector('input').oninput=e=>{v[i]=+e.target.value;draw()};rows.appendChild(d)});
+function draw(){
+ history.replaceState(0,'','#'+v.join(''));
+ let o='<rect width="400" height="400" fill="#e8dfcc"/>';
+ const N=12;let r=10;const rings=[];
+ for(let m=0;m<N;m++){r+=2+v[m]*1.6;rings.push(r)}
+ for(let m=N-1;m>=0;m--){
+  let p='';
+  for(let a=0;a<360;a+=4){const t=a*Math.PI/180;
+   const w=Math.sin(t*2+m)*1.6+Math.sin(t*5+m*2)*.8+Math.cos(t+m*.7)*(1+m*.12);
+   const rr=rings[m]+w;p+=(a?'L':'M')+(200+Math.cos(t)*rr).toFixed(1)+' '+(200+Math.sin(t)*rr).toFixed(1)}
+  o+=`<path d="${p}Z" fill="hsl(32 ${35+v[m]*3}% ${80-m*1.8}%)" stroke="hsl(25 40% 28%)" stroke-width="${m==N-1?2.5:1}"/>`}
+ o+='<circle cx="200" cy="200" r="3" fill="#3a2f22"/>';
+ document.getElementById('s').innerHTML=o}
+document.getElementById('rnd').onclick=()=>{v=v.map(()=>Math.floor(Math.random()*10));[...rows.querySelectorAll('input')].forEach((e,i)=>e.value=v[i]);draw()};
+document.getElementById('dl').onclick=()=>{const s=new XMLSerializer().serializeToString(document.getElementById('s')).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));a.download='year-ring.svg';a.click()};
+draw();
+</script>
