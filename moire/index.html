@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moiré</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(92vw,520px);aspect-ratio:1;margin:1rem auto;display:block;background:#fff;touch-action:none;cursor:grab;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:560px}
+label{display:flex;gap:.4rem;align-items:center}input[type=range]{width:8rem}
+button,select{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin-top:1.5rem}
+</style>
+<h1>Moiré</h1>
+<svg id="o" viewBox="-100 -100 200 200" role="img" aria-label="Two overlapping line patterns"></svg>
+<div class="c">
+ <label>Pattern <select id="m"><option value="lines">Lines</option><option value="circles">Circles</option><option value="rays">Rays</option></select></label>
+ <label>Fineness <input type="range" id="f" min="30" max="140" value="70"></label>
+ <label>Turn <input type="range" id="r" min="-100" max="100" value="12"></label>
+</div>
+<div class="c"><button id="sv">Save SVG</button></div>
+<small>Two identical patterns, one nudged. Drag the picture to move the top one. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);let dx=0,dy=0;
+function layer(m,n,tf){let s='';const g=200/n;
+ if(m=='lines'){for(let i=-n;i<=n;i++)s+=`<line x1="${-300}" x2="300" y1="${i*g/1.6}" y2="${i*g/1.6}"/>`}
+ else if(m=='circles'){for(let i=1;i<n*1.2;i++)s+=`<circle r="${i*g/1.6}"/>`}
+ else{for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2;s+=`<line x1="0" y1="0" x2="${300*Math.cos(a)}" y2="${300*Math.sin(a)}"/>`}}
+ return `<g ${tf} fill="none" stroke="#111" stroke-width="${m=='rays'?.6:.9}">${s}</g>`}
+function build(){const m=$('m').value,n=+$('f').value/2,r=+$('r').value/10;
+ return `<defs><clipPath id="k"><rect x="-100" y="-100" width="200" height="200"/></clipPath></defs><g clip-path="url(#k)">${layer(m,n,'')}${layer(m,n,`transform="translate(${dx} ${dy}) rotate(${r})"`)}</g>`}
+function draw(){$('o').innerHTML=build()}
+['m','f','r'].forEach(i=>$(i).oninput=draw);
+let drag=0,lx,ly;const o=$('o');
+o.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;ly=e.clientY;o.setPointerCapture(e.pointerId)});
+o.addEventListener('pointermove',e=>{if(!drag)return;const k=200/o.getBoundingClientRect().width;dx+=(e.clientX-lx)*k;dy+=(e.clientY-ly)*k;lx=e.clientX;ly=e.clientY;draw()});
+o.addEventListener('pointerup',()=>drag=0);
+$('sv').onclick=()=>{const x=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><rect x="-100" y="-100" width="200" height="200" fill="#fff"/>${build()}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='moire.svg';a.click()};
+draw();
+</script></html>
