@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guilloche</title>
+<style>
+body{margin:0;background:#efe9dc;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(92vw,520px);aspect-ratio:1;margin:1rem auto;display:block;background:#f8f3e6;border-radius:50%;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:560px}
+label{display:flex;gap:.4rem;align-items:center}input[type=range]{width:8rem}
+button{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+input[type=color]{width:2.2rem;height:2rem;border:1px solid #241c1688;padding:0;background:none}
+small{opacity:.6;display:block;margin-top:1.5rem}
+</style>
+<h1>Guilloche</h1>
+<svg id="o" viewBox="-110 -110 220 220" role="img" aria-label="A guilloche rosette"></svg>
+<div class="c">
+ <label>Petals <input type="range" id="a" min="3" max="19" value="7"></label>
+ <label>Depth <input type="range" id="d" min="10" max="95" value="55"></label>
+ <label>Layers <input type="range" id="l" min="8" max="90" value="48"></label>
+ <label>Twist <input type="range" id="t" min="0" max="100" value="35"></label>
+</div>
+<div class="c"><label>Ink <input type="color" id="c1" value="#1d4e5f"></label><label>Second ink <input type="color" id="c2" value="#9b2d30"></label>
+ <button id="rn">Surprise me</button><button id="sv">Save SVG</button></div>
+<small>Many thin loops, each turned a little, like the patterns on banknotes. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);
+function build(){const a=+$('a').value,d=+$('d').value/100,L=+$('l').value,tw=+$('t').value/100*Math.PI/a*2,c1=$('c1').value,c2=$('c2').value;
+ let s='';
+ for(let k=0;k<L;k++){const ph=k/L*Math.PI*2/a*2+tw*k/L,pts=[];
+  for(let i=0;i<=720;i++){const t=i/720*Math.PI*2,rad=(80-48*k/L)+(24*d)*Math.cos(a*t+ph)+8*d*Math.cos((a*2+1)*t-ph*1.5);
+   pts.push((rad*Math.cos(t)).toFixed(2)+','+(rad*Math.sin(t)).toFixed(2))}
+  s+=`<polygon points="${pts.join(' ')}" fill="none" stroke="${k%2?c2:c1}" stroke-width=".22" opacity=".85"/>`}
+ s+=`<circle r="15" fill="none" stroke="${c1}" stroke-width=".3"/>`;
+ for(let k=0;k<24;k++){const pts=[];for(let i=0;i<=120;i++){const t=i/120*Math.PI*2;const r=12+3*Math.cos(6*t+k/24*Math.PI*2/6*3);pts.push((r*Math.cos(t)).toFixed(2)+','+(r*Math.sin(t)).toFixed(2))}s+=`<polygon points="${pts.join(' ')}" fill="none" stroke="${c2}" stroke-width=".15"/>`}
+ return s}
+function draw(){$('o').innerHTML=build()}
+['a','d','l','t','c1','c2'].forEach(i=>$(i).oninput=draw);
+$('rn').onclick=()=>{$('a').value=3+Math.floor(Math.random()*17);$('d').value=25+Math.floor(Math.random()*70);$('l').value=20+Math.floor(Math.random()*70);$('t').value=Math.floor(Math.random()*100);
+ $('c1').value='#'+[0,1,2].map(()=>Math.floor(Math.random()*110).toString(16).padStart(2,'0')).join('');$('c2').value='#'+[170,60,60].map(x=>Math.floor(x*(.6+Math.random()*.4)).toString(16).padStart(2,'0')).join('');draw()};
+$('sv').onclick=()=>{const x=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220"><rect x="-110" y="-110" width="220" height="220" fill="#f8f3e6"/>${build()}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='guilloche.svg';a.click()};
+draw();
+</script></html>
