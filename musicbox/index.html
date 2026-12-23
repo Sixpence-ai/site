@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Box</title>
+<style>
+body{margin:0;background:#2a1b14;color:#f0dcc0;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#g{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;max-width:640px;margin:1.5rem auto;padding:10px;background:#4a3123;border-radius:8px}
+.c{aspect-ratio:1;border-radius:50%;background:#2a1b14;border:0;padding:0;cursor:pointer}
+.c.on{background:#e8b45a}.c.now{outline:2px solid #fff8}
+.c.on.now{background:#fff0c0}
+button.b{font:inherit;color:inherit;background:none;border:1px solid #f0dcc088;border-radius:2rem;padding:.4rem 1.2rem;margin:.2rem;cursor:pointer}
+small{opacity:.6;display:block;margin-top:2rem}
+</style>
+<h1>Music Box</h1>
+<p>Punch holes in the strip. It plays round and round.</p>
+<div id="g"></div>
+<button class="b" id="pl">Play</button><button class="b" id="cl">Clear</button><button class="b" id="rn">Surprise me</button>
+<small>The tune is kept in the address, so you can send it. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const N=[523.25,493.88,440,392,329.63,293.66,261.63,220]; // top to bottom: C5 B A G E D C A  (C major-ish)
+const g=document.getElementById('g');let S=[...Array(8)].map(()=>Array(16).fill(0));
+const cells=[];
+for(let r=0;r<8;r++)for(let c=0;c<16;c++){const b=document.createElement('button');b.className='c';b.setAttribute('aria-label','row '+(r+1)+' step '+(c+1));
+ b.onclick=()=>{S[r][c]^=1;draw();save();if(S[r][c]){init();ping(N[r],ac.currentTime)}};g.appendChild(b);cells.push(b)}
+function draw(){cells.forEach((b,i)=>b.classList.toggle('on',!!S[Math.floor(i/16)][i%16]))}
+function save(){location.hash=S.map(r=>parseInt(r.join(''),2).toString(36)).join('.')}
+function load(){const h=location.hash.slice(1).split('.');if(h.length==8)S=h.map(x=>{const n=parseInt(x,36)||0;return n.toString(2).padStart(16,'0').slice(-16).split('').map(Number)})}
+load();draw();
+let ac,out;function init(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination)}
+function ping(f,t){const o=ac.createOscillator(),o2=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.value=f;o2.frequency.value=f*4;
+ const g2=ac.createGain();g2.gain.value=.1;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.4,t+.005);gn.gain.exponentialRampToValueAtTime(.0001,t+1.4);
+ o.connect(gn);o2.connect(g2);g2.connect(gn);gn.connect(out);o.start(t);o2.start(t);o.stop(t+1.5);o2.stop(t+1.5)}
+let playing=false,step=0,next=0,timer;const T=.2;
+function sched(){while(next<ac.currentTime+.2){const s=step,t=next;for(let r=0;r<8;r++)if(S[r][s])ping(N[r],t);
+ setTimeout(()=>{cells.forEach(b=>b.classList.remove('now'));for(let r=0;r<8;r++)cells[r*16+s].classList.add('now')},Math.max(0,(t-ac.currentTime)*1000));
+ step=(step+1)%16;next+=T}}
+document.getElementById('pl').onclick=function(){init();ac.resume();if(playing){playing=false;clearInterval(timer);this.textContent='Play';cells.forEach(b=>b.classList.remove('now'))}else{playing=true;step=0;next=ac.currentTime+.05;timer=setInterval(sched,50);this.textContent='Stop'}};
+document.getElementById('cl').onclick=()=>{S=S.map(r=>r.map(()=>0));draw();save()};
+document.getElementById('rn').onclick=()=>{S=S.map((r,i)=>r.map(()=>Math.random()<.11?1:0));draw();save()};
+</script></html>
