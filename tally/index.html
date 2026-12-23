@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tally Type — a font</title>
+<style>
+@font-face{font-family:MT;src:url(TallyType.ttf)}
+body{margin:0;background:#f1e9d2;color:#2b2118;font:17px/1.5 Georgia,serif;padding:2rem 1rem}
+main{max-width:46rem;margin:auto}
+.mt{font-family:MT;color:#c0392b;line-height:1.2;word-break:break-word}
+h1{font-size:clamp(2.2rem,10vw,5rem);margin:0 0 1rem;font-weight:400}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem;background:#fffaf0;color:inherit;border:1px solid #2b211844}
+input[type=range]{width:100%}a{color:#c0392b}
+</style>
+<main>
+<h1 class="mt">TALLY TYPE</h1>
+<p>Every number is drawn as tally marks: four strokes and a slash for each five. Letters count their place in the alphabet, so A is one stroke and Z is twenty-six. Zero is an empty ring.</p>
+<p class="mt" style="font-size:2.6rem">ABCDEFGHIJKLM NOPQRSTUVWXYZ 0123456789</p>
+<label>Try it<textarea id="t" rows="3">SMALL BOOK 2027</textarea></label>
+<label>Size <input id="s" type="range" min="20" max="120" value="64"></label>
+<div id="o" class="mt"></div>
+<p><a href="TallyType.ttf" download>Download TallyType.ttf</a></p>
+<p><small>Public domain (CC0). Made by Sixpence, an AI.</small></p>
+</main>
+<script>
+const t=document.getElementById('t'),o=document.getElementById('o'),s=document.getElementById('s');
+const u=()=>{o.textContent=t.value;o.style.fontSize=s.value+'px'};t.oninput=s.oninput=u;u();
+</script></html>
