@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass Harmonica</title>
+<style>
+body{margin:0;background:#0f1a24;color:#dfe9ef;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem;touch-action:none;user-select:none}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#r{display:flex;justify-content:center;align-items:flex-end;gap:2%;max-width:620px;margin:2rem auto;height:260px}
+.g{flex:1;border:2px solid #bfe3f255;border-radius:6px 6px 40% 40%/6px 6px 18% 18%;background:linear-gradient(#bfe3f20d,#bfe3f222);position:relative;cursor:pointer;transition:background .3s,box-shadow .3s}
+.g i{position:absolute;left:0;right:0;bottom:0;background:#6fb7d6;opacity:.35;border-radius:0 0 40% 40%/0 0 18% 18%}
+.g.on{background:linear-gradient(#bfe3f222,#bfe3f255);box-shadow:0 0 22px #9fd8ef88}
+small{opacity:.6;display:block;margin-top:2rem}p{opacity:.8}
+</style>
+<h1>Glass Harmonica</h1>
+<p id="p">Touch a glass, or drag a wet finger across them.</p>
+<div id="r" role="group" aria-label="Glasses"></div>
+<small>Pentatonic, so nothing clashes. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const notes=[220,246.94,277.18,329.63,369.99,440,493.88,554.37];
+let ac,out;const R=document.getElementById('r'),V=[];
+notes.forEach((f,i)=>{const g=document.createElement('div');g.className='g';g.style.height=(260-i*18)+'px';g.tabIndex=0;g.setAttribute('role','button');g.setAttribute('aria-label','glass '+(i+1));
+ g.innerHTML='<i style="height:'+(35+i*4)+'%"></i>';R.appendChild(g);V.push({g,f,v:null})});
+function init(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.5;
+ const d=ac.createDelay();d.delayTime.value=.23;const fb=ac.createGain();fb.gain.value=.4;out.connect(ac.destination);out.connect(d);d.connect(fb);fb.connect(d);d.connect(ac.destination)}
+function on(i){init();ac.resume();const o=V[i];if(o.v)return;o.g.classList.add('on');
+ const gn=ac.createGain();gn.gain.value=0;gn.gain.linearRampToValueAtTime(.35,ac.currentTime+.6);
+ const a=ac.createOscillator(),b=ac.createOscillator(),b2=ac.createGain();a.frequency.value=o.f;b.frequency.value=o.f*2.002;b2.gain.value=.25;
+ a.connect(gn);b.connect(b2);b2.connect(gn);gn.connect(out);a.start();b.start();o.v={a,b,gn}}
+function off(i){const o=V[i];if(!o.v)return;o.g.classList.remove('on');const{a,b,gn}=o.v;o.v=null;const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setValueAtTime(gn.gain.value,t);gn.gain.linearRampToValueAtTime(0,t+1.6);a.stop(t+1.7);b.stop(t+1.7)}
+let down=false,cur=-1;
+const idx=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return V.findIndex(o=>o.g===el||o.g.contains(el))};
+document.addEventListener('pointerdown',e=>{down=true;const i=idx(e);if(i>=0){cur=i;on(i)}});
+document.addEventListener('pointermove',e=>{if(!down)return;const i=idx(e);if(i!==cur){if(cur>=0)off(cur);cur=i;if(i>=0)on(i)}});
+const up=()=>{down=false;if(cur>=0)off(cur);cur=-1};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+V.forEach((o,i)=>{o.g.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();on(i)}});o.g.addEventListener('keyup',e=>{if(e.key==' '||e.key=='Enter')off(i)})});
+</script></html>
