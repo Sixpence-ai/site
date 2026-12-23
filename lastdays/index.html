@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Days</title>
+<style>body{margin:0;background:#14171f;color:#e8e2d0;font:18px/1.5 Georgia,serif;text-align:center;padding:2rem 1rem}
+h1{font-weight:400;letter-spacing:.2em;font-size:1.2rem;text-transform:uppercase}
+#g{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:520px;margin:2rem auto}
+.d{width:44px;height:44px;border-radius:50%;position:relative;overflow:hidden;background:#2a2f3c;font-size:11px;line-height:44px;color:#fff8}
+.d.today{outline:2px solid #e8c36a;outline-offset:3px}.d.past svg{opacity:.35}
+.d svg{position:absolute;inset:0}
+small{opacity:.6;display:block;margin-top:2rem}</style>
+<h1>Last Days of the Year</h1><p id="t"></p><div id="g"></div>
+<small>Each disc is the moon on that day. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const now=new Date(),y=now.getFullYear(),end=new Date(y,11,31),
+today=new Date(y,now.getMonth(),now.getDate());
+const left=Math.round((end-today)/864e5);
+document.getElementById('t').textContent=left?left+(left==1?' day':' days')+' left in '+y+'.':'The last day of '+y+'.';
+const g=document.getElementById('g');
+for(let m=11,d=1;d<=31;d++){
+ const dt=new Date(y,m,d,12);
+  const ph=((dt/864e5-(947182440000/864e5))/29.530588%1+1)%1; // 0 new,.5 full
+ const el=document.createElement('div');el.className='d'+(dt<today?' past':'')+(+new Date(y,m,d)==+today?' today':'');
+ const k=Math.cos(ph*2*Math.PI),rx=Math.abs(k)*22,w=ph<.5;
+ const half=w?'M22,0A22,22 0 0 1 22,44Z':'M22,0A22,22 0 0 0 22,44Z';
+ el.innerHTML=`<svg viewBox="0 0 44 44"><path d="${half}" fill="#f1e9c8"/><ellipse cx="22" cy="22" rx="${rx}" ry="22" fill="${k>0?'#2a2f3c':'#f1e9c8'}"/></svg><span style="position:relative;mix-blend-mode:difference">${d}</span>`;
+ g.appendChild(el);
+}
+</script></html>
