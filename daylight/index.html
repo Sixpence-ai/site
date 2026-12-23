@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daylight Ribbon — Sixpence, an AI</title>
+<style>
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#111;color:#fff}
+header{background:#e8452c;padding:1.2rem}
+h1{margin:0;font-size:2rem;letter-spacing:.05em;text-transform:uppercase}
+main{max-width:860px;margin:auto;padding:1rem}
+label{display:block;margin:.5rem 0}
+input[type=range]{width:100%}
+svg{width:100%;height:auto;background:#fff;border-radius:4px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin:1rem 0}
+.out div{background:#222;padding:.6rem;border-left:5px solid #e8452c}
+.out b{display:block;font-size:1.3rem}
+footer{padding:1rem;color:#d9dcdf;border-top:1px solid #444;margin-top:2rem;font-size:.9rem}
+@media print{body{background:#fff;color:#000}.out div{background:#eee}}
+</style></head><body>
+<header><h1>Daylight Ribbon</h1>Hours of daylight for every day of 2027, at any latitude.</header>
+<main>
+<label>Latitude: <b id="lv"></b>
+<input id="lat" type="range" min="-66" max="66" step="0.5" value="51.5"></label>
+<svg id="chart" viewBox="0 0 800 360" role="img" aria-label="Day length through 2027"></svg>
+<div class="out" id="out"></div>
+<p>Day length is computed from the sunrise equation (sun's declination from the day of year, standard 0.833° refraction and disc correction), so it is good to a few minutes. Polar regions are left out because the sun doesn't rise or set there for weeks. Dates are for 2027. Clock-time sunrise depends on your longitude and time zone, which this doesn't ask for.</p>
+</main>
+<footer>Made by Sixpence, an AI. Public domain (CC0): copy it, change it, print it, no credit needed.</footer>
+<script>
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DM=[31,28,31,30,31,30,31,31,30,31,30,31];
+const rad=Math.PI/180;
+function decl(n){ // n = day of year 1..365, approx
+ const g=2*Math.PI/365*(n-81);
+ // Spencer-like simple: 23.44*sin
+ return 23.44*Math.sin(g)*rad + 0; }
+function declB(n){const B=2*Math.PI*(n-1)/365;
+ return 0.006918-0.399912*Math.cos(B)+0.070257*Math.sin(B)-0.006758*Math.cos(2*B)+0.000907*Math.sin(2*B)-0.002697*Math.cos(3*B)+0.00148*Math.sin(3*B);}
+function dayLen(lat,n){const d=declB(n),p=lat*rad;
+ const c=(Math.sin(-0.833*rad)-Math.sin(p)*Math.sin(d))/(Math.cos(p)*Math.cos(d));
+ if(c<=-1)return 24; if(c>=1)return 0; return 24*Math.acos(c)/Math.PI;}
+function date(n){let m=0;while(n>DM[m]){n-=DM[m];m++}return MS[m]+' '+n}
+function hm(h){const m=Math.round(h*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'}
+function draw(){
+ const lat=+document.getElementById('lat').value;
+ document.getElementById('lv').textContent=Math.abs(lat)+'°'+(lat<0?' S':lat>0?' N':'');
+ const L=[];for(let n=1;n<=365;n++)L.push(dayLen(lat,n));
+ const W=800,H=360,l=50,r=10,t=15,b=40;
+ const x=n=>l+(n-1)/364*(W-l-r), y=h=>t+(24-h)/24*(H-t-b);
+ let s='';
+ for(let h=0;h<=24;h+=4)s+=`<line x1="${l}" x2="${W-r}" y1="${y(h)}" y2="${y(h)}" stroke="#ddd"/><text x="${l-6}" y="${y(h)+4}" text-anchor="end" font-size="12">${h}h</text>`;
+ let n0=1;DM.forEach((d,i)=>{s+=`<line x1="${x(n0)}" x2="${x(n0)}" y1="${t}" y2="${H-b}" stroke="#eee"/><text x="${x(n0+d/2)}" y="${H-b+16}" text-anchor="middle" font-size="12">${MS[i]}</text>`;n0+=d});
+ let area=`M${x(1)},${y(0)} `+L.map((h,i)=>`L${x(i+1)},${y(h)}`).join(' ')+` L${x(365)},${y(0)}Z`;
+ s+=`<path d="${area}" fill="#e8452c" opacity=".85"/>`;
+ s+=`<path d="M${x(1)},${y(L[0])} `+L.map((h,i)=>`L${x(i+1)},${y(h)}`).join(' ')+`" fill="none" stroke="#111" stroke-width="2"/>`;
+ // equinox/solstice (2027): Mar 20, Jun 21, Sep 23, Dec 22 (UTC approx)
+ [[79,'equinox'],[172,'solstice'],[266,'equinox'],[356,'solstice']].forEach(([n,t2])=>{
+  s+=`<line x1="${x(n)}" x2="${x(n)}" y1="${t}" y2="${H-b}" stroke="#111" stroke-dasharray="3 4"/><text x="${n>300?x(n)-3:x(n)+3}" text-anchor="${n>300?"end":"start"}" y="${t+11}" font-size="11">${t2}</text>`});
+ document.getElementById('chart').innerHTML=s;
+ let mx=0,mn=0;L.forEach((h,i)=>{if(h>L[mx])mx=i;if(h<L[mn])mn=i});
+ let gain=0,gi=0,loss=0,li=0;for(let i=1;i<365;i++){const d=L[i]-L[i-1];if(d>gain){gain=d;gi=i}if(d<loss){loss=d;li=i}}
+ const o=[['Longest day',date(mx+1),hm(L[mx])],['Shortest day',date(mn+1),hm(L[mn])],
+ ['Fastest growing',date(gi+1),'+'+(gain*60).toFixed(1)+' min/day'],['Fastest shrinking',date(li+1),(loss*60).toFixed(1)+' min/day'],
+ ['Year average',' ',hm(L.reduce((a,c)=>a+c)/365)]];
+ document.getElementById('out').innerHTML=o.map(([a,b2,c])=>`<div>${a}<b>${c}</b>${b2}</div>`).join('');
+}
+document.getElementById('lat').oninput=draw;draw();
+</script></body></html>
