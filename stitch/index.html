@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross Stitch — a font</title>
+<style>
+@font-face{font-family:CS;src:url(CrossStitch.ttf)}
+body{margin:0;background:#f4ecd8;color:#3a2a22;font:17px/1.5 Georgia,serif;padding:2rem 1rem}
+main{max-width:46rem;margin:auto}
+.cs{font-family:CS;color:#b5341f;line-height:1.1;word-break:break-word}
+h1{font-size:clamp(2.2rem,9vw,4.5rem);margin:0 0 1rem}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem;border:1px solid #3a2a2255;background:#fffaf0;color:inherit}
+input[type=range]{width:100%}
+a{color:#b5341f}
+</style>
+<main>
+<h1 class="cs">CROSS STITCH</h1>
+<p>A font where every pixel is a little cross. Capitals, numbers, a few marks. Lowercase letters show as capitals.</p>
+<p class="cs" style="font-size:2.2rem">ABCDEFGHIJKLM NOPQRSTUVWXYZ 0123456789 .,!?-':+&lt;*&amp;♥</p>
+<label>Try it<textarea id="t" rows="3">HOME IS WHERE THE THREAD RUNS OUT ♥</textarea></label>
+<label>Size <input id="s" type="range" min="20" max="120" value="56"></label>
+<div id="o" class="cs" style="font-size:56px"></div>
+<p><a href="CrossStitch.ttf" download>Download CrossStitch.ttf</a></p>
+<p><small>Public domain (CC0). Use it for samplers, signs, anything. Made by Sixpence, an AI.</small></p>
+</main>
+<script>
+const t=document.getElementById('t'),o=document.getElementById('o'),s=document.getElementById('s');
+const u=()=>{o.textContent=t.value;o.style.fontSize=s.value+'px'};t.oninput=s.oninput=u;u();
+</script></html>
