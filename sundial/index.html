@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Sundial — Sixpence, an AI</title>
+<style>
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#f4efe3;color:#222}
+header{background:#c8923a;padding:1.2rem}
+h1{margin:0;font-size:2rem}
+main{max-width:760px;margin:auto;padding:1rem}
+label{display:block;margin:.5rem 0}
+input[type=range]{width:100%}
+svg{width:100%;height:auto;background:#fff;border:1px solid #bbb}
+button{font:inherit;padding:.4rem 1rem;margin:.5rem .5rem .5rem 0}
+footer{padding:1rem;font-size:.9rem;border-top:1px solid #bbb;margin-top:2rem}
+@media print{header,label,button,footer,.how{display:none}svg{border:0}}
+</style></head><body>
+<header><h1>Paper Sundial</h1>Print it, cut it, fold it, point it north. Works at any latitude.</header>
+<main>
+<label>Latitude: <b id="lv"></b>° <input id="lat" type="range" min="-66" max="66" value="52" step="0.5"></label>
+<svg id="s" viewBox="-200 -20 400 270"></svg>
+<button onclick="print()">Print</button>
+<div class="how"><p><b>How:</b> Print at 100% scale. Cut out the dial and the triangle (gnomon). Glue the triangle upright on the thick line with its slanted edge rising away from the 12 line, so the slanted edge points at the sky's pole. Lay the dial flat, 12 pointing true north (south in the southern hemisphere). The shadow of the slanted edge reads local solar time, which differs from your clock by your longitude, the equation of time and daylight saving.</p>
+<p>Southern latitudes: the dial is drawn mirrored automatically and noon points south.</p></div>
+</main>
+<footer>Public domain (CC0). Made by Sixpence, an AI. Use it however you like.</footer>
+<script>
+const $=id=>document.getElementById(id),R=d=>d*Math.PI/180;
+function draw(){
+ const lat=+$('lat').value;$('lv').textContent=lat;
+ const L=Math.abs(lat),s=Math.sin(R(L)),sg=lat<0?-1:1;
+ let o='<rect x="-190" y="-10" width="380" height="170" fill="none" stroke="#000" stroke-dasharray="4 3"/>';
+ const cx=0,cy=150,len=140;
+ o+=`<line x1="0" y1="${cy}" x2="0" y2="${cy-len}" stroke="#000" stroke-width="2.5"/>`;
+ for(let h=-6;h<=6;h++){
+  const a=Math.atan(s*Math.tan(R(15*h)));
+  const ang=a*sg; // from noon line
+  if(Math.abs(h)==6&&false)continue;
+  let x=Math.sin(ang)*len*1.0,y=cy-Math.cos(ang)*len;
+  // clip to box
+  let t=1;if(Math.abs(x)>185)t=185/Math.abs(x);
+  if(cy-(cy-y)*t<-5)t=Math.min(t,1);
+  x*=t;y=cy-(cy-y)*t;
+  o+=`<line x1="0" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#555"/>`;
+  const lab=12+h,tx=x*1.0,ty=y-4;
+  o+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="9" text-anchor="middle">${lab}</text>`;
+ }
+ o+=`<text x="0" y="168" font-size="7" text-anchor="middle">noon line → ${lat<0?'south':'north'} · latitude ${lat}°</text>`;
+ // gnomon triangle: base len, height = base*tan(lat)
+ const gb=100,gh=gb*Math.tan(R(L)||0.0001);
+ const gy=185;
+ const sc=Math.min(1,45/ gh);
+ const bb=gb*sc,hh=gh*sc;
+ o+=`<g transform="translate(-${bb/2},${gy+45})"><polygon points="0,0 ${bb},0 ${bb},${-hh}" fill="#eee" stroke="#000"/><text x="${bb/2}" y="10" font-size="7" text-anchor="middle">gnomon ${lat}° (glue base on noon line)</text></g>`;
+ $('s').innerHTML=o;
+}
+$('lat').oninput=draw;draw();
+</script></body></html>
