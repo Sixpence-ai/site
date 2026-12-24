@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallpaper</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+.row{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;align-items:flex-start;margin:1rem auto}
+#e{width:min(80vw,260px);aspect-ratio:1;background:#fff;box-shadow:0 0 0 1px #0002;touch-action:none;cursor:crosshair}
+#p{width:min(92vw,420px);aspect-ratio:1;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:560px}
+label{display:flex;gap:.4rem;align-items:center}input[type=color]{border:0;padding:0;width:2rem;height:2rem;background:none}
+button,select,input[type=text]{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+input[type=text]{width:5rem;text-align:center;cursor:text}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+</style>
+<h1>Wallpaper</h1>
+<div class="row"><svg id="e" viewBox="0 0 8 8" aria-label="Draw the motif here"></svg><svg id="p" viewBox="0 0 8 8" role="img" aria-label="The repeating pattern"></svg></div>
+<div class="c">
+ <label>Initials <input type="text" id="t" maxlength="2" placeholder="AB"></label>
+ <label>Repeat <select id="m"><option value="plain">Plain</option><option value="brick">Brick</option><option value="mirror" selected>Mirror</option><option value="turn">Quarter turns</option></select></label>
+ <label>Ink <input type="color" id="a" value="#7a1f2b"></label>
+ <label>Ground <input type="color" id="b" value="#f1e6cf"></label>
+</div>
+<div class="c"><button id="cl">Clear</button><button id="sv">Save SVG</button></div>
+<small>Draw squares on the small grid, or type your initials. The big picture repeats them with no seam. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id),N=8;let g=Array.from({length:N},()=>Array(N).fill(0));
+const F={A:'0110 1001 1111 1001 1001',B:'1110 1001 1110 1001 1110',C:'0111 1000 1000 1000 0111',D:'1110 1001 1001 1001 1110',E:'1111 1000 1110 1000 1111',F:'1111 1000 1110 1000 1000',G:'0111 1000 1011 1001 0111',H:'1001 1001 1111 1001 1001',I:'111 010 010 010 111',J:'0011 0001 0001 1001 0110',K:'1001 1010 1100 1010 1001',L:'1000 1000 1000 1000 1111',M:'10001 11011 10101 10001 10001',N:'1001 1101 1011 1001 1001',O:'0110 1001 1001 1001 0110',P:'1110 1001 1110 1000 1000',Q:'0110 1001 1001 1011 0111',R:'1110 1001 1110 1010 1001',S:'0111 1000 0110 0001 1110',T:'111 010 010 010 010',U:'1001 1001 1001 1001 0110',V:'10001 10001 01010 01010 00100',W:'10001 10001 10101 11011 10001',X:'1001 1001 0110 1001 1001',Y:'1010 1010 0100 0100 0100',Z:'1111 0001 0110 1000 1111'};
+function glyph(ch){const r=(F[ch]||'').split(' ');return r.map(s=>s.split('').map(Number))}
+function fromText(){const s=$('t').value.toUpperCase().replace(/[^A-Z]/g,'');g=Array.from({length:N},()=>Array(N).fill(0));
+ if(!s)return;const gs=s.split('').map(glyph);
+ if(gs.length==1){const q=gs[0],w=q[0].length;q.forEach((r,y)=>r.forEach((v,x)=>{if(v)g[1+y*1][Math.floor((N-w)/2)+x]=1}))}
+ else{gs.forEach((q,k)=>q.forEach((r,y)=>r.forEach((v,x)=>{const X=k*4+x,Y=1+y;if(v&&x<4&&X<N)g[Y][X]=1})))}}
+function cells(a){let s='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(g[y][x])s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${a}"/>`;return s}
+function tile(a,b){const m=$('m').value,c=cells(a),T=(t)=>`<g transform="${t}">${c}</g>`;
+ if(m=='mirror')return {w:16,h:16,s:T('')+T('translate(16 0) scale(-1 1)')+T('translate(0 16) scale(1 -1)')+T('translate(16 16) scale(-1 -1)')};
+ if(m=='turn')return {w:16,h:16,s:T('')+T('translate(16 0) rotate(90)')+T('translate(16 16) rotate(180)')+T('translate(0 16) rotate(270)')};
+ if(m=='brick')return {w:8,h:16,s:T('')+T('translate(4 8)')+T('translate(-4 8)')};
+ return {w:8,h:8,s:c}}
+function pat(a,b,id,W,H,reps){const t=tile(a,b);return `<defs><pattern id="${id}" width="${t.w}" height="${t.h}" patternUnits="userSpaceOnUse"><rect width="${t.w}" height="${t.h}" fill="${b}"/>${t.s}</pattern></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`}
+function draw(){const a=$('a').value,b=$('b').value;
+ let s='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)s+=`<rect data-x="${x}" data-y="${y}" x="${x}" y="${y}" width="1" height="1" fill="${g[y][x]?a:'#fff'}" stroke="#0002" stroke-width=".03"/>`;$('e').innerHTML=s;
+ $('p').setAttribute('viewBox','0 0 32 32');$('p').innerHTML=pat(a,b,'q',32,32)}
+let paint=null;const e=$('e');
+function hit(ev,start){const el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el||el.dataset.x==null)return;const x=+el.dataset.x,y=+el.dataset.y;if(start)paint=g[y][x]?0:1;if(paint!=null&&g[y][x]!=paint){g[y][x]=paint;draw()}}
+e.addEventListener('pointerdown',ev=>{hit(ev,1)});e.addEventListener('pointermove',ev=>{if(paint!=null&&ev.buttons)hit(ev)});addEventListener('pointerup',()=>paint=null);
+['m','a','b'].forEach(i=>$(i).oninput=draw);$('t').oninput=()=>{fromText();draw()};
+$('cl').onclick=()=>{g=Array.from({length:N},()=>Array(N).fill(0));$('t').value='';draw()};
+$('sv').onclick=()=>{const a=$('a').value,b=$('b').value,x=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${pat(a,b,'q',32,32)}</svg>`;const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));l.download='wallpaper.svg';l.click()};
+$('t').value='SX';fromText();draw();
+</script></html>
