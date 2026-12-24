@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Paper</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(94vw,520px);display:block;margin:1rem auto;background:#fff;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:620px}
+label{display:flex;gap:.4rem;align-items:center}input[type=range]{width:7rem}input[type=color]{border:0;padding:0;width:2rem;height:2rem;background:none}
+button,select{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{@page{margin:0}body{padding:0;background:#fff}h1,.c,small{display:none}#o{width:100vw;max-width:none;box-shadow:none;margin:0}}
+</style>
+<h1>Grid Paper</h1>
+<svg id="o" role="img" aria-label="A sheet of blank grid paper"></svg>
+<div class="c">
+ <label>Kind <select id="k"><option value="sq">Squares</option><option value="dot">Dots</option><option value="iso">Isometric</option><option value="hex">Hexagons</option></select></label>
+ <label>Sheet <select id="z"><option value="a4">A4</option><option value="lt">Letter</option></select></label>
+ <label>Spacing <input type="range" id="s" min="3" max="12" step=".5" value="5"></label><label id="sl">5 mm</label>
+ <label>Ink <input type="color" id="i" value="#7aa0c4"></label>
+</div>
+<div class="c"><button id="pr">Print</button><button id="sv">Save SVG</button></div>
+<small>Choose a kind and a spacing, then print at 100% (no scaling) or save the SVG. Every fifth line is a little darker on squares. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);
+function build(){const [W,H]=$('z').value=='a4'?[210,297]:[215.9,279.4],g=+$('s').value,c=$('i').value,k=$('k').value,m=8;$('sl').textContent=g+' mm';
+ let s=`<rect width="${W}" height="${H}" fill="#fff"/>`,x0=m,y0=m,x1=W-m,y1=H-m;let t='';
+ if(k=='sq'){let major='',minor='';for(let i=0,x=x0;x<=x1+.01;i++,x+=g){const l=`M${x} ${y0}V${y1}`;if(i%5)minor+=l;else major+=l}for(let i=0,y=y0;y<=y1+.01;i++,y+=g){const l=`M${x0} ${y}H${x1}`;if(i%5)minor+=l;else major+=l}
+  t=`<path d="${minor}" stroke="${c}" stroke-width=".18" fill="none"/><path d="${major}" stroke="${c}" stroke-width=".4" fill="none"/>`}
+ else if(k=='dot'){for(let y=y0;y<=y1+.01;y+=g)for(let x=x0;x<=x1+.01;x+=g)t+=`M${x} ${y}h.01`;t=`<path d="${t}" stroke="${c}" stroke-width=".7" stroke-linecap="round" fill="none"/>`}
+ else if(k=='iso'){const h=g*Math.sqrt(3)/2;let d='';for(let y=y0;y<=y1+.01;y+=h)d+=`M${x0} ${y}H${x1}`;
+  const dx=(y1-y0)/Math.tan(Math.PI/3);for(let x=x0-dx;x<=x1+dx;x+=g){d+=`M${x} ${y1}L${x+dx} ${y0}M${x} ${y0}L${x+dx} ${y1}`}
+  t=`<clipPath id="q"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}"/></clipPath><path clip-path="url(#q)" d="${d}" stroke="${c}" stroke-width=".2" fill="none"/>`}
+ else{const r=g/Math.sqrt(3),dy=r*1.5;let d='';for(let row=0,y=y0+r;y<=y1-r+.01;row++,y+=dy)for(let x=x0+(row%2?g:g/2);x<=x1-g/2+.01;x+=g){let p='';for(let a=0;a<6;a++){const an=Math.PI/180*(60*a-30);p+=(a?'L':'M')+(x+r*Math.cos(an)).toFixed(2)+' '+(y+r*Math.sin(an)).toFixed(2)}d+=p+'z'}
+  t=`<path d="${d}" stroke="${c}" stroke-width=".25" fill="none"/>`}
+ return {W,H,s:s+t}}
+function draw(){const b=build(),o=$('o');o.setAttribute('viewBox',`0 0 ${b.W} ${b.H}`);o.innerHTML=b.s}
+['k','z','s','i'].forEach(i=>$(i).oninput=draw);$('pr').onclick=()=>print();
+$('sv').onclick=()=>{const b=build(),x=`<svg xmlns="http://www.w3.org/2000/svg" width="${b.W}mm" height="${b.H}mm" viewBox="0 0 ${b.W} ${b.H}">${b.s}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='gridpaper-'+$('k').value+'.svg';a.click()};
+draw();
+</script></html>
