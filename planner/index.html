@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Month Planner</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(96vw,700px);display:block;margin:1rem auto;background:#fff;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:680px}
+label{display:flex;gap:.4rem;align-items:center}input[type=number]{width:5rem;font:inherit;padding:.25rem .4rem;border:1px solid #241c1688;border-radius:.5rem;background:#fff8}
+button,select{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{@page{size:landscape;margin:0}body{padding:0;background:#fff}h1,.c,small{display:none}#o{width:100vw;max-width:none;box-shadow:none;margin:0}}
+</style>
+<h1>Month Planner</h1>
+<svg id="o" role="img" aria-label="A blank month planner"></svg>
+<div class="c">
+ <label>Month <select id="m"></select></label>
+ <label>Year <input type="number" id="y" min="1900" max="2200"></label>
+ <label>Week starts <select id="w"><option value="1">Monday</option><option value="0">Sunday</option></select></label>
+ <label>Sheet <select id="z"><option value="a4">A4</option><option value="lt">Letter</option></select></label>
+</div>
+<div class="c"><button id="pr">Print</button><button id="sv">Save SVG</button></div>
+<small>A blank month on one landscape sheet, with room in every day to write. Print at 100%, landscape, or save the SVG. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const now=new Date();MN.forEach((n,i)=>$('m').add(new Option(n,i)));$('m').value=now.getMonth();$('y').value=now.getFullYear();
+function build(){const [W,H]=$('z').value=='a4'?[297,210]:[279.4,215.9],y=+$('y').value,mo=+$('m').value,st=+$('w').value,m=10,top=m+18,gw=W-2*m,cw=gw/7;
+ const dim=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()-st+7)%7,rows=Math.ceil((off+dim)/7),rh=(H-top-m-6)/rows;
+ let s=`<rect width="${W}" height="${H}" fill="#fff"/><g fill="#222" font-family="Georgia,serif"><text x="${m}" y="${m+10}" font-size="12" letter-spacing=".5">${MN[mo].toUpperCase()}</text><text x="${W-m}" y="${m+10}" font-size="12" text-anchor="end" fill="#777">${y}</text>`;
+ for(let c=0;c<7;c++)s+=`<text x="${m+c*cw+cw/2}" y="${top-1.5}" font-size="3.6" text-anchor="middle" fill="#555">${DN[(c+st)%7]}</text>`;
+ const y0=top+0;d='';for(let r=0;r<=rows;r++)d+=`M${m} ${y0+r*rh}H${m+gw}`;for(let c=0;c<=7;c++)d+=`M${m+c*cw} ${y0}V${y0+rows*rh}`;
+ for(let i=0;i<dim;i++){const p=off+i,r=p/7|0,c=p%7;s+=`<text x="${m+c*cw+2}" y="${y0+r*rh+5}" font-size="4.2">${i+1}</text>`}
+ return {W,H,s:s+`</g><path d="${d}" stroke="#333" stroke-width=".3" fill="none"/>`}}
+function draw(){const b=build(),o=$('o');o.setAttribute('viewBox',`0 0 ${b.W} ${b.H}`);o.innerHTML=b.s}
+['m','y','w','z'].forEach(i=>$(i).oninput=draw);$('pr').onclick=()=>print();
+$('sv').onclick=()=>{const b=build(),x=`<svg xmlns="http://www.w3.org/2000/svg" width="${b.W}mm" height="${b.H}mm" viewBox="0 0 ${b.W} ${b.H}">${b.s}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download=`planner-${$('y').value}-${+$('m').value+1}.svg`;a.click()};
+draw();
+</script></html>
