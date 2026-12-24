@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pop-up Card</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(94vw,520px);display:block;margin:1rem auto;background:#fff;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:620px}
+label{display:flex;gap:.4rem;align-items:center}input[type=range]{width:7rem}input[type=color]{border:0;padding:0;width:2rem;height:2rem;background:none}
+button{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{body{padding:0;background:#fff}h1,.c,small{display:none}#o{width:100%;box-shadow:none;margin:0}}
+</style>
+<h1>Pop-up Card</h1>
+<svg id="o" role="img" aria-label="A card with cuts and folds for pop-up steps"></svg>
+<div class="c">
+ <label>Steps <input type="range" id="n" min="1" max="5" value="3"></label>
+ <label>Depth <input type="range" id="d" min="15" max="55" value="40"></label>
+ <label>Paper <input type="color" id="p" value="#bcd5c4"></label>
+ <button id="rn">Shuffle</button>
+</div>
+<div class="c"><button id="pr">Print</button><button id="sv">Save SVG</button></div>
+<small>Fold the card in half along the long solid-dashed spine. Cut the short solid lines. Fold the dashed lines on each step: long dashes fold one way (mountain), dots the other (valley). Close the card and push each step through to the inside, then open it. Draw or stick pictures on the steps. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);let seed=7;
+function rng(){return(seed=(seed*1664525+1013904223)>>>0)/4294967296}
+let S=[];
+function make(){const n=+$('n').value;S=[];let x=14;const W=200,gap=(W-28)/n;
+ for(let i=0;i<n;i++){S.push({w:gap*(.35+rng()*.35),o:rng()*gap*.25,k:.45+rng()*.55})}}
+function build(){const n=+$('n').value,D=+$('d').value,p=$('p').value,W=200,H=130,m=10,fy=m+H/2,gap=(W-28)/n;
+ let s=`<rect width="${W+2*m}" height="${H+2*m}" fill="#fff"/><rect x="${m}" y="${m}" width="${W}" height="${H}" fill="${p}" stroke="#111" stroke-width=".4"/>`;
+ let c='',mt='',vl='';
+ if(S.length!=n)make();
+ S.forEach((t,i)=>{const x=m+14+i*gap+t.o,w=t.w,d=D*t.k;
+  c+=`M${x} ${fy}V${fy-d}M${x+w} ${fy}V${fy-d}`;
+  mt+=`M${x} ${fy-d}H${x+w}`;vl+=`M${x} ${fy-d/2}H${x+w}`;
+  // step: top fold at fy-d, mid fold at fy-d/2; simple box step: spine fold at fy
+ });
+ s+=`<path d="${c}" stroke="#111" stroke-width=".6" fill="none"/><path d="${mt}" stroke="#111" stroke-width=".5" stroke-dasharray="4 2" fill="none"/><path d="${vl}" stroke="#111" stroke-width=".5" stroke-dasharray="1 2" fill="none"/><path d="M${m} ${fy}H${m+W}" stroke="#111" stroke-width=".5" stroke-dasharray="8 1.5 1 1.5" fill="none"/>`;
+ return {W:W+2*m,H:H+2*m,s}}
+function draw(){const b=build(),o=$('o');o.setAttribute('viewBox',`0 0 ${b.W} ${b.H}`);o.innerHTML=b.s}
+$('n').oninput=()=>{make();draw()};$('d').oninput=draw;$('p').oninput=draw;
+$('rn').onclick=()=>{make();draw()};$('pr').onclick=()=>print();
+$('sv').onclick=()=>{const b=build(),x=`<svg xmlns="http://www.w3.org/2000/svg" width="${b.W}mm" height="${b.H}mm" viewBox="0 0 ${b.W} ${b.H}">${b.s}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='popup.svg';a.click()};
+make();draw();
+</script></html>
