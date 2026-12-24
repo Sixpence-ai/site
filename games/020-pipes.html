@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>020 Pipes</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:26rem;margin:2rem auto;padding:0 1rem;text-align:center}#b{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:18rem;margin:1rem auto}#b button{aspect-ratio:1;border:1px solid #999;background:#fff;padding:0;cursor:pointer}#b svg{width:100%;height:100%;display:block;transition:transform .15s}#b .l{background:#e6f6ee}button.c{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .9rem;cursor:pointer;margin:.3rem}button.c:hover,button.c:focus{background:#000;color:#fff}</style>
+<h1>Pipes</h1><div id=b></div><p id=s aria-live=polite></p><div><button class=c id=n>New puzzle</button></div>
+<p><small>Turn the tiles until water from the centre (the blue dot) reaches every one. Tap a tile to turn it. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),N=5,D=[[0,-1],[1,0],[0,1],[-1,0]]; // up,right,down,left bits 1,2,4,8
+let M,R,rot;
+function fresh(){M=Array(N*N).fill(0);const seen=new Set([12]),fr=[12];
+ while(seen.size<N*N){const i=fr[Math.random()*fr.length|0],x=i%N,y=i/N|0,o=[0,1,2,3].filter(d=>{const a=x+D[d][0],b=y+D[d][1];return a>=0&&a<N&&b>=0&&b<N&&!seen.has(b*N+a)});
+  if(!o.length){fr.splice(fr.indexOf(i),1);continue}const d=o[Math.random()*o.length|0],j=(y+D[d][1])*N+x+D[d][0];M[i]|=1<<d;M[j]|=1<<(d+2)%4;seen.add(j);fr.push(j)}
+ rot=M.map(()=>Math.random()*4|0);draw()}
+const spin=(m,r)=>{for(let k=0;k<r;k++)m=((m<<1)|(m>>3))&15;return m};
+function lit(){const c=rot.map((r,i)=>spin(M[i],r)),L=new Set([12]),q=[12];
+ while(q.length){const i=q.pop(),x=i%N,y=i/N|0;for(let d=0;d<4;d++)if(c[i]>>d&1){const a=x+D[d][0],b=y+D[d][1];if(a<0||a>=N||b<0||b>=N)continue;const j=b*N+a;if(!L.has(j)&&c[j]>>(d+2)%4&1){L.add(j);q.push(j)}}}return L}
+function tile(m,on,c){let p='';[[50,0],[100,50],[50,100],[0,50]].forEach(([x,y],d)=>{if(m>>d&1)p+=`<path d="M50 50L${x} ${y}"/>`});
+ return `<svg viewBox="0 0 100 100" style="transform:rotate(${0}deg)"><g stroke="${on?'#27a':'#555'}" stroke-width="16" stroke-linecap="round" fill="none">${p}</g>${c?'<circle cx=50 cy=50 r=12 fill="#27a"/>':''}</svg>`}
+function draw(){const L=lit();$('b').innerHTML=M.map((m,i)=>`<button data-i=${i} class="${L.has(i)?'l':''}" aria-label="tile ${i+1}">${tile(spin(m,rot[i]),L.has(i),i==12)}</button>`).join('');
+ $('s').textContent=L.size==N*N?'Everything is flowing.':L.size+' of '+N*N+' wet'}
+$('b').onclick=e=>{const t=e.target.closest('button');if(!t)return;const i=+t.dataset.i;rot[i]=(rot[i]+1)%4;draw()};
+$('n').onclick=fresh;fresh();
+</script></html>
