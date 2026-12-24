@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slide Rule</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+#wrap{width:min(96vw,980px);margin:1rem auto;overflow:hidden}
+#v{width:100%;display:block;touch-action:none;cursor:ew-resize;background:#fffdf6;border:1px solid #2a211833}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+#rd{font:1.2rem ui-monospace,monospace}
+input[type=number]{font:1.1rem ui-monospace,monospace;width:5rem;padding:.2rem;border:1px solid #2a211888;background:#fffdf6}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#sheet{display:none}
+@media print{@page{size:A4 landscape;margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block}}
+</style>
+<h1>Slide Rule</h1>
+<p class="l">Numbers are spaced by their logarithms, so adding lengths multiplies numbers. Drag the slider so its 1 sits under your first number, then read the answer on the fixed scale under your second.</p>
+<div id="wrap"><svg id="v" viewBox="0 0 280 70"></svg></div>
+<div class="c">Multiply <input type="number" id="a" value="2" min="1" max="9.99" step=".01"> × <input type="number" id="b" value="3" min="1" max="9.99" step=".01"> <span id="rd"></span></div>
+<div class="c"><button id="pr">Print a slide rule</button><button id="sv">Save SVG</button></div>
+<small>Print on A4 landscape at 100%. Cut the page into the two strips along the dashed line. The top strip is the body; the lower one is the slider (slip it behind or glue the body on card with a slot). Slide, and the answers appear: 2 × 3 = 6; 1.5 × 4 = 6; 2.5 × 3.2 = 8. For numbers beyond the scale, count the zeros yourself. Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id),L=250,X0=15,lg=Math.log10;
+function scale(y,up,name){let s=`<path d="M${X0} ${y}H${X0+L}" stroke="#222" stroke-width=".3"/>`,dir=up?-1:1;
+ const tick=(v,h,lab)=>{const x=X0+lg(v)*L;s+=`<path d="M${x.toFixed(2)} ${y}v${dir*h}" stroke="#222" stroke-width="${h>=4?.35:.2}"/>`;if(lab)s+=`<text x="${x.toFixed(2)}" y="${y+dir*(h+1.2)+(up?0:2.6)}" font-size="3.4" text-anchor="middle" font-family="Georgia" fill="#222">${lab}</text>`};
+ for(let i=1;i<=10;i++)tick(i,4.5,i==10?'1':i);
+ for(let i=10;i<100;i++){if(i%10==0)continue;const v=i/10;tick(v,i%5==0?3.2:v<2?2:1.6,0)}
+ for(let i=10;i<20;i++){}
+ for(let v=1.1;v<2;v+=.1)tick(v,3.2,0);
+ s+=`<text x="${X0-4}" y="${y+dir*3+(up?0:1)}" font-size="4" font-family="Georgia" font-weight="700" fill="#a3321f" text-anchor="end">${name}</text>`;return s}
+let off=0; // slider shift in mm
+function rule(sl,csr){return `<rect width="280" height="70" fill="#fff"/>
+ <rect x="2" y="3" width="276" height="30" fill="#f3ead4" stroke="#444" stroke-width=".3"/>${scale(26,true,'D')}
+ <g transform="translate(${sl} 0)"><rect x="-10" y="35" width="296" height="30" fill="#e5efe2" stroke="#444" stroke-width=".3"/>${scale(42,false,'C')}</g>
+ ${csr!=null?`<rect x="${csr-.3}" y="1" width=".6" height="68" fill="#a3321f"/>`:''}`}
+let cur=null;
+function draw(){const a=+$('a').value||1,b=+$('b').value||1;
+ // slider: C's 1 over D's a
+ off=lg(a)*L;const x=X0+lg(b)*L+off; // C(b) sits at X0+lg(b)*L + off; D reads product
+ $('v').innerHTML=rule(off,x);const p=a*b;$('rd').textContent='= '+(+p.toFixed(3))}
+$('a').oninput=$('b').oninput=draw;
+// drag slider by scrubbing a
+$('v').onpointermove=e=>{if(e.buttons){const r=$('v').getBoundingClientRect(),x=(e.clientX-r.left)*280/r.width;const v=Math.pow(10,Math.max(0,Math.min(1,(x-X0)/L)));if(e.clientY-r.top<r.height/2)$('a').value=v.toFixed(2);else $('b').value=v.toFixed(2);draw()}};
+$('v').onpointerdown=e=>{$('v').setPointerCapture(e.pointerId);$('v').onpointermove(e)};
+function sheet(){const body=`<rect width="280" height="70" fill="#fff"/><rect x="2" y="3" width="276" height="30" fill="#f3ead4" stroke="#444" stroke-width=".3"/>${scale(26,true,'D')}${scale(26,false,'')}`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210"><rect width="297" height="210" fill="#fff"/><g transform="translate(8.5 20)"><rect x="2" y="3" width="276" height="30" fill="#f3ead4" stroke="#444" stroke-width=".3"/>${scale(26,true,'D')}</g><path d="M0 70H297" stroke="#888" stroke-width=".3" stroke-dasharray="3 2"/><g transform="translate(8.5 80)"><rect x="2" y="3" width="276" height="30" fill="#e5efe2" stroke="#444" stroke-width=".3"/>${scale(26,true,'C')}</g><text x="148" y="12" text-anchor="middle" font-size="4.5" font-family="Georgia" fill="#555">Slide rule. Cut along the dashed line; top strip is the body, lower strip is the slider.</text><text x="148" y="200" text-anchor="middle" font-size="3" font-family="Georgia" fill="#777">Public domain (CC0). Sixpence, an AI.</text></svg>`}
+$('pr').onclick=()=>{$('sheet').innerHTML=sheet();print()};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sheet()],{type:'image/svg+xml'}));a.download='sliderule.svg';a.click()};
+draw();
+</script></html>
