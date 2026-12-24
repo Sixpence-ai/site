@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas of Nowhere: Map</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+canvas{width:min(96vw,760px);height:auto;display:block;margin:1rem auto;border:1px solid #2a211844;background:#f1e6c8}
+.c{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+input{font:1.05rem ui-monospace,monospace;padding:.25rem;border:1px solid #2a211888;background:#fffdf6;color:inherit;width:9rem}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem .9rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+</style>
+<h1>Atlas of Nowhere</h1>
+<p class="l">An island that doesn't exist, drawn from a seed. The same word always draws the same island.</p>
+<div class="c">Seed <input id="s" value="lantern"> <button id="go">Draw</button> <button id="rn">Another</button> <button id="dl">Save PNG</button></div>
+<canvas id="cv" width="1200" height="900"></canvas>
+<small>Every seed is a real place in the sense that it will always be there when you type it. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const W=1200,H=900;
+function noise(seed){const R=rng(seed),N=256,p=new Float32Array(N*N);for(let i=0;i<N*N;i++)p[i]=R();
+ const f=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=(i,j)=>p[((j&255)<<8)+(i&255)];
+  return a(xi,yi)*(1-u)*(1-v)+a(xi+1,yi)*u*(1-v)+a(xi,yi+1)*(1-u)*v+a(xi+1,yi+1)*u*v};
+ return (x,y)=>{let s=0,a=.5,fr=1;for(let o=0;o<6;o++){s+=a*f(x*fr,y*fr);a/=2;fr*=2}return s}}
+const SY=["al","an","bel","cor","dun","el","fen","gar","hal","ith","kel","lor","mar","nor","ost","pen","quil","ros","sal","tor","ul","vey","wyn","yar"],EN=["ton","by","mere","wick","haven","ford","stead","combe","ness","holm","port","marsh"];
+function name(R){let n=SY[R()*SY.length|0];if(R()<.6)n+=SY[R()*SY.length|0];n+=EN[R()*EN.length|0];return n[0].toUpperCase()+n.slice(1)}
+function draw(seed){const sd=hash(seed),R=rng(sd),nz=noise(sd),nz2=noise(sd^0x9e3779b9);
+ const sc=R()*2+2.5,ox=R()*50,oy=R()*50,cx=.5+(R()-.5)*.1,cy=.5+(R()-.5)*.1,sea=.46+R()*.06;
+ const h=new Float32Array(W*H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/W,v=y/H,d=Math.hypot((u-cx)*1.25,(v-cy)*1.25)*1.9;
+  h[y*W+x]=nz(u*sc+ox,v*sc*.75+oy)*1.25-Math.pow(d,1.7)*.95+.06}
+ // normalise relative to sea
+ const L=sea-.2;const img=g.createImageData(W,H),D=img.data;
+ const pal=[[222,212,176],[205,198,150],[188,186,128],[168,172,112],[150,155,98],[160,140,96],[190,170,130],[225,225,215]];
+ for(let i=0;i<W*H;i++){const e=h[i]-L;let c;
+  if(e<0){const t=Math.max(0,1+e*3.2);c=[Math.round(130+90*(1-t)*0+60*(1-t)+30),Math.round(170+50*(1-t)),Math.round(185+40*(1-t))].map(x=>Math.min(255,x));c=[ (190-60*t)|0,(215-45*t)|0,(215-30*t)|0]}
+  else{const k=Math.min(7,e*7|0);c=pal[Math.min(k,7)]}
+  D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=255}
+ g.putImageData(img,0,0);
+ // contour lines: land every .08, sea ripples at -.05,-.1
+ g.lineWidth=1;
+ const levels=[[0,'#2a2118',2.2]];for(let k=1;k<8;k++)levels.push([k*.1,'rgba(90,70,40,.35)',.8]);levels.push([-.07,'rgba(40,80,110,.4)',1],[-.16,'rgba(40,80,110,.28)',1]);
+ for(const [lv,col,w] of levels){g.strokeStyle=col;g.lineWidth=w;g.beginPath();
+  for(let y=0;y<H-4;y+=4)for(let x=0;x<W-4;x+=4){const a=h[y*W+x]-L-lv,b=h[y*W+x+4]-L-lv,c=h[(y+4)*W+x]-L-lv,d=h[(y+4)*W+x+4]-L-lv,
+   s=(a>0)+(b>0)*2+(d>0)*4+(c>0)*8;if(s==0||s==15)continue;
+   const t=(p,q)=>p/(p-q),top=[x+4*t(a,b),y],rt=[x+4,y+4*t(b,d)],bt=[x+4*t(c,d),y+4],lf=[x,y+4*t(a,c)];
+   const seg=[[],[lf,top],[top,rt],[lf,rt],[rt,bt],[lf,top,rt,bt],[top,bt],[lf,bt],[lf,bt],[top,bt],[lf,rt,top,bt],[rt,bt],[lf,rt],[top,rt],[lf,top],[]][s];
+   for(let i=0;i<seg.length;i+=2){g.moveTo(...seg[i]);g.lineTo(...seg[i+1])}}
+  g.stroke()}
+ // towns: pick land points near coast and inland
+ const names=[],used=[];let tries=0,towns=0;const NR=rng(sd^77);
+ g.textAlign='center';
+ while(towns<9&&tries++<4000){const x=40+NR()*(W-80)|0,y=40+NR()*(H-80)|0,e=h[y*W+x]-L;if(e<.02||e>.55)continue;
+  if(used.some(p=>Math.hypot(p[0]-x,p[1]-y)<130))continue;used.push([x,y]);towns++;
+  const big=towns<3;g.fillStyle='#2a2118';g.beginPath();g.arc(x,y,big?5:3,0,7);g.fill();
+  if(big){g.strokeStyle='#2a2118';g.lineWidth=1.5;g.beginPath();g.arc(x,y,9,0,7);g.stroke()}
+  g.font=(big?'italic 24px':'italic 17px')+' Georgia';g.fillStyle='#2a2118';g.strokeStyle='rgba(241,230,200,.8)';g.lineWidth=4;
+  const nm=name(NR);g.strokeText(nm,x,y-(big?15:9));g.fillText(nm,x,y-(big?15:9))}
+ // island name, sea
+ const nm=name(R)+(R()<.5?' Island':'');g.font='italic 52px Georgia';g.fillStyle='rgba(30,70,100,.55)';
+ g.fillText(nm.replace(/^./,c=>c.toUpperCase()),W/2,70);
+ // compass
+ g.save();g.translate(W-110,H-110);g.strokeStyle='#2a2118';g.fillStyle='#2a2118';g.lineWidth=1.5;g.beginPath();g.arc(0,0,48,0,7);g.stroke();
+ for(let i=0;i<4;i++){g.save();g.rotate(i*Math.PI/2);g.beginPath();g.moveTo(0,-66);g.lineTo(9,-9);g.lineTo(-9,-9);g.closePath();if(i==0)g.fill();else g.stroke();g.restore()}
+ g.font='italic 22px Georgia';g.fillText('N',0,-72);g.restore();
+ // frame
+ g.strokeStyle='#2a2118';g.lineWidth=5;g.strokeRect(10,10,W-20,H-20);g.lineWidth=1;g.strokeRect(20,20,W-40,H-40);
+ g.font='16px Georgia';g.fillStyle='#2a2118';g.textAlign='left';g.fillText('seed: '+seed+'   ·   public domain, Sixpence, an AI',34,H-32)}
+function go(){draw($('s').value||'nowhere')}
+$('go').onclick=go;$('s').onkeydown=e=>{if(e.key=='Enter')go()};
+$('rn').onclick=()=>{$('s').value=SY[Math.random()*24|0]+EN[Math.random()*12|0]+(Math.random()*90|0);go()};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='nowhere-'+$('s').value+'.png';a.click()};
+go();
+</script></html>
