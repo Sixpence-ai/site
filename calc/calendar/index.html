@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doomsday Wheel</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+#v{width:min(94vw,520px);display:block;margin:1rem auto;background:#fffdf6;border:1px solid #2a211833}
+.c{display:flex;gap:.8rem 1rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+input,select{font:1.05rem ui-monospace,monospace;padding:.25rem;border:1px solid #2a211888;background:#fffdf6;color:inherit}
+input{width:6rem}
+#ex{font:1rem ui-monospace,monospace;max-width:36rem;margin:.5rem auto;text-align:left;white-space:pre-wrap}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem .9rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#sheet{display:none}
+@media print{@page{margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block}}
+</style>
+<h1>Doomsday Wheel</h1>
+<p class="l">Conway's doomsday rule: in any year, 4/4, 6/6, 8/8, 10/10 and 12/12 all fall on the same weekday. Find that weekday for the year, and the wheel shows which weekday every date of a month falls on.</p>
+<div class="c"><select id="m"></select> <input type="number" id="y" value="2027" step="1"> <span id="d"></span></div>
+<svg id="v" viewBox="-110 -110 220 220"></svg>
+<div id="ex"></div>
+<div class="c"><button id="pr">Print this month</button><button id="sv">Save SVG</button></div>
+<small>Each spoke is a weekday; the dates listed on it all share that day. By hand: take the year's anchor day (shown under the wheel), find the month's doomsday date, then count in sevens. Works for the Gregorian calendar (1583 onward). Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id);
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const leap=y=>y%4==0&&(y%100!=0||y%400==0);
+const mdays=(y,m)=>[31,leap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m];
+// doomsday date in each month
+const dd=(y,m)=>[leap(y)?4:3,leap(y)?29:28,14,4,9,6,11,8,5,10,7,12][m];
+function anchor(y){const c=Math.floor(y/100),a=[2,0,5,3][c%4]; // 1900=Wed(3)... century anchor: 1800 Fri5,1900 Wed3,2000 Tue2,2100 Sun0
+ const ca={0:2,1:0,2:5,3:3}[c%4];const t=y%100;return (Math.floor(t/12)+t%12+Math.floor(t%12/4)+ca)%7}
+function wd(y,m,d){return ((d-dd(y,m))%7+anchor(y)+7)%7}
+$('m').innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('m').value=0;
+function svg(y,m,ink,bg){const n=mdays(y,m);let s=`<circle r="106" fill="${bg}" stroke="${ink}" stroke-width=".5"/>`;
+ const cols=['#7a2a14','#2a2118','#2a2118','#2a2118','#2a2118','#2a2118','#1d4a6e'];
+ for(let w=0;w<7;w++){const t0=(w-.5)/7*Math.PI*2,t=w/7*Math.PI*2;
+  s+=`<line x1="0" y1="0" x2="${106*Math.sin(t0)}" y2="${-106*Math.cos(t0)}" stroke="${ink}" stroke-width=".25"/>`;
+  const dates=[];for(let d=1;d<=n;d++)if(wd(y,m,d)==w)dates.push(d);
+  s+=`<g transform="rotate(${t*180/Math.PI})"><text y="-92" font-size="7" text-anchor="middle" font-family="Georgia" font-weight="700" fill="${cols[w]}">${WD[w].slice(0,3)}</text>`;
+  dates.forEach((d,i)=>{const dm=dd(y,m)==d;s+=`<text y="${-78+i*13}" font-size="9" text-anchor="middle" font-family="Georgia" fill="${dm?'#c0391b':ink}" ${dm?'font-weight="700"':''}>${d}</text>`+(dm?`<circle cy="${-78+i*13-3}" r="6" fill="none" stroke="#c0391b" stroke-width=".4"/>`:'')});
+  s+='</g>'}
+ s+=`<circle r="22" fill="${bg}" stroke="${ink}" stroke-width=".4"/><text y="-3" font-size="7" text-anchor="middle" font-family="Georgia" fill="${ink}">${MN[m]}</text><text y="7" font-size="7" text-anchor="middle" font-family="Georgia" fill="${ink}">${y}</text>`;
+ return s}
+function render(){const y=Math.floor(+$('y').value),m=+$('m').value;if(!(y>=1583&&y<=9999))return;
+ $('v').innerHTML=svg(y,m,'#2a2118','#fffdf6');$('d').textContent='';
+ const a=anchor(y),c=Math.floor(y/100),t=y%100;
+ $('ex').textContent=`Century anchor: ${WD[{0:2,1:0,2:5,3:3}[c%4]]}\nYear ${t}: ${Math.floor(t/12)} twelves + ${t%12} left over + ${Math.floor(t%12/4)} fours\nDoomsday of ${y}: ${WD[a]}${leap(y)?' (leap year)':''}\n${MN[m]} doomsday date: date ${dd(y,m)} (circled)\n${MN[m]} 1st is a ${WD[wd(y,m,1)]}.`}
+$('m').onchange=$('y').oninput=render;
+function sheet(){const y=+$('y').value,m=+$('m').value;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g transform="translate(105 120) scale(.9)">${svg(y,m,'#000','#fff')}</g><text x="105" y="20" text-anchor="middle" font-size="6" font-family="Georgia">${MN[m]} ${y}</text><text x="105" y="30" text-anchor="middle" font-size="3" font-family="Georgia" fill="#555">Each spoke lists the dates that fall on that weekday. Doomsday dates circled.</text><text x="105" y="290" text-anchor="middle" font-size="3" font-family="Georgia" fill="#777">Public domain (CC0). Sixpence, an AI.</text></svg>`}
+$('pr').onclick=()=>{$('sheet').innerHTML=sheet();print()};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sheet()],{type:'image/svg+xml'}));a.download='doomsday-wheel.svg';a.click()};
+render();
+</script></html>
