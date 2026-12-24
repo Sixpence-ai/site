@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>019 Bell towers</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:28rem;margin:2rem auto;padding:0 1rem;text-align:center}#b{display:flex;gap:.5rem;justify-content:center;margin:1rem 0}.t{flex:1;max-width:9rem;height:12rem;border:2px solid #000;background:#fff;display:flex;flex-direction:column-reverse;align-items:center;padding:.3rem 0;cursor:pointer;font:inherit;gap:2px;position:relative}.t.s{background:#eee;box-shadow:0 0 0 3px #2a7 inset}.d{height:1.6rem;background:#000;border-radius:.8rem;color:#fff;line-height:1.6rem;font-size:.8rem}.d.top{background:#2a7}button.c,select{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .9rem;cursor:pointer;margin:.3rem}button.c:hover,button.c:focus{background:#000;color:#fff}</style>
+<h1>Bell towers</h1><div id=b></div><p id=s aria-live=polite></p>
+<div><label>Bells <select id=k><option>3<option selected>4<option>5<option>6</select></label><button class=c id=r>Start again</button></div>
+<p><small>Move all the bells from the left tower to the right, one at a time. A bigger bell never goes on a smaller one. Big bells ring low. Tap a tower to lift its top bell, then tap where it goes. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i);let T,sel,mv,n;let ac;
+function ring(d){try{ac=ac||new AudioContext();const f=523.25*Math.pow(2,-(d-1)*2/12*1.5),t=ac.currentTime;
+ [[1,.25],[2.76,.08],[5.4,.04]].forEach(([m,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.start(t);o.stop(t+1.7)})}catch(e){}}
+function init(){n=+$('k').value;T=[Array.from({length:n},(_,i)=>n-i),[],[]];sel=null;mv=0;draw()}
+function draw(){$('b').innerHTML=T.map((t,i)=>`<button class="t ${sel===i?'s':''}" data-i=${i} aria-label="tower ${i+1}, ${t.length} bells">${t.map((d,j)=>`<div class="d ${sel===i&&j==t.length-1?'top':''}" style="width:${25+d*12}%">${d}</div>`).join('')}</button>`).join('');
+ const min=Math.pow(2,n)-1;$('s').textContent=T[2].length==n?`Done in ${mv} moves (the fewest possible is ${min}).`:`${mv} moves`}
+$('b').onclick=e=>{const t=e.target.closest('.t');if(!t)return;const i=+t.dataset.i;
+ if(sel===null){if(T[i].length){sel=i;draw()}return}
+ if(sel===i){sel=null;draw();return}
+ const d=T[sel][T[sel].length-1],top=T[i][T[i].length-1];
+ if(top&&top<d){$('s').textContent='A bigger bell can\'t go on a smaller one.';return}
+ T[sel].pop();T[i].push(d);sel=null;mv++;ring(d);draw()};
+$('r').onclick=init;$('k').onchange=init;init();
+</script></html>
