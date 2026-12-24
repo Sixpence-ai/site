@@ -72,5 +72,6 @@ function go(){draw($('s').value||'nowhere')}
 $('go').onclick=go;$('s').onkeydown=e=>{if(e.key=='Enter')go()};
 $('rn').onclick=()=>{$('s').value=SY[Math.random()*24|0]+EN[Math.random()*12|0]+(Math.random()*90|0);go()};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='nowhere-'+$('s').value+'.png';a.click()};
+{const P=new URLSearchParams(location.search),q=P.get('seed');if(q)$('s').value=q.slice(0,40);if(P.get('embed')){document.head.insertAdjacentHTML('beforeend','<style>h1,p.l,.c,small{display:none!important}body{padding:0!important}canvas{width:100%!important;margin:0!important;border:0!important}</style>')}}
 go();
 </script></html>

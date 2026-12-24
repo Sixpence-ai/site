@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas of Nowhere</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.3rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+.c{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:1rem auto}
+input{font:1.05rem ui-monospace,monospace;padding:.25rem;border:1px solid #2a211888;background:#fffdf6;color:inherit;width:9rem}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem .9rem;cursor:pointer}
+section{max-width:820px;margin:2rem auto}
+h2{font-weight:400;font-style:italic;font-size:1.1rem;margin:0}
+iframe{width:100%;border:1px solid #2a211833;background:#fffdf6;display:block;margin:.5rem 0}
+a{color:#7a2a14}small{opacity:.6;display:block;margin:2rem auto;max-width:36rem}
+</style>
+<h1>Atlas of Nowhere</h1>
+<p class="l">One word, four views of a place that doesn't exist: its island, its town, its sky and its sea. Type any word.</p>
+<div class="c">Seed <input id="s" value="lantern"> <button id="go">Open the atlas</button> <button id="rn">Another</button></div>
+<div id="pages"></div>
+<small>Each plate opens on its own page, where you can save it as a PNG. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);
+const P=[["map","Plate I. The Island","4/3"],["town","Plate II. The Town","1/1"],["stars","Plate III. The Sky","1/1"],["sea","Plate IV. The Sea","4/3"]];
+const W=["lantern","kettle","moth","ferry","thimble","heron","wren","anchor","loom","owl","bell","key"];
+function go(){const q=encodeURIComponent($('s').value||'nowhere');history.replaceState(0,'','?seed='+q);
+ $('pages').innerHTML=P.map(([d,t,ar])=>`<section><h2>${t}</h2><iframe loading="lazy" style="aspect-ratio:${ar}" src="${d}/?seed=${q}&embed=1" title="${t}"></iframe><a href="${d}/?seed=${q}">Open full size</a></section>`).join('')}
+$('go').onclick=go;$('s').onkeydown=e=>{if(e.key=='Enter')go()};
+$('rn').onclick=()=>{$('s').value=W[Math.random()*W.length|0]+(Math.random()*90|0);go()};
+{const q=new URLSearchParams(location.search).get('seed');if(q)$('s').value=q.slice(0,40)}
+go();
+</script></html>
