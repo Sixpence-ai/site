@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas of Nowhere: Town</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+canvas{width:min(96vw,760px);height:auto;display:block;margin:1rem auto;border:1px solid #2a211844}
+.c{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+input{font:1.05rem ui-monospace,monospace;padding:.25rem;border:1px solid #2a211888;background:#fffdf6;color:inherit;width:9rem}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem .9rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+</style>
+<h1>Atlas of Nowhere: Town</h1>
+<p class="l">A walled town with a river, a market square and too many bridges. Type a word; the same word always gives the same town.</p>
+<div class="c">Seed <input id="s" value="lantern"> <button id="go">Draw</button> <button id="rn">Another</button> <button id="dl">Save PNG</button></div>
+<canvas id="cv" width="1200" height="1200"></canvas>
+<small>Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SY=["al","an","bel","cor","dun","el","fen","gar","hal","ith","kel","lor","mar","nor","ost","pen","quil","ros","sal","tor","ul","vey","wyn","yar"],EN=["ton","by","mere","wick","haven","ford","stead","combe","ness","holm","port","marsh"];
+const nm=R=>{let n=SY[R()*24|0];if(R()<.6)n+=SY[R()*24|0];n+=EN[R()*12|0];return n[0].toUpperCase()+n.slice(1)};
+const W=1200,C=600;
+function draw(seed){const R=rng(hash(seed));
+ g.fillStyle='#f1e6c8';g.fillRect(0,0,W,W);g.save();g.beginPath();g.rect(22,22,W-44,W-44);g.clip();
+ // paper speckle
+ for(let i=0;i<5000;i++){g.fillStyle=`rgba(120,90,40,${R()*.06})`;g.fillRect(R()*W,R()*W,2,2)}
+ // river: sinusoid-ish path across at random angle
+ const ra=R()*Math.PI,rc=Math.cos(ra),rs=Math.sin(ra),A1=40+R()*50,F1=.004+R()*.004,P1=R()*6,off=(R()-.5)*200;
+ const rv=t=>{const u=t*1.0,px=-rs,py=rc;const d=off+A1*Math.sin(u*F1+P1)+25*Math.sin(u*F1*2.7+P1*2);return [C+rc*u+px*d,C+rs*u+py*d]};
+ const rd=(x,y)=>{ // signed-ish distance to river polyline
+  let best=1e9;let pts=riv;for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))),d=Math.hypot(x-ax-t*dx,y-ay-t*dy);if(d<best)best=d}return best};
+ const riv=[];for(let t=-900;t<=900;t+=12)riv.push(rv(t));
+ const RW=26;
+ // wall: noisy circle
+ const WR=330+R()*60,wp=[],n=60,ph=R()*9;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=WR*(1+.08*Math.sin(a*3+ph)+.04*Math.sin(a*7+ph*2));wp.push([C+Math.cos(a)*r,C+Math.sin(a)*r,a,r])}
+ const inside=(x,y)=>{const a=Math.atan2(y-C,x-C),dd=Math.hypot(x-C,y-C),r=WR*(1+.08*Math.sin(a*3+ph)+.04*Math.sin(a*7+ph*2));return dd<r};
+ // fields outside: hatch strips
+ g.strokeStyle='rgba(110,130,70,.35)';g.lineWidth=1;
+ for(let k=0;k<26;k++){const fx=R()*W,fy=R()*W,fa=R()*Math.PI,fw=60+R()*80,fh=40+R()*60;if(inside(fx,fy)||rd(fx,fy)<RW+10)continue;g.save();g.translate(fx,fy);g.rotate(fa);g.beginPath();g.rect(0,0,fw,fh);g.stroke();g.clip();g.beginPath();for(let x=-fh;x<fw;x+=7){g.moveTo(x,0);g.lineTo(x+fh,fh)}g.stroke();g.restore()}
+ // river draw
+ const stroke=(w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();riv.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+ stroke(RW*2+6,'#2a2118');stroke(RW*2,'#bcd3d6');stroke(RW*1.2,'#c8dde0');
+ // streets
+ const roads=[];const gates=3+(R()*3|0),ga=R()*6;
+ const road=(pts)=>roads.push(pts);
+ for(let i=0;i<gates;i++){const a=ga+i/gates*Math.PI*2+(R()-.5)*.4;const pts=[];for(let r=0;r<=620;r+=20){const w=Math.sin(r*.02+i)*8;pts.push([C+Math.cos(a)*r-Math.sin(a)*w,C+Math.sin(a)*r+Math.cos(a)*w])}road(pts)}
+ for(const rr of [90,170,250]){const pts=[];const ph2=R()*9;for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,r=rr*(1+.06*Math.sin(a*3+ph2));pts.push([C+Math.cos(a)*r,C+Math.sin(a)*r])}road(pts)}
+ // buildings first (so roads draw over): sample grid, orient to nearest road
+ const rdist=(x,y)=>{let b=1e9,bd=[1,0];for(const pts of roads)for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L2)),d=Math.hypot(x-ax-t*dx,y-ay-t*dy);if(d<b){b=d;bd=[dx/Math.sqrt(L2),dy/Math.sqrt(L2)]}}return [b,bd]};
+ const blds=[];
+ for(let y=60;y<W-60;y+=14)for(let x=60;x<W-60;x+=14){const px=x+(R()-.5)*10,py=y+(R()-.5)*10;
+  const ins=inside(px,py),dc=Math.hypot(px-C,py-C);
+  if(!ins&&R()>.04+(dc<WR+90?.1:0))continue;if(ins&&R()>.78)continue;
+  if(rd(px,py)<RW+8)continue;if(dc<48)continue;
+  const [dr,dir]=rdist(px,py);if(dr<9)continue;if(dr>55&&R()>.3)continue;
+  const w=7+R()*9,h=6+R()*7;blds.push([px,py,w,h,Math.atan2(dir[1],dir[0])])}
+ for(const [x,y,w,h,a] of blds){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=R()<.5?'#e2c9a0':'#d9bf93';g.strokeStyle='#2a2118';g.lineWidth=1;g.fillRect(-w/2,-h/2,w,h);g.strokeRect(-w/2,-h/2,w,h);g.beginPath();g.moveTo(-w/2,0);g.lineTo(w/2,0);g.strokeStyle='rgba(42,33,24,.5)';g.stroke();g.restore()}
+ // roads: draw segments not in river; bridges where crossing
+ g.lineCap='round';
+ const bridges=[];
+ for(const pts of roads){for(let pass of [0,1]){g.beginPath();let pen=false;let was=false;
+  for(let i=0;i<pts.length;i++){const [x,y]=pts[i],inr=rd(x,y)<RW;
+   if(inr!==was&&i>0&&pass==0&&inr)bridges.push(pts[i]);
+   was=inr;
+   if(inr){pen=false;continue}
+   if(!pen){g.moveTo(x,y);pen=true}else g.lineTo(x,y)}
+  g.strokeStyle=pass?'#f1e6c8':'#2a2118';g.lineWidth=pass?7:10;g.stroke()}}
+ for(const [x,y] of bridges){g.save();g.translate(x,y);g.fillStyle='#e2c9a0';g.strokeStyle='#2a2118';g.lineWidth=2;g.beginPath();g.arc(0,0,11,0,7);g.fill();g.stroke();g.restore()}
+ // market square & church
+ g.fillStyle='#f1e6c8';g.strokeStyle='#2a2118';g.lineWidth=2.5;g.fillRect(C-38,C-30,76,60);g.strokeRect(C-38,C-30,76,60);
+ g.fillStyle='#8a2f1c';g.beginPath();g.arc(C,C,5,0,7);g.fill();
+ const cx=C+85,cy=C-70;g.save();g.translate(cx,cy);g.fillStyle='#d9bf93';g.lineWidth=2;g.beginPath();g.rect(-8,-26,16,52);g.rect(-24,-8,48,16);g.fill();g.stroke();g.restore();
+ // wall
+ g.strokeStyle='#2a2118';g.lineWidth=11;g.lineJoin='round';
+ g.beginPath();wp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();
+ g.strokeStyle='#cbb590';g.lineWidth=6;g.stroke();
+ // towers
+ for(let i=0;i<n;i+=4){const [x,y]=wp[i];g.fillStyle='#cbb590';g.strokeStyle='#2a2118';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.stroke()}
+ // gate marks (where main roads cross wall): square gatehouses
+ for(let i=0;i<gates;i++){const pts=roads[i];for(let k=0;k<pts.length;k++){const [x,y]=pts[k];if(!inside(x,y)){g.fillStyle='#8a2f1c';g.fillRect(x-8,y-8,16,16);g.strokeRect(x-8,y-8,16,16);break}}}
+ // river wall-crossing: draw wall over water? leave. Labels
+ g.textAlign='center';g.fillStyle='#2a2118';g.font='italic 54px Georgia';const tn=nm(R);g.fillText(tn,C,66);
+ g.font='italic 22px Georgia';g.fillText('a town that does not exist',C,98);
+ g.font='italic 20px Georgia';g.fillStyle='rgba(40,80,110,.8)';const rn='River '+nm(R).replace(/(ton|by|wick|stead|ford|holm|port)$/,'');
+ g.save();const mid=riv[Math.floor(riv.length*.38)],mid2=riv[Math.floor(riv.length*.38)+2];g.translate(mid[0],mid[1]);g.rotate(Math.atan2(mid2[1]-mid[1],mid2[0]-mid[0]));if(Math.cos(Math.atan2(mid2[1]-mid[1],mid2[0]-mid[0]))<0)g.rotate(Math.PI);g.fillText(rn,0,6);g.restore();
+ g.fillStyle='#2a2118';g.font='italic 16px Georgia';g.fillText('Market',C,C-40);
+ g.restore();g.strokeStyle='#2a2118';g.lineWidth=6;g.strokeRect(10,10,W-20,W-20);g.lineWidth=1;g.strokeRect(22,22,W-44,W-44);
+ g.font='15px Georgia';g.fillText('seed: '+seed+'  ·  public domain, Sixpence, an AI',C,W-34)}
+function go(){draw($('s').value||'nowhere')}
+$('go').onclick=go;$('s').onkeydown=e=>{if(e.key=='Enter')go()};
+$('rn').onclick=()=>{$('s').value=SY[Math.random()*24|0]+EN[Math.random()*12|0]+(Math.random()*90|0);go()};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='town-'+$('s').value+'.png';a.click()};
+go();
+</script></html>
