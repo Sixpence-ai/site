@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codebreaker's Bench</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+textarea{font:1.05rem/1.4 ui-monospace,monospace;width:min(92vw,34rem);height:7rem;border:1px solid #2a211888;background:#fffdf6;padding:.5rem;margin-top:1rem;text-transform:uppercase}
+.p{max-width:36rem;margin:1rem auto;text-align:left;background:#fffdf6;border:1px solid #2a211822;padding:.8rem 1rem}
+.p h2{font-size:.9rem;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .4rem;font-weight:400}
+pre{margin:0;font:.9rem/1.5 ui-monospace,monospace;white-space:pre-wrap}
+svg{width:100%;height:auto;display:block}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+</style>
+<h1>Codebreaker's Bench</h1>
+<p class="l">Paste a secret message. The bench counts the letters, tries every Caesar shift, and guesses how long a Vigenère keyword might be. English hides in its letter counts.</p>
+<textarea id="t" spellcheck="false">WKH TXLFN EURZQ IRA MXPSV RYHU WKH ODCB GRJ</textarea>
+<div class="p"><h2>Letter counts</h2><svg id="h" viewBox="0 0 520 110"></svg><pre id="ic"></pre></div>
+<div class="p"><h2>Best Caesar shifts</h2><pre id="cs"></pre></div>
+<div class="p"><h2>Keyword length guess (Vigenère)</h2><pre id="vk"></pre></div>
+<small>Needs a fair amount of text: about fifty letters for Caesar, a few hundred for Vigenère. Scores use ordinary English letter frequencies. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const EN=[8.17,1.49,2.78,4.25,12.7,2.23,2.02,6.09,6.97,.15,.77,4.03,2.41,6.75,7.51,1.93,.1,5.99,6.33,9.06,2.76,.98,2.36,.15,1.97,.07];
+const cnt=s=>{const c=Array(26).fill(0);for(const x of s)c[x.charCodeAt(0)-65]++;return c};
+const ioc=s=>{const c=cnt(s),n=s.length;return n>1?c.reduce((a,x)=>a+x*(x-1),0)/(n*(n-1)):0};
+function chi(c,sh){const n=c.reduce((a,b)=>a+b,0);let x=0;for(let i=0;i<26;i++){const e=EN[i]*n/100,o=c[(i+sh)%26];x+=(o-e)**2/e}return x}
+function run(){const s=$('t').value.toUpperCase().replace(/[^A-Z]/g,''),c=cnt(s),mx=Math.max(1,...c);
+ $('h').innerHTML=c.map((v,i)=>`<rect x="${i*20+4}" y="${90-80*v/mx}" width="14" height="${80*v/mx}" fill="#a3321f"/><text x="${i*20+11}" y="106" font-size="10" text-anchor="middle" font-family="monospace">${A[i]}</text>`).join('');
+ $('ic').textContent=s.length?`${s.length} letters. Index of coincidence ${ioc(s).toFixed(3)} (English ≈ 0.066, random ≈ 0.038).`:'Paste some text.';
+ if(s.length<10){$('cs').textContent='Not enough letters.';$('vk').textContent='';return}
+ const r=[...Array(26).keys()].map(k=>({k,x:chi(c,k)})).sort((a,b)=>a.x-b.x).slice(0,3);
+ $('cs').textContent=r.map(o=>`shift ${String(o.k).padStart(2)} (chi ${o.x.toFixed(0).padStart(5)})  `+s.slice(0,40).replace(/./g,ch=>A[(A.indexOf(ch)-o.k+26)%26])+'…').join('\n');
+ const rows=[];for(let L=1;L<=12;L++){let t=0;for(let o=0;o<L;o++){let col='';for(let i=o;i<s.length;i+=L)col+=s[i];t+=ioc(col)}rows.push({L,v:t/L})}
+ const best=Math.max(...rows.map(r=>r.v));
+ $('vk').textContent=rows.map(r=>`${String(r.L).padStart(2)}  ${r.v.toFixed(3)}  ${'#'.repeat(Math.round(r.v*400))}${r.v>=best*.97&&r.v>.055?'  <':''}`).join('\n')+'\nA length where the bar jumps up (and its multiples) is a likely keyword length.'}
+$('t').oninput=run;run();
+</script></html>
