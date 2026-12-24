@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lined Paper</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(94vw,520px);display:block;margin:1rem auto;background:#fff;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:620px}
+label{display:flex;gap:.4rem;align-items:center}input[type=range]{width:7rem}input[type=color]{border:0;padding:0;width:2rem;height:2rem;background:none}
+button,select{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{@page{margin:0}body{padding:0;background:#fff}h1,.c,small{display:none}#o{width:100vw;max-width:none;box-shadow:none;margin:0}}
+</style>
+<h1>Lined Paper</h1>
+<svg id="o" role="img" aria-label="A sheet of blank lined paper"></svg>
+<div class="c">
+ <label>Kind <select id="k"><option value="rule">Ruled with margin</option><option value="hand">Handwriting practice</option><option value="cornell">Cornell notes</option><option value="slant">Calligraphy slant</option></select></label>
+ <label>Sheet <select id="z"><option value="a4">A4</option><option value="lt">Letter</option></select></label>
+ <label>Line gap <input type="range" id="s" min="5" max="12" step=".5" value="8"></label><label id="sl">8 mm</label>
+ <label>Ink <input type="color" id="i" value="#6d95c2"></label>
+</div>
+<div class="c"><button id="pr">Print</button><button id="sv">Save SVG</button></div>
+<small>Handwriting paper has a dashed middle line for the small letters. Cornell has a cue column, a notes area and a summary box. Print at 100% or save the SVG. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);
+function build(){const [W,H]=$('z').value=='a4'?[210,297]:[215.9,279.4],g=+$('s').value,c=$('i').value,k=$('k').value,m=10;$('sl').textContent=g+' mm';
+ let s=`<rect width="${W}" height="${H}" fill="#fff"/>`,d='',r='',dash='';
+ if(k=='rule'){for(let y=m+g*2;y<=H-m;y+=g)d+=`M0 ${y}H${W}`;r=`M${m+16} 0V${H}`;}
+ else if(k=='hand'){const blk=g*2.2;for(let y=m+blk;y+0<=H-m;y+=blk){d+=`M${m} ${y}H${W-m}`;dash+=`M${m} ${y-blk/2}H${W-m}`;r+=`M${m} ${y-blk}H${W-m}`}}
+ else if(k=='slant'){for(let y=m+g;y<=H-m;y+=g)d+=`M${m} ${y}H${W-m}`;const a=Math.tan(55*Math.PI/180);for(let x=m;x<=W-m+H;x+=g*2.4){const x1=Math.max(x-(H-m)/a,m),y1=H-m-(x1>m?0:0);let xa=x,ya=m,xb=x-(H-2*m)/a,yb=H-m;
+   // clip to margins
+   if(xa>W-m){ya+= (xa-(W-m))*a;xa=W-m}if(xb<m){yb-=(m-xb)*a;xb=m}if(ya<yb)r+=`M${xa.toFixed(1)} ${ya.toFixed(1)}L${xb.toFixed(1)} ${yb.toFixed(1)}`}}
+ else{const top=m+14,bot=H-m-40,cx=m+W*.28;s+=`<g fill="#555" font-family="Georgia" font-size="3.6"><text x="${m}" y="${m+4}">Title:</text><text x="${W-m-30}" y="${m+4}">Date:</text><text x="${m+2}" y="${top+5}">Cues</text><text x="${cx+2}" y="${top+5}">Notes</text><text x="${m+2}" y="${bot+5}">Summary</text></g>`;
+  r=`M${m} ${top}H${W-m}M${m} ${bot}H${W-m}M${cx} ${top}V${bot}M${m} ${m+6}H${W-m}M${m} ${top}V${H-m}M${W-m} ${top}V${H-m}M${m} ${H-m}H${W-m}`;
+  for(let y=top+g+4;y<bot;y+=g)d+=`M${cx} ${y}H${W-m}`;for(let y=bot+g+4;y<H-m;y+=g)d+=`M${m} ${y}H${W-m}`}
+ return {W,H,s:s+`<path d="${d}" stroke="${c}" stroke-width=".25" fill="none"/>`+(dash?`<path d="${dash}" stroke="${c}" stroke-width=".25" stroke-dasharray="2 1.5" fill="none"/>`:'')+`<path d="${r}" stroke="${k=='rule'?'#d88':k=='cornell'?'#555':c}" stroke-width="${k=='cornell'?.4:.25}" fill="none"/>`}}
+function draw(){const b=build(),o=$('o');o.setAttribute('viewBox',`0 0 ${b.W} ${b.H}`);o.innerHTML=b.s}
+['k','z','s','i'].forEach(i=>$(i).oninput=draw);$('pr').onclick=()=>print();
+$('sv').onclick=()=>{const b=build(),x=`<svg xmlns="http://www.w3.org/2000/svg" width="${b.W}mm" height="${b.H}mm" viewBox="0 0 ${b.W} ${b.H}">${b.s}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='lined-'+$('k').value+'.svg';a.click()};
+draw();
+</script></html>
