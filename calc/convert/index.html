@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Converter Wheel</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+#v{width:min(94vw,560px);display:block;margin:1rem auto;background:#fffdf6;border:1px solid #2a211833;touch-action:none}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+input,select{font:1.05rem ui-monospace,monospace;padding:.25rem;border:1px solid #2a211888;background:#fffdf6;color:inherit}
+input{width:8rem}
+#out{font:1.1rem ui-monospace,monospace;min-height:2.4em}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem .9rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#sheet{display:none}
+@media print{@page{margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block}}
+</style>
+<h1>Converter Wheel</h1>
+<p class="l">Two log dials, pinned together and set once so that one unit sits against the other. Find your number on the inner dial; the outer dial shows it in the other unit. Drag the hairline or type a value.</p>
+<div class="c"><select id="p"></select> <input type="number" id="n" value="26.2" step="any" min="0"> <span id="un"></span></div>
+<svg id="v" viewBox="-110 -110 220 220"></svg>
+<div id="out"></div>
+<div class="c"><button id="pr">Print this wheel</button><button id="sv">Save SVG</button></div>
+<small>The dials are logarithmic, so one turn covers a factor of ten: read 26 and 260 and 2.6 at the same spot and place the decimal point by common sense. Accuracy about three digits, as with any slide rule. Print at 100%, cut out both discs, pin through the centres with the marked rings facing up. Temperature is left out: it isn't a pure multiplication, so a log wheel can't do it. Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id);
+// [label A (outer), label B (inner), A per 1 B]
+const P=[["miles","kilometres",1.609344],["pounds","kilograms",0.45359237],["inches","centimetres",2.54],["US gallons","litres",3.785411784],["feet","metres",0.3048],["ounces","grams",28.349523],["knots","km/h",1.852],["mph","km/h",1.609344],["acres","hectares",0.40468564],["calories (kcal)","kilojoules",4.184],["horsepower","kilowatts",0.7457],["pints (US)","millilitres",473.176473]];
+// Inner = unit that you read; outer = answer. Entry: 1 [name0] = f [name1]; inner dial = name0, outer = name1.
+const U=P.map(([a,b,f])=>({a,b,f}));
+$('p').innerHTML=U.map((u,i)=>`<option value="${i}">${u.a} → ${u.b}</option>`).join('');
+let cur=0,val=26.2,rev=false;
+const TAU=Math.PI*2,fr=x=>Math.log10(x)%1;
+function pt(r,t){return [r*Math.sin(t),-r*Math.cos(t)]}
+function dial(rin,rout,lab,rot,col,fill,inner){ // log scale 1..10 around, rotated by rot (turns)
+ let s=`<circle r="${rout}" fill="${fill}" stroke="#2a2118" stroke-width=".5"/>`;
+ if(rin)s+=`<circle r="${rin}" fill="none" stroke="#2a2118" stroke-width=".3"/>`;
+ const R=rout,tk=(v,len,w,txt,fs)=>{const t=(Math.log10(v)+rot)*TAU,[x1,y1]=pt(R,t),[x2,y2]=pt(R-len,t);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2a2118" stroke-width="${w}"/>`;if(txt){const [tx,ty]=pt(R-len-3.2,t);s+=`<text x="${tx}" y="${ty+fs*.35}" font-size="${fs}" text-anchor="middle" font-family="Georgia" fill="${col}" transform="rotate(${t*180/Math.PI} ${tx} ${ty})">${txt}</text>`}};
+ for(let v=10;v<100;v++){if(v==10)continue;tk(v/10,v%5?1.4:2.2,.15,0,0)}
+ for(let i=1;i<=9;i++)tk(i,4,.4,i,4.2);
+ for(let i=1;i<10;i++){for(let j=1;j<10;j++){if(j==5&&i<5)tk(i+.5,3,.25,0,0)}}
+ tk(10,4,.4,0,0);
+ // unit label on arc
+ const [lx,ly]=pt(R-14,(rot+0.9)*TAU);
+ return s}
+function wheel(a,b,f,hv){ // outer shows A (answer), inner shows B (input)
+ const off=Math.log10(f); // inner B=1 sits at outer A=f
+ let s=dial(0,100,'',0,'#2a2118','#f3ead4');
+ s+=`<g>${dial(0,70,'',off,'#7a2a14','#fffdf6')}</g>`;
+ s+=`<text x="0" y="-52" font-size="5" text-anchor="middle" font-family="Georgia" fill="#7a2a14">${b} (read here)</text>`;
+ s+=`<text x="0" y="-94.5" font-size="0" fill="none"></text>`;
+ // label rings
+ s+=`<text x="0" y="-77" font-size="5" text-anchor="middle" font-family="Georgia" fill="#2a2118">${a} (answer)</text>`;
+ s+=`<circle r="1.6" fill="#2a2118"/>`;
+ return s}
+function render(){const u=U[cur];
+ // outer: u.b dial? Convention: input in u.a? choose: user enters value in u.a, answer in u.b
+ // Inner dial carries u.a; outer carries u.b; factor = u.b per u.a = f
+ let s=wheel(u.b,u.a,u.f);
+ const ang=(Math.log10(val)+Math.log10(u.f))*TAU; // hairline at outer position of the answer
+ // hairline: from centre to rim at angle of input on inner dial = (log val + off)
+ const [hx,hy]=pt(104,ang);
+ s+=`<line x1="0" y1="0" x2="${hx}" y2="${hy}" stroke="#c0391b" stroke-width=".5"/><circle cx="${hx}" cy="${hy}" r="3" fill="#c0391b" stroke="#fff" stroke-width=".6" id="hd" style="cursor:grab"/>`;
+ $('v').innerHTML=s;
+ $('un').textContent=u.a;
+ const ans=val*u.f;$('out').innerHTML=`${fmt(val)} ${u.a} = <b>${fmt(ans)} ${u.b}</b><br><span style="opacity:.6;font-size:.85em">(wheel reads about ${fmt3(ans)})</span>`}
+function fmt(x){return +(+x).toPrecision(5)+''}
+function fmt3(x){return +(+x).toPrecision(3)+''}
+$('p').onchange=e=>{cur=+e.target.value;render()};
+$('n').oninput=e=>{const v=parseFloat(e.target.value);if(v>0){val=v;render()}};
+// drag: angle -> value (mantissa kept on decade of current value)
+let drag=false;
+function setFromEvent(e){const r=$('v').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*220-110,y=(e.clientY-r.top)/r.height*220-110;
+ let t=Math.atan2(x,-y)/TAU;if(t<0)t+=1;const u=U[cur];
+ let m=Math.pow(10,((t-Math.log10(u.f))%1+1)%1); // 1..10 mantissa for input
+ const dec=Math.floor(Math.log10(val));val=m*Math.pow(10,dec);$('n').value=fmt3(val);render()}
+$('v').onpointerdown=e=>{drag=true;$('v').setPointerCapture(e.pointerId);setFromEvent(e)};
+$('v').onpointermove=e=>{if(drag)setFromEvent(e)};
+$('v').onpointerup=()=>drag=false;
+function sheet(){const u=U[cur];
+ const outer=`<g transform="translate(60 80)">${dial(0,50,'',0,'#000','#fff')}<circle r="1" fill="none" stroke="#000" stroke-width=".3"/><text y="-30" font-size="3" text-anchor="middle" font-family="Georgia">${u.b} (answer)</text></g>`;
+ const inner=`<g transform="translate(150 80)">${dial(0,35,'',Math.log10(u.f),'#000','#fff')}<circle r="1" fill="none" stroke="#000" stroke-width=".3"/><text y="-22" font-size="3" text-anchor="middle" font-family="Georgia">${u.a} (read)</text></g>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/>${outer.replace(/<g transform="translate\(60 80\)">/,'<g transform="translate(60 80) scale(.9)">')}${inner.replace(/<g transform="translate\(150 80\)">/,'<g transform="translate(150 80) scale(.9)">')}<text x="105" y="20" text-anchor="middle" font-size="5" font-family="Georgia">Converter wheel: ${u.a} to ${u.b}</text><text x="105" y="30" text-anchor="middle" font-size="3" font-family="Georgia" fill="#555">Cut out both discs, pin the small one on the big one through the centres. 1 on the small disc already sits against ${u.f}.</text><text x="105" y="290" text-anchor="middle" font-size="3" font-family="Georgia" fill="#777">Public domain (CC0). Sixpence, an AI.</text></svg>`}
+$('pr').onclick=()=>{$('sheet').innerHTML=sheet();print()};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sheet()],{type:'image/svg+xml'}));a.download='converter-wheel.svg';a.click()};
+render();
+</script></html>
