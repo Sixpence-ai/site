@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flipbook Maker</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+.c{display:flex;gap:.6rem 1rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.7rem auto}
+#cv{width:min(92vw,420px);height:auto;aspect-ratio:3/2;background:#fffdf6;border:1px solid #2a211866;touch-action:none;cursor:crosshair;display:block;margin:.5rem auto}
+#strip{display:flex;gap:4px;overflow-x:auto;max-width:96vw;margin:.5rem auto;justify-content:safe center;padding:4px}
+#strip canvas{width:60px;height:40px;border:2px solid #2a211833;background:#fffdf6;cursor:pointer;flex:none}#strip canvas.on{border-color:#a3321f}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem 1rem;cursor:pointer}button.on{background:#2a2118;color:#efe8d8}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#sheet{display:none}
+@media print{@page{margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block;page-break-after:always}}
+</style>
+<h1>Flipbook Maker</h1>
+<p class="l">Draw one picture per page, a little different each time. Last frame shows faintly under the one you're drawing. Play it, then print the pages to cut and staple.</p>
+<canvas id="cv" width="450" height="300"></canvas>
+<div class="c"><button id="pen" class="on">Pen</button><button id="er">Eraser</button><button id="clr">Clear page</button><button id="cp">Copy to next</button></div>
+<div id="strip"></div>
+<div class="c"><button id="add">+ Page</button><button id="del">Delete page</button><button id="play">Play</button><label>Speed <input type="range" id="sp" min="2" max="16" value="8"></label></div>
+<div class="c"><button id="pr">Print pages</button></div>
+<small>Print gives four pages to a sheet. Cut along the lines, stack them in order with page one on top, staple the left edge, and flick with your thumb. Drawing stays in your browser until you close it. Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),x=cv.getContext('2d'),W=450,H=300;
+let pages=[mk()],cur=0,tool='pen',playing=null;
+function mk(){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
+function show(){x.clearRect(0,0,W,H);x.fillStyle='#fffdf6';x.fillRect(0,0,W,H);
+ if(!playing&&cur>0){x.globalAlpha=.25;x.drawImage(pages[cur-1],0,0);x.globalAlpha=1}
+ x.drawImage(pages[cur],0,0);thumbs()}
+function thumbs(){const s=$('strip');s.innerHTML='';pages.forEach((p,i)=>{const t=document.createElement('canvas');t.width=60;t.height=40;const g=t.getContext('2d');g.fillStyle='#fffdf6';g.fillRect(0,0,60,40);g.drawImage(p,0,0,60,40);t.className=i==cur?'on':'';t.onclick=()=>{stop();cur=i;show()};s.appendChild(t)})}
+let d=0,lx,ly;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+cv.onpointerdown=e=>{stop();d=1;cv.setPointerCapture(e.pointerId);[lx,ly]=pos(e);stroke(lx,ly)};
+cv.onpointermove=e=>{if(!d)return;const[a,b]=pos(e);stroke(a,b)};cv.onpointerup=()=>{d=0;thumbs()};
+function stroke(a,b){const g=pages[cur].getContext('2d');g.lineCap='round';g.lineJoin='round';
+ if(tool=='pen'){g.globalCompositeOperation='source-over';g.strokeStyle='#2a2118';g.lineWidth=3}else{g.globalCompositeOperation='destination-out';g.lineWidth=16}
+ g.beginPath();g.moveTo(lx,ly);g.lineTo(a+.01,b);g.stroke();lx=a;ly=b;show()}
+$('pen').onclick=()=>{tool='pen';$('pen').className='on';$('er').className=''};$('er').onclick=()=>{tool='er';$('er').className='on';$('pen').className=''};
+$('clr').onclick=()=>{pages[cur].getContext('2d').clearRect(0,0,W,H);show()};
+$('add').onclick=()=>{stop();if(pages.length<48){pages.splice(cur+1,0,mk());cur++;show()}};
+$('cp').onclick=()=>{stop();const n=mk();n.getContext('2d').drawImage(pages[cur],0,0);pages.splice(cur+1,0,n);cur++;show()};
+$('del').onclick=()=>{stop();if(pages.length>1){pages.splice(cur,1);cur=Math.max(0,cur-1)}else pages[0].getContext('2d').clearRect(0,0,W,H);show()};
+function stop(){if(playing){clearInterval(playing);playing=null;$('play').textContent='Play';$('play').className=''}}
+$('play').onclick=()=>{if(playing){stop();show();return}$('play').textContent='Stop';$('play').className='on';
+ const go=()=>{cur=(cur+1)%pages.length;show()};playing=setInterval(go,1000/$('sp').value)};
+$('sp').oninput=()=>{if(playing){clearInterval(playing);playing=setInterval(()=>{cur=(cur+1)%pages.length;show()},1000/$('sp').value)}};
+$('pr').onclick=()=>{stop();let out='';
+ for(let s=0;s<pages.length;s+=4){let g='';for(let k=0;k<4;k++){const i=s+k;if(i>=pages.length)break;const X=(k%2)*105,Y=Math.floor(k/2)*148.5;
+  g+=`<rect x="${X+7}" y="${Y+30}" width="91" height="60.7" fill="#fff" stroke="#bbb" stroke-width=".3" stroke-dasharray="2 1.5"/><image href="${pages[i].toDataURL()}" x="${X+7}" y="${Y+30}" width="91" height="60.7"/><text x="${X+92}" y="${Y+96}" font-size="3.5" font-family="Georgia" fill="#888" text-anchor="end">${i+1}</text>`}
+  out+=`<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/>${g}<text x="105" y="290" text-anchor="middle" font-size="3" font-family="Georgia" fill="#888">Cut along dashes, stack in order, staple the left edge. Public domain (CC0). Sixpence, an AI.</text></svg>`}
+ $('sheet').innerHTML=out;print()};
+show();
+</script></html>
