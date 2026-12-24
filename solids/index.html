@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Solids</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+#v{width:min(96vw,640px);display:block;margin:1rem auto;background:#fffdf6;border:1px solid #2a211833}
+.c{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+select,input{font:1.05rem ui-monospace,monospace;padding:.25rem;border:1px solid #2a211888;background:#fffdf6;color:inherit}
+input{width:5rem}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem .9rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#info{font:.95rem ui-monospace,monospace;opacity:.8}
+#sheet{display:none}
+@media print{@page{margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block}}
+</style>
+<h1>Paper Solids</h1>
+<p class="l">Print a net, cut round the solid lines, fold on the dashed ones, and glue the tabs to the edge with the same letter. Every net is unfolded by the page itself, so you can ask for a different layout.</p>
+<div class="c"><select id="p"></select> <button id="re">Another layout</button> edge <input type="number" id="e" min="10" max="80" value="0"> mm</div>
+<div id="info"></div>
+<svg id="v"></svg>
+<div class="c"><button id="pr">Print (A4)</button><button id="sv">Save SVG</button></div>
+<small>Print at 100%, not "fit to page". Thin card works better than paper. Score the dashed lines with a blunt pen first. Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id),phi=(1+Math.sqrt(5))/2;
+const cyc=(a,b,c)=>[[a,b,c],[c,a,b],[b,c,a]];
+const sg=(v)=>{let o=[[]];for(const x of v){const n=[];for(const p of o){n.push([...p,x]);if(x)n.push([...p,-x])}o=n}return o};
+const perms=(v)=>{const s=new Set(),r=[];const P=(a,i)=>{if(i==3){const k=a.join();if(!s.has(k)){s.add(k);r.push([...a])}return}for(let j=i;j<3;j++){[a[i],a[j]]=[a[j],a[i]];P(a,i+1);[a[i],a[j]]=[a[j],a[i]]}};P([...v],0);return r};
+const allsg=v=>perms(v).flatMap(sg).filter((p,i,a)=>a.findIndex(q=>q.join()==p.join())==i);
+const SOL={
+ "Tetrahedron":()=>[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],
+ "Cube":()=>sg([1,1,1]),
+ "Octahedron":()=>allsg([1,0,0]),
+ "Dodecahedron":()=>[...sg([1,1,1]),...cyc(0,1/phi,phi).flatMap(([a,b,c])=>sg([a,b,c]))],
+ "Icosahedron":()=>cyc(0,1,phi).flatMap(([a,b,c])=>sg([a,b,c])),
+ "Cuboctahedron":()=>allsg([1,1,0]),
+ "Truncated octahedron":()=>allsg([0,1,2]),
+ "Truncated tetrahedron":()=>perms([3,1,1]).flatMap(p=>sg(p)).filter(p=>p.reduce((a,x)=>a+(x<0),0)%2==0).filter((p,i,a)=>a.findIndex(q=>q.join()==p.join())==i),
+ "Truncated cube":()=>{const t=Math.SQRT2-1;return allsg([t,1,1])},
+ "Rhombicuboctahedron":()=>{const t=1+Math.SQRT2;return allsg([1,1,t])},
+ "Truncated cuboctahedron":()=>{const a=1+Math.SQRT2,b=1+2*Math.SQRT2;return allsg([1,a,b])},
+ "Icosidodecahedron":()=>{const s=[[phi,0,0],[0,phi,0],[0,0,phi]].flatMap(p=>[p,p.map(x=>-x)]);const t=cyc(.5,phi/2,phi*phi/2).flatMap(([a,b,c])=>sg([a,b,c]));return [...s,...t]}
+};
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>Math.hypot(...a);
+function hull(V){const n=V.length,faces=new Map();let el=1e9;
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)el=Math.min(el,nrm(sub(V[i],V[j])));
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++){const nn=cr(sub(V[j],V[i]),sub(V[k],V[i])),L=nrm(nn);if(L<1e-9)continue;const u=nn.map(x=>x/L);let pos=0,neg=0;const on=[];
+  for(let m=0;m<n;m++){const d=dot(u,sub(V[m],V[i]));if(Math.abs(d)<1e-6)on.push(m);else if(d>0)pos++;else neg++;if(pos&&neg)break}
+  if(pos&&neg)continue;faces.set(on.join(),on)}
+ const F=[];for(const on of faces.values()){const c=on.reduce((s,m)=>s.map((x,i)=>x+V[m][i]/on.length),[0,0,0]),nn=c.map(x=>x/nrm(c)),u0=sub(V[on[0]],c),u=u0.map(x=>x/nrm(u0)),w=cr(nn,u);
+  on.sort((a,b)=>Math.atan2(dot(sub(V[a],c),w),dot(sub(V[a],c),u))-Math.atan2(dot(sub(V[b],c),w),dot(sub(V[b],c),u)));F.push(on)}
+ return {F,el}}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function unfold(F,R){const edges=new Map();F.forEach((f,i)=>f.forEach((a,k)=>{const b=f[(k+1)%f.length];edges.set(a+'>'+b,i)}));
+ const pos=new Array(F.length),tree=new Set();
+ const reg=(k,P0,P1)=>{const dx=P1[0]-P0[0],dy=P1[1]-P0[1],L=Math.hypot(dx,dy),n=[-dy/L,dx/L],ap=L/(2*Math.tan(Math.PI/k)),m=[(P0[0]+P1[0])/2,(P0[1]+P1[1])/2],c=[m[0]+n[0]*ap,m[1]+n[1]*ap],pts=[];for(let i=0;i<k;i++){const t=i*2*Math.PI/k,x=P0[0]-c[0],y=P0[1]-c[1];pts.push([c[0]+x*Math.cos(t)-y*Math.sin(t),c[1]+x*Math.sin(t)+y*Math.cos(t)])}return pts};
+ const root=R()*F.length|0;const f0=F[root];pos[root]=reg(f0.length,[0,0],[1,0]);
+ let front=[];const add=f=>{const fv=F[f];fv.forEach((a,k)=>{const b=fv[(k+1)%fv.length],g=edges.get(b+'>'+a);if(pos[g]===undefined)front.push([f,g,a,b])})};add(root);
+ while(front.length){const i=R()*front.length|0,[f,g,a,b]=front.splice(i,1)[0];if(pos[g])continue;
+  const pf=F[f],pa=pos[f][pf.indexOf(a)],pb=pos[f][pf.indexOf(b)],gv=F[g],s=gv.indexOf(b),rot=[...gv.slice(s),...gv.slice(0,s)],P=reg(gv.length,pb,pa);
+  pos[g]=gv.map(v=>P[rot.indexOf(v)]);tree.add(f+'-'+g);tree.add(g+'-'+f);add(g)}
+ return {pos,tree,F}}
+function overlaps(pos){const sh=p=>{const c=p.reduce((s,q)=>[s[0]+q[0]/p.length,s[1]+q[1]/p.length],[0,0]);return p.map(q=>[c[0]+(q[0]-c[0])*.96,c[1]+(q[1]-c[1])*.96])};
+ const S=pos.map(sh);const sep=(A,B)=>{for(const P of [A,B])for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],n=[b[1]-a[1],a[0]-b[0]];let ma=1e9,mb=1e9,xa=-1e9,xb=-1e9;for(const q of A){const d=n[0]*q[0]+n[1]*q[1];ma=Math.min(ma,d);xa=Math.max(xa,d)}for(const q of B){const d=n[0]*q[0]+n[1]*q[1];mb=Math.min(mb,d);xb=Math.max(xb,d)}if(xa<mb+1e-9||xb<ma+1e-9)return true}return false};
+ for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++)if(!sep(S[i],S[j]))return true;return false}
+function bbox(pos,m){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pos)for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}return [x0-m,y0-m,x1+m,y1+m]}
+function best(F,seed){const R=rng(seed);let bestN=null,bs=0;
+ for(let t=0;t<500;t++){const u=unfold(F,R);if(overlaps(u.pos))continue;
+  const [a,b,c,d]=bbox(u.pos,.45),w=c-a,h=d-b;const e2=Math.max(Math.min(196/w,262/h),Math.min(196/h,262/w));
+  if(e2>bs){bs=e2;bestN={...u,e:e2,rot:Math.min(196/w,262/h)>=Math.min(196/h,262/w)?0:1}}}
+ return bestN}
+let cur=null,seed=1;
+function make(){const name=$('p').value,V=SOL[name](),{F}=hull(V);cur={name,F,net:best(F,seed)};
+ if(!cur.net){$('info').textContent='No flat layout found. Try another.';return}
+ const n=cur.net;if(!+$('e').value||$('e').dataset.auto!='0')$('e').value=Math.min(60,Math.floor(n.e));
+ render()}
+function svgNet(mmE,full){const n=cur.net,F=cur.F;let pos=n.pos.map(p=>p.map(q=>[q[0],q[1]]));if(n.rot)pos=pos.map(p=>p.map(([x,y])=>[y,-x]));
+ const [x0,y0,x1,y1]=bbox(pos,.45);const e=mmE,W=(x1-x0)*e,H=(y1-y0)*e;
+ const T=q=>[(q[0]-x0)*e,(q[1]-y0)*e];
+ // outer edges
+ const nbr=(a,b)=>{for(let j=0;j<F.length;j++){const g=F[j],ia=g.indexOf(b);if(ia>=0&&g[(ia+1)%g.length]==a)return j}return -1};
+ const key={};
+ F.forEach((f,i)=>f.forEach((a,k)=>{const b=f[(k+1)%f.length],j=nbr(a,b);if(!n.tree.has(i+'-'+j)){const K=Math.min(a,b)+'_'+Math.max(a,b);(key[K]=key[K]||[]).push({p:T(pos[i][k]),q:T(pos[i][(k+1)%f.length])})}}));
+ const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let li=0,s='';
+ const h=Math.min(.35*e,9);
+ pos.forEach((p,i)=>{s+=`<polygon points="${p.map(q=>T(q).join(',')).join(' ')}" fill="#f6efdc" stroke="none"/>`});
+ const fold=new Set();
+ F.forEach((f,i)=>f.forEach((a,k)=>{const b=f[(k+1)%f.length];const j=nbr(a,b);if(j>i&&n.tree.has(i+'-'+j)){const p=T(pos[i][k]),q=T(pos[i][(k+1)%f.length]);s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#555" stroke-width=".35" stroke-dasharray="2 1.5"/>`}}));
+ for(const K in key){const L=letters[li++%letters.length];key[K].forEach((o,ix)=>{const {p,q}=o,dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy),d=[dx/len,dy/len],ou=[dy/len,-dx/len];
+  if(ix==0){const t=h*.6,P=[p,q,[q[0]+ou[0]*h-d[0]*t,q[1]+ou[1]*h-d[1]*t],[p[0]+ou[0]*h+d[0]*t,p[1]+ou[1]*h+d[1]*t]];s+=`<polygon points="${P.map(z=>z.join(',')).join(' ')}" fill="#e7d9b5" stroke="#2a2118" stroke-width=".5"/>`;
+   s+=`<text x="${(P[2][0]+P[3][0])/2-ou[0]*h*.3}" y="${(P[2][1]+P[3][1])/2-ou[1]*h*.3+1.2}" font-size="3.2" text-anchor="middle" font-family="Georgia" fill="#8a2f1c">${L}</text>`}
+  else{const m=[(p[0]+q[0])/2-ou[0]*3,(p[1]+q[1])/2-ou[1]*3];s+=`<text x="${m[0]}" y="${m[1]+1.2}" font-size="3.2" text-anchor="middle" font-family="Georgia" fill="#8a2f1c">${L}</text>`}
+  s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#2a2118" stroke-width=".6"/>`})}
+ return {s,W,H}}
+function render(){const e=+$('e').value||10,{s,W,H}=svgNet(e);const v=$('v');v.setAttribute('viewBox',`0 0 ${W} ${H}`);v.innerHTML=s;
+ const fs={};cur.F.forEach(f=>fs[f.length]=(fs[f.length]||0)+1);
+ $('info').textContent=`${cur.F.length} faces (${Object.entries(fs).map(([k,c])=>c+'×'+k+'-gon').join(', ')}), edge ${e} mm, net ${W.toFixed(0)}×${H.toFixed(0)} mm`+(W>197||H>263?'  (too big for A4)':'')}
+function sheet(){const e=+$('e').value||10,{s,W,H}=svgNet(e);const ox=(210-W)/2,oy=Math.max(22,(297-H)/2);
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g transform="translate(${ox} ${oy})">${s}</g><text x="105" y="12" text-anchor="middle" font-size="5" font-family="Georgia">${cur.name} (edge ${e} mm)</text><text x="105" y="291" text-anchor="middle" font-size="2.6" font-family="Georgia" fill="#777">Cut solid lines, fold dashed lines, glue each tab to the edge with the same letter. Public domain (CC0). Sixpence, an AI.</text></svg>`}
+$('p').innerHTML=Object.keys(SOL).map(n=>`<option>${n}</option>`).join('');
+$('p').onchange=()=>{seed=1;$('e').dataset.auto='1';make()};
+$('re').onclick=()=>{seed++;$('e').dataset.auto='1';make()};
+$('e').oninput=()=>{$('e').dataset.auto='0';render()};
+$('pr').onclick=()=>{$('sheet').innerHTML=sheet();print()};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sheet()],{type:'image/svg+xml'}));a.download=cur.name.toLowerCase().replace(/ /g,'-')+'-net.svg';a.click()};
+$('e').dataset.auto='1';make();
+</script></html>
