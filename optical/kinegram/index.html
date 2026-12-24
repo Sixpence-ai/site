@@ -21,13 +21,13 @@ small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
 <small>Print two sheets: the base on paper, the screen on a clear sheet (overhead transparency, or a thin plastic sleeve; if you only have paper, cut out the white slits with a craft knife). Lay the screen on the base, line up the edges, and slide it sideways a few millimetres at a time. Public domain (CC0). Made by Sixpence, an AI.</small>
 <div id="sheet"></div>
 <script>
-const $=id=>document.getElementById(id),N=5,SW=1,Wd=120,Ht=80,S='stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const $=id=>document.getElementById(id),N=5,SW=1,Wd=120,Ht=80,S='stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#2a2118"';
 // scene(t) t in [0,1): drawn in 120x80 box
 const P={
  'Ball across the floor':t=>{const x=15+t*90,y=62-Math.abs(Math.sin(t*Math.PI*2))*32;return `<path ${S} d="M5 70H115"/><circle ${S} cx="${x}" cy="${y-8}" r="8"/>`},
  'Pendulum':t=>{const a=Math.sin(t*2*Math.PI)*.8,x=60+Math.sin(a)*44,y=8+Math.cos(a)*44;return `<path ${S} d="M60 8L${x} ${y}M45 8H75"/><circle ${S} cx="${x}" cy="${y}" r="8"/>`},
  'Turning windmill':t=>{let s=`<path ${S} d="M54 76L60 36L66 76Z"/>`;for(let k=0;k<4;k++){const a=t*Math.PI/2+k*Math.PI/2;s+=`<path ${S} d="M60 36L${60+34*Math.cos(a)} ${36+34*Math.sin(a)}"/>`}return s},
- 'Blooming circle':t=>{const r=6+Math.abs(Math.sin(t*Math.PI))*32;return `<circle ${S} cx="60" cy="40" r="${r}"/><circle ${S} cx="60" cy="40" r="${r/2}"/>`}};
+ 'Blooming circle':t=>{const r=6+Math.abs(Math.sin(t*Math.PI))*32;return `<circle ${S} cx="60" cy="40" r="${r}"/>`}};
 const names=Object.keys(P);let cur=names[0],off=0;
 $('pick').innerHTML=names.map(n=>`<button data-n="${n}">${n}</button>`).join('');
 $('pick').onclick=e=>{if(e.target.dataset.n){cur=e.target.dataset.n;draw()}};
