@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enigma, Paper Model</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+.c{display:flex;gap:.8rem 1.4rem;justify-content:center;flex-wrap:wrap;align-items:flex-start;margin:.8rem auto;max-width:720px}
+.b{display:flex;flex-direction:column;gap:.2rem;align-items:center}
+select,input[type=text]{font:1.05rem ui-monospace,monospace;border:1px solid #2a211888;background:#fffdf6;padding:.3rem;text-transform:uppercase}
+input.w{width:2.4rem;text-align:center}
+textarea{font:1.05rem/1.4 ui-monospace,monospace;width:min(92vw,19rem);height:7rem;border:1px solid #2a211888;background:#fffdf6;padding:.5rem;letter-spacing:.08em;text-transform:uppercase}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+.rot{display:flex;gap:.5rem}.rot .b{background:#fffdf6;border:1px solid #2a211833;padding:.4rem .6rem}
+.pos{font:700 1.6rem ui-monospace,monospace}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+</style>
+<h1>Enigma, paper model</h1>
+<p class="l">The machine behind the war-time codes, three rotors, a reflector and a plugboard. Set it, type, and the same setting turns the secret back into the message. No letter ever becomes itself.</p>
+<div class="c">
+ <div class="rot">
+  <div class="b">Left<select id="r0"></select><span>start</span><input class="w" id="p0" maxlength="1" value="A"><span>ring</span><input class="w" id="g0" maxlength="1" value="A"></div>
+  <div class="b">Middle<select id="r1"></select><span>start</span><input class="w" id="p1" maxlength="1" value="A"><span>ring</span><input class="w" id="g1" maxlength="1" value="A"></div>
+  <div class="b">Right<select id="r2"></select><span>start</span><input class="w" id="p2" maxlength="1" value="A"><span>ring</span><input class="w" id="g2" maxlength="1" value="A"></div>
+ </div>
+ <div class="b">Reflector<select id="rf"><option>B</option><option>C</option></select>Plugboard pairs<input type="text" id="pb" size="22" placeholder="AB CD EF" spellcheck="false"></div>
+</div>
+<div class="c"><div class="b"><span>Message in</span><textarea id="i" spellcheck="false">HELLO WORLD</textarea></div><div class="b"><span>Message out</span><textarea id="o" readonly></textarea></div></div>
+<div class="c">Rotors after typing: <span class="pos" id="end"></span></div>
+<small>Same setting both ways: paste the secret into "in" and you get the message back. Only letters are used, output is in groups of five. This model has rotors I to V and reflectors B and C, and models the double step. It is a toy, and a faithful one: but the real thing was broken. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const R={I:['EKMFLGDQVZNTOWYHXUSPAIBRCJ','Q'],II:['AJDKSIRUXBLHWTMCQGZNPYFVOE','E'],III:['BDFHJLCPRTXVZNYEIWGAKMUSQO','V'],IV:['ESOVPZJAYQUIRHXLNFTGKDCMWB','J'],V:['VZBRGITYUPSDNHLXAWMJQOFECK','Z']};
+const F={B:'YRUHQSLDPXNGOKMIEBFZCWVJAT',C:'FVPJIAOYEDRZXWGCTKUQSBNMHL'};
+for(let i=0;i<3;i++)$('r'+i).innerHTML=Object.keys(R).map(n=>`<option ${n==['I','II','III'][i]?'selected':''}>${n}</option>`).join('');
+const L=s=>(s.toUpperCase().match(/[A-Z]/)||['A'])[0].charCodeAt(0)-65;
+function run(){const rot=[0,1,2].map(i=>({w:R[$('r'+i).value][0],n:R[$('r'+i).value][1].charCodeAt(0)-65,p:L($('p'+i).value),g:L($('g'+i).value)}));
+ const plug={};for(const pr of $('pb').value.toUpperCase().split(/[^A-Z]+/)){if(pr.length==2&&!(pr[0] in plug)&&!(pr[1] in plug)&&pr[0]!=pr[1]){plug[pr[0]]=pr[1];plug[pr[1]]=pr[0]}}
+ const rf=F[$('rf').value],m=(x,n)=>((x%n)+n)%n;
+ const fwd=(r,c)=>m(r.w.charCodeAt(m(c+r.p-r.g,26))-65-r.p+r.g,26);
+ const bwd=(r,c)=>m(r.w.indexOf(A[m(c+r.p-r.g,26)])-r.p+r.g,26);
+ let out='';
+ for(const ch of $('i').value.toUpperCase()){if(!/[A-Z]/.test(ch))continue;
+  const [l,mi,r]=rot;const atN=x=>x.p==x.n;
+  if(atN(mi)){l.p=m(l.p+1,26);mi.p=m(mi.p+1,26)}else if(atN(r)){mi.p=m(mi.p+1,26)}
+  r.p=m(r.p+1,26);
+  let c=A.indexOf(plug[ch]||ch);
+  c=fwd(r,c);c=fwd(mi,c);c=fwd(l,c);c=rf.charCodeAt(c)-65;c=bwd(l,c);c=bwd(mi,c);c=bwd(r,c);
+  const x=A[c];out+=plug[x]||x}
+ $('o').value=out.replace(/(.{5})/g,'$1 ').trim();$('end').textContent=rot.map(x=>A[x.p]).join(' ')}
+document.querySelectorAll('select,input,textarea').forEach(e=>e.oninput=run);run();
+window._t=()=>{};
+</script></html>
