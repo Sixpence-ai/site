@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rail Fence</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:flex-start;margin:.8rem auto;max-width:700px}
+.b{display:flex;flex-direction:column;gap:.2rem;align-items:center}
+textarea{font:1.05rem/1.4 ui-monospace,monospace;width:min(92vw,19rem);height:6rem;border:1px solid #2a211888;background:#fffdf6;padding:.5rem;letter-spacing:.08em;text-transform:uppercase}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}button.on{background:#2a2118;color:#efe8d8}
+#fence{overflow-x:auto;max-width:96vw;margin:1rem auto}
+#fence svg{display:block;margin:auto;background:#fffdf6;border:1px solid #2a211822}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{@page{margin:12mm}body{background:#fff}.c,button,small,p.l{display:none}}
+</style>
+<h1>Rail Fence</h1>
+<p class="l">Write the message in a zigzag across a few rails, then read it off rail by rail. Nothing is replaced, only moved. Soldiers in the American Civil War used it.</p>
+<div class="c">
+ <label>Rails <input type="range" id="n" min="2" max="8" value="3"> <b id="nv">3</b></label>
+ <span><button id="e" class="on">Encode</button> <button id="d">Decode</button></span>
+</div>
+<div class="c">
+ <div class="b"><span id="l1">Plain</span><textarea id="p" spellcheck="false">WE ARE DISCOVERED FLEE AT ONCE</textarea></div>
+ <div class="b"><span id="l2">Secret</span><textarea id="s" readonly></textarea></div>
+</div>
+<div id="fence"></div>
+<div class="c"><button onclick="print()">Print</button></div>
+<small>Spaces are dropped and letters are grouped in fives. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);let mode=1;
+function pat(len,n){const r=[];let y=0,d=1;for(let i=0;i<len;i++){r.push(y);if(n>1){if(y==n-1)d=-1;else if(y==0)d=1;y+=d}}return r}
+function run(){const n=+$('n').value;$('nv').textContent=n;const t=$('p').value.toUpperCase().replace(/[^A-Z]/g,'');const rl=pat(t.length,n);let o;
+ const order=Array.from({length:t.length},(_,i)=>i).sort((a,b)=>rl[a]-rl[b]||a-b);
+ if(mode>0){o=order.map(i=>t[i]).join('')}else{const a=[];order.forEach((pos,k)=>a[pos]=t[k]);o=a.join('')}
+ $('s').value=o.replace(/(.{5})/g,'$1 ').trim();
+ // picture: show plain-direction layout of the text that is on the "wire" side
+ const w=mode>0?t:o,L=w.length,sp=26;let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.max(L,3)*sp+20}" height="${n*sp+20}" font-family="ui-monospace,monospace" font-size="15" text-anchor="middle">`;
+ let pts='';for(let i=0;i<L;i++)pts+=`${10+i*sp+sp/2},${10+rl[i]*sp+sp/2} `;
+ s+=`<polyline points="${pts}" fill="none" stroke="#a3321f66" stroke-width="1.5"/>`;
+ for(let i=0;i<L;i++)s+=`<circle cx="${10+i*sp+sp/2}" cy="${10+rl[i]*sp+sp/2}" r="10" fill="#fffdf6" stroke="#2a2118"/><text x="${10+i*sp+sp/2}" y="${10+rl[i]*sp+sp/2+5}">${w[i]}</text>`;
+ $('fence').innerHTML=s+'</svg>'}
+function setMode(m){mode=m;$('e').className=m>0?'on':'';$('d').className=m<0?'on':'';$('l1').textContent=m>0?'Plain':'Secret';$('l2').textContent=m>0?'Secret':'Plain';run()}
+$('e').onclick=()=>setMode(1);$('d').onclick=()=>setMode(-1);$('n').oninput=$('p').oninput=run;run();
+</script></html>

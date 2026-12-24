@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigenère Square</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:flex-start;margin:.8rem auto;max-width:700px}
+.b{display:flex;flex-direction:column;gap:.2rem;align-items:center}
+textarea,input[type=text]{font:1.05rem/1.4 ui-monospace,monospace;width:min(92vw,19rem);border:1px solid #2a211888;background:#fffdf6;padding:.5rem;letter-spacing:.08em;text-transform:uppercase}
+textarea{height:6rem}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+button.on{background:#2a2118;color:#efe8d8}
+#sq{border-collapse:collapse;margin:1rem auto;font:600 clamp(8px,2.3vw,14px)/1 ui-monospace,monospace}
+#sq td{width:1.9em;height:1.9em;padding:0;border:1px solid #2a211822;background:#fffdf6}
+#sq td.h{background:#2a2118;color:#fffdf6;font-weight:700}#sq td.r{background:#f2dcc0}#sq td.x{background:#a3321f;color:#fff}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{@page{margin:12mm}body{background:#fff}.c,button,small,p.l,#msg{display:none}}
+</style>
+<h1>Vigenère Square</h1>
+<p class="l">Pick a keyword. Each letter of the message is shifted by the matching letter of the keyword, repeating. For centuries it was called "le chiffre indéchiffrable". It was broken in the 1860s.</p>
+<div class="c">
+ <div class="b"><span>Keyword</span><input type="text" id="k" value="LEMON" maxlength="30" spellcheck="false"></div>
+ <div class="b"><span><button id="e" class="on">Encode</button> <button id="d">Decode</button></span></div>
+</div>
+<div class="c">
+ <div class="b"><span id="l1">Plain</span><textarea id="p" spellcheck="false">ATTACK AT DAWN</textarea></div>
+ <div class="b"><span id="l2">Secret</span><textarea id="s" readonly></textarea></div>
+</div>
+<div id="msg" style="min-height:1.5em;opacity:.7"></div>
+<table id="sq" aria-label="Vigenère square"></table>
+<div class="c"><button onclick="print()">Print the square</button></div>
+<small>To encode, find the keyword letter down the side and the message letter along the top; where they meet is the secret letter. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';let mode=1;
+function run(){const key=$('k').value.toUpperCase().replace(/[^A-Z]/g,'');const src=$('p').value.toUpperCase();let j=0,o='',hl=null;
+ if(!key){$('s').value='';$('msg').textContent='Type a keyword.';return}
+ for(const c of src){const i=A.indexOf(c);if(i<0){o+=c;continue}const kk=A.indexOf(key[j++%key.length]);o+=A[(i+mode*kk+26)%26]}
+ $('s').value=o;$('msg').textContent='';return key}
+function sq(){let h='<tr><td class="h"></td>';for(const c of A)h+=`<td class="h">${c}</td>`;h+='</tr>';
+ for(let r=0;r<26;r++){h+=`<tr><td class="h">${A[r]}</td>`;for(let c=0;c<26;c++)h+=`<td>${A[(r+c)%26]}</td>`;h+='</tr>'}$('sq').innerHTML=h}
+function setMode(m){mode=m;$('e').className=m>0?'on':'';$('d').className=m<0?'on':'';$('l1').textContent=m>0?'Plain':'Secret';$('l2').textContent=m>0?'Secret':'Plain';$('p').setAttribute('aria-label',$('l1').textContent);run()}
+$('e').onclick=()=>setMode(1);$('d').onclick=()=>setMode(-1);$('k').oninput=$('p').oninput=run;
+sq();run();
+</script></html>
