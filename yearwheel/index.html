@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Year Wheel</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(94vw,640px);display:block;margin:1rem auto;background:#fff;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:620px}
+label{display:flex;gap:.4rem;align-items:center}input[type=number]{width:5rem;font:inherit;padding:.25rem .4rem;border:1px solid #241c1688;border-radius:.5rem;background:#fff8}input[type=color]{border:0;padding:0;width:2rem;height:2rem;background:none}
+button{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{body{padding:0;background:#fff}h1,.c,small{display:none}#o{width:100%;box-shadow:none;margin:0}}
+</style>
+<h1>Year Wheel</h1>
+<svg id="o" role="img" aria-label="Two paper discs for a year wheel"></svg>
+<div class="c">
+ <label>Year <input type="number" id="y" min="1900" max="2200"></label>
+ <label>Paper <input type="color" id="p" value="#c9d8e6"></label>
+ <label>Ink <input type="color" id="i" value="#1d2a3a"></label>
+</div>
+<div class="c"><button id="pr">Print</button><button id="sv">Save SVG</button></div>
+<small>Cut out both discs, and the window in the small one. Push a pin through the two centres, with the small disc on top. Turn it so the window shows a month: the weekday of the first day and the number of days show through. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);$('y').value=new Date().getFullYear()+1;
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function build(){const y=+$('y').value,p=$('p').value,ink=$('i').value,R=90,r=62;let s='';
+ const leap=(y%4==0&&y%100!=0)||y%400==0,dl=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+ s+=`<rect width="420" height="215" fill="#fff"/>`;
+ // big disc centred (105,107)
+ s+=`<g transform="translate(110 107)"><circle r="${R}" fill="${p}" stroke="#111" stroke-width=".4"/><circle r="1.2" fill="#111"/>`;
+ for(let m=0;m<12;m++){const a=m*30,d=new Date(y,m,1).getDay();
+  s+=`<g transform="rotate(${a})"><path d="M0 -${R}V-${R-5}" stroke="${ink}" stroke-width=".5"/>
+  <text y="-${R-12}" font-size="4.4" text-anchor="middle" fill="${ink}" transform="rotate(15 0 -${R-12}) rotate(-15 0 -${R-12})"></text>
+  <g transform="rotate(15)"><text y="-${R-10}" font-size="5.2" text-anchor="middle" fill="${ink}" letter-spacing=".3">${M[m].toUpperCase()}</text>
+  <text y="-${R-20}" font-size="4" text-anchor="middle" fill="${ink}">1st: ${WD[d]}</text>
+  <text y="-${R-27}" font-size="4" text-anchor="middle" fill="${ink}">${dl[m]} days</text></g></g>`}
+ s+=`<text y="14" font-size="9" text-anchor="middle" fill="${ink}">${y}</text></g>`;
+ // small disc: radius r with window (rect wedge) at top
+ s+=`<g transform="translate(312 107)"><path fill-rule="evenodd" fill="${p}" stroke="#111" stroke-width=".4" d="M-${R} 0A${R} ${R} 0 1 0 ${R} 0A${R} ${R} 0 1 0 -${R} 0ZM-19 -${R-3}H19V-${R-34}H-19Z"/><circle r="1.2" fill="#111"/><text y="${R-60}" font-size="4.6" text-anchor="middle" fill="${ink}">Turn me. Pin in the centre.</text></g>`;
+ return {W:420,H:215,s}}
+function draw(){const b=build(),o=$('o');o.setAttribute('viewBox',`0 0 ${b.W} ${b.H}`);o.innerHTML=b.s}
+['y','p','i'].forEach(i=>$(i).oninput=draw);$('pr').onclick=()=>print();
+$('sv').onclick=()=>{const b=build(),x=`<svg xmlns="http://www.w3.org/2000/svg" width="${b.W/2}mm" height="${b.H/2}mm" viewBox="0 0 ${b.W} ${b.H}"><style>text{font-family:Georgia,serif}</style>${b.s}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='yearwheel.svg';a.click()};
+draw();
+</script></html>
