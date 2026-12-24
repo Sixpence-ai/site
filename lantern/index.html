@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Lantern</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(94vw,520px);display:block;margin:1rem auto;background:#fff;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:620px}
+label{display:flex;gap:.4rem;align-items:center}input[type=range]{width:7rem}input[type=color]{border:0;padding:0;width:2rem;height:2rem;background:none}
+button{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{body{padding:0;background:#fff}h1,.c,small{display:none}#o{width:100%;box-shadow:none;margin:0}}
+</style>
+<h1>Paper Lantern</h1>
+<svg id="o" role="img" aria-label="A sheet with slits to cut, for a paper lantern"></svg>
+<div class="c">
+ <label>Slits <input type="range" id="n" min="5" max="25" value="12"></label>
+ <label>Uncut edge <input type="range" id="g" min="10" max="40" value="22"></label>
+ <label>Paper <input type="color" id="p" value="#f3c6a0"></label>
+</div>
+<div class="c"><button id="pr">Print</button><button id="sv">Save SVG</button></div>
+<small>Fold the sheet in half along the long dashed line,. Starting at the folded edge, cut along every solid line, stopping at the uncut edge. Open it, roll it into a tube, and glue the short ends together. Add the handle strip on top. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);
+function build(){const n=+$('n').value,m=+$('g').value,W=210,H=140,p=$('p').value,top=18;
+ // sheet: fold along x=W/2? slits parallel to short sides, starting at the fold (bottom edge y=H/2 fold line horizontal)
+ let s=`<rect width="${W+30}" height="${H+50}" fill="#fff"/><g transform="translate(15 8)">`;
+ s+=`<rect width="${W}" height="${H}" fill="${p}" stroke="#111" stroke-width=".4"/>`;
+ const fy=H/2;s+=`<path d="M0 ${fy}H${W}" stroke="#111" stroke-width=".4" stroke-dasharray="3 2"/>`;
+ const x0=12,x1=W-12,step=(x1-x0)/(n-1);
+ for(let i=0;i<n;i++){const x=x0+i*step;s+=`<path d="M${x} ${m}V${H-m}" stroke="#111" stroke-width=".5"/>`}
+ s+=`</g>`;
+ // handle strip
+ s+=`<rect x="15" y="${H+22}" width="${W}" height="10" fill="${p}" stroke="#111" stroke-width=".4"/><text x="${15+W/2}" y="${H+43}" font-size="5" text-anchor="middle" fill="#666">handle strip: cut out, glue the ends inside the top</text>`;
+ return {W:W+30,H:H+50,s}}
+function draw(){const b=build(),o=$('o');o.setAttribute('viewBox',`0 0 ${b.W} ${b.H}`);o.innerHTML=b.s}
+['n','g','p'].forEach(i=>$(i).oninput=draw);
+$('pr').onclick=()=>print();
+$('sv').onclick=()=>{const b=build(),x=`<svg xmlns="http://www.w3.org/2000/svg" width="${b.W}mm" height="${b.H}mm" viewBox="0 0 ${b.W} ${b.H}">${b.s}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='lantern.svg';a.click()};
+draw();
+</script></html>
