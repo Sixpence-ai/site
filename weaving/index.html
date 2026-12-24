@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weaving Draft</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(94vw,560px);display:block;margin:1rem auto;background:#fff;box-shadow:0 0 0 1px #0002;touch-action:manipulation}
+#o rect.cell{cursor:pointer}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:560px}
+label{display:flex;gap:.4rem;align-items:center}input[type=color]{border:0;padding:0;width:2rem;height:2rem;background:none}
+button,select{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+</style>
+<h1>Weaving Draft</h1>
+<svg id="o" role="img" aria-label="A weaving draft: threading, tie-up, treadling and the cloth they make"></svg>
+<div class="c">
+ <label>Shafts <select id="n"><option>4</option><option selected>6</option><option>8</option></select></label>
+ <label>Warp <input type="color" id="w" value="#2b3a55"></label>
+ <label>Weft <input type="color" id="f" value="#e8dcc0"></label>
+</div>
+<div class="c"><button id="rn">New draft</button><button id="sv">Save SVG</button></div>
+<small>Click the small grids to change them: threading (top), treadling (right), tie-up (corner). The big picture is the cloth, and it repeats without a seam. Dark means warp on top. The link keeps your draft. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);
+let S,N,L=24,th,tr,tu;
+function rng(s){return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function fresh(seed){const r=rng(seed||(Math.random()*1e9|0));N=+$('n').value;S=seed||0;
+ th=[];tr=[];tu=[];
+ // threading: straight or point twill runs, with a wobble
+ const mode=r()*3|0;for(let i=0;i<L;i++){let v;
+  if(mode==0)v=i%N;else if(mode==1){const p=i%(2*N-2);v=p<N?p:2*N-2-p}else v=r()*N|0;th.push(v)}
+ for(let j=0;j<L;j++){tr.push(mode==2?(r()*N|0):(j%(2*N-2)<N?j%(2*N-2):2*N-2-j%(2*N-2)))}
+ for(let a=0;a<N;a++){tu.push([]);for(let b=0;b<N;b++)tu[a].push((b-a+N)%N<2||r()<.12?1:0)}
+ // tu[treadle][shaft]
+}
+function save(){const d={n:N,th,tr,tu,w:$('w').value,f:$('f').value};location.hash=btoa(JSON.stringify(d))}
+function load(){try{const d=JSON.parse(atob(location.hash.slice(1)));N=d.n;th=d.th;tr=d.tr;tu=d.tu;L=th.length;$('n').value=N;$('w').value=d.w;$('f').value=d.f;return 1}catch(e){return 0}}
+function build(){const c=10,g=2,pad=6,cl=Math.min(L,24);
+ const gx=pad,gy=pad;const W=pad*3+L*c+N*c+ g,H=pad*3+L*c+N*c;
+ // layout: threading top-left (L cols x N rows), tie-up top-right (N x N), cloth bottom-left (L x L), treadling bottom-right (N cols x L rows)
+ const tx=pad,ty=pad,ux=pad*2+L*c,uy=pad,cx=pad,cy=pad*2+N*c,rx=ux,ry=cy;
+ const wp=$('w').value,wf=$('f').value;let s=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+ // threading: row = shaft (0 at bottom visually top row = shaft N-1)
+ for(let i=0;i<L;i++)for(let k=0;k<N;k++){const on=th[i]==k;s+=`<rect class="cell" data-t="th" data-i="${i}" data-k="${k}" x="${tx+i*c}" y="${ty+(N-1-k)*c}" width="${c}" height="${c}" fill="${on?'#241c16':'#fff'}" stroke="#0003" stroke-width=".4"/>`}
+ for(let a=0;a<N;a++)for(let k=0;k<N;k++){const on=tu[a][k];s+=`<rect class="cell" data-t="tu" data-i="${a}" data-k="${k}" x="${ux+a*c}" y="${uy+(N-1-k)*c}" width="${c}" height="${c}" fill="${on?'#241c16':'#fff'}" stroke="#0003" stroke-width=".4"/>`}
+ for(let j=0;j<L;j++)for(let a=0;a<N;a++){const on=tr[j]==a;s+=`<rect class="cell" data-t="tr" data-i="${j}" data-k="${a}" x="${rx+a*c}" y="${ry+j*c}" width="${c}" height="${c}" fill="${on?'#241c16':'#fff'}" stroke="#0003" stroke-width=".4"/>`}
+ // cloth
+ for(let j=0;j<L;j++)for(let i=0;i<L;i++){const up=tu[tr[j]][th[i]];s+=`<rect x="${cx+i*c}" y="${cy+j*c}" width="${c}" height="${c}" fill="${up?wp:wf}"/>`}
+ return {s,W,H}}
+function draw(){const {s,W,H}=build();const o=$('o');o.setAttribute('viewBox',`0 0 ${W} ${H}`);o.innerHTML=s}
+$('o').addEventListener('click',e=>{const t=e.target.dataset;if(!t||!t.t)return;const i=+t.i,k=+t.k;
+ if(t.t=='th')th[i]=k;else if(t.t=='tr')tr[i]=k;else tu[i][k]^=1;save();draw()});
+$('rn').onclick=()=>{fresh();save();draw()};
+$('n').onchange=()=>{fresh();save();draw()};
+['w','f'].forEach(i=>$(i).oninput=()=>{save();draw()});
+$('sv').onclick=()=>{const wp=$('w').value,wf=$('f').value,R=3,c=8,m=L*R;let s='';
+ for(let j=0;j<m;j++)for(let i=0;i<m;i++)s+=`<rect x="${i*c}" y="${j*c}" width="${c+.3}" height="${c+.3}" fill="${tu[tr[j%L]][th[i%L]]?wp:wf}"/>`;
+ const x=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${m*c} ${m*c}">${s}</svg>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='weaving.svg';a.click()};
+addEventListener('hashchange',()=>{if(load())draw()});
+if(!location.hash||!load()){fresh();save()}draw();
+</script></html>
