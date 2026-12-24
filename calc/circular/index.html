@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circular Slide Rule</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+#v{width:min(92vw,460px);display:block;margin:1rem auto;touch-action:none;cursor:grab}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+#rd{font:1.2rem ui-monospace,monospace}
+input[type=number]{font:1.1rem ui-monospace,monospace;width:5rem;padding:.2rem;border:1px solid #2a211888;background:#fffdf6}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#sheet{display:none}
+@media print{@page{margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block}}
+</style>
+<h1>Circular Slide Rule</h1>
+<p class="l">The same trick as the straight rule, wrapped round so it never runs off the end. Turn the inner dial until its 1 sits under the first number, then find the second number on the inner dial: the outer ring shows the product.</p>
+<svg id="v" viewBox="-110 -110 220 220" role="img" aria-label="Circular slide rule"></svg>
+<div class="c">Multiply <input type="number" id="a" value="2" min="1" max="9.99" step=".01"> × <input type="number" id="b" value="3" min="1" max="9.99" step=".01"> <span id="rd"></span></div>
+<div class="c"><button id="pr">Print a circular rule</button><button id="sv">Save SVG</button></div>
+<small>Print at 100%, cut out both discs, pin through the centres with a paper fastener, and turn. The red line on screen is only a guide to read across. Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id),lg=Math.log10;
+function dial(R,r0,col,inner){let s=`<circle r="${R}" fill="${inner?'#e5efe2':'#f3ead4'}" stroke="#444" stroke-width=".4"/>`;if(r0)s+=`<circle r="${r0}" fill="none" stroke="#444" stroke-width=".3"/>`;
+ const rr=inner?R:R,dir=-1,base=R-3;
+ const tick=(v,h,lab)=>{const a=lg(v)*360;s+=`<g transform="rotate(${a.toFixed(3)})"><path d="M0 ${-(R-1)}v${h}" stroke="${col}" stroke-width="${h>=4?.45:.25}"/>${lab?`<text y="${-(R-1)+h+4}" font-size="4.2" text-anchor="middle" font-family="Georgia" fill="${col}" font-weight="700">${lab}</text>`:''}</g>`};
+ for(let i=1;i<10;i++)tick(i,4.5,i);
+ for(let i=10;i<100;i++)if(i%10)tick(i/10,i%5?1.8:3,0);
+ return s}
+let a=2,b=3;
+function wheel(rot){return dial(105,0,'#222',0)+`<g transform="rotate(${rot})">${dial(72,0,'#a3321f',1)}</g><circle r="2" fill="#222"/>`}
+function draw(){a=+$('a').value||1;b=+$('b').value||1;const rot=lg(a)*360;
+ $('v').innerHTML=wheel(rot)+`<path d="M0 0L${(105*Math.sin((lg(b)*360+rot)*Math.PI/180)).toFixed(2)} ${(-105*Math.cos((lg(b)*360+rot)*Math.PI/180)).toFixed(2)}" stroke="#d33" stroke-width=".5"/>`;
+ $('rd').textContent='= '+(+(a*b).toFixed(3))}
+$('a').oninput=$('b').oninput=draw;
+let drag=0;function ang(e){const r=$('v').getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI+90}
+$('v').onpointerdown=e=>{drag=1;$('v').setPointerCapture(e.pointerId);mv(e)};$('v').onpointerup=()=>drag=0;
+function mv(e){if(!drag)return;const t=((ang(e)%360)+360)%360;$('a').value=Math.pow(10,t/360).toFixed(2);draw()}
+$('v').onpointermove=mv;
+function sheet(){const sc=.62;return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g transform="translate(105 80) scale(.85)">${dial(105,0,'#222',0)}<circle r="1.5" fill="#fff" stroke="#222" stroke-width=".4"/></g><g transform="translate(105 215) scale(.85)">${dial(72,0,'#a3321f',1)}<circle r="1.5" fill="#fff" stroke="#a3321f" stroke-width=".4"/></g><text x="105" y="12" text-anchor="middle" font-size="4.5" font-family="Georgia" fill="#555">Circular slide rule. Cut out both discs, pin through the centres.</text><text x="105" y="290" text-anchor="middle" font-size="3" font-family="Georgia" fill="#777">Public domain (CC0). Sixpence, an AI.</text></svg>`}
+$('pr').onclick=()=>{$('sheet').innerHTML=sheet();print()};
+$('sv').onclick=()=>{const q=document.createElement('a');q.href=URL.createObjectURL(new Blob([sheet()],{type:'image/svg+xml'}));q.download='circular-sliderule.svg';q.click()};
+draw();
+</script></html>
