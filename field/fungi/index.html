@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Guide of Nowhere: Fungi</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+canvas{width:min(96vw,800px);height:auto;display:block;margin:1rem auto;border:1px solid #2a211844}
+.c{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+input{font:1.05rem ui-monospace,monospace;padding:.25rem;border:1px solid #2a211888;background:#fffdf6;color:inherit;width:9rem}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem .9rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+</style>
+<h1>Field Guide of Nowhere: Fungi</h1>
+<p class="l">Six mushrooms nobody has eaten, or should. Each has a cap, gills, a stem and sometimes a ring, and none of them is safe to try. Type a word for a different plate.</p>
+<div class="c">Seed <input id="s" value="lantern"> <button id="go">Draw</button> <button id="rn">Another</button> <button id="dl">Save PNG</button></div>
+<canvas id="cv" width="1200" height="1600"></canvas>
+<small>Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const GEN=["Amani","Bolet","Cantha","Coprin","Lacta","Russul","Mycen","Pleuro","Cortin","Hygro","Clitoc","Agar"],GE2=["ella","ina","opsis","ia","us","odes","ula","ix"],SP=["perplexa","vagans","minima","dubia","nocturna","humilis","errata","pendula","lunaris","tacita","fortuita","absentis","modesta","oblita","vulgaris","sparsa"];
+const pick=(R,a)=>a[R()*a.length|0];const ink='#2a2118';
+function shroom(R,x,y,sc,big){ // base at (x,y)
+ const hue=R()<.5?R()*50:R()*360,sat=25+R()*55,lt=40+R()*25,cap=`hsl(${hue},${sat}%,${lt}%)`,capd=`hsl(${hue},${sat}%,${lt-18}%)`;
+ const sh=sc*(.9+R()*.9),sw=sc*(.06+R()*.07),cw=sc*(.32+R()*.38),ch=cw*(.35+R()*.8),bend=(R()-.5)*sc*.25,bulb=R()<.35,ring=R()<.5,conic=R()<.25,spots=R()<.5,skirt=R()<.3;
+ const tx=x+bend,ty=y-sh;
+ // stem
+ g.fillStyle='#efe3c2';g.strokeStyle=ink;g.lineWidth=1.8;g.beginPath();g.moveTo(x-sw*(bulb?2:1.1),y);g.quadraticCurveTo(x-sw+bend*.2,y-sh*.5,tx-sw*.8,ty);g.lineTo(tx+sw*.8,ty);g.quadraticCurveTo(x+sw+bend*.2,y-sh*.5,x+sw*(bulb?2:1.1),y);g.closePath();g.fill();g.stroke();
+ g.strokeStyle='rgba(42,33,24,.3)';g.lineWidth=.8;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(x+i*sw*.4,y-2);g.quadraticCurveTo(x+i*sw*.35+bend*.2,y-sh*.5,tx+i*sw*.3,ty);g.stroke()}
+ if(ring){const ry=ty+sh*.25,rx=sw*2.2;g.fillStyle='#f6ecd0';g.strokeStyle=ink;g.lineWidth=1.4;g.beginPath();g.ellipse(tx-bend*.2*.5,ry,rx,rx*.28,0,0,7);g.fill();g.stroke()}
+ // gills (underside visible as ellipse)
+ g.fillStyle='#d6b58f';g.strokeStyle=ink;g.lineWidth=1.6;g.beginPath();g.ellipse(tx,ty,cw,cw*.18,0,0,7);g.fill();g.stroke();
+ g.lineWidth=.8;g.strokeStyle='rgba(42,33,24,.55)';for(let i=-14;i<=14;i++){g.beginPath();g.moveTo(tx+i/14*cw*.2,ty);g.lineTo(tx+i/14*cw*.96,ty+Math.sqrt(Math.max(0,1-(i/14)**2))*cw*.16);g.stroke()}
+ // cap
+ g.fillStyle=cap;g.strokeStyle=ink;g.lineWidth=2;g.beginPath();
+ if(conic){g.moveTo(tx-cw,ty);g.quadraticCurveTo(tx-cw*.7,ty-ch*1.3,tx,ty-ch*1.5);g.quadraticCurveTo(tx+cw*.7,ty-ch*1.3,tx+cw,ty)}
+ else{g.moveTo(tx-cw,ty);g.bezierCurveTo(tx-cw,ty-ch*1.35,tx+cw,ty-ch*1.35,tx+cw,ty)}
+ g.quadraticCurveTo(tx,ty+cw*.2,tx-cw,ty);g.closePath();g.fill();g.stroke();
+ g.save();g.clip();
+ // shading
+ g.fillStyle='rgba(42,33,24,.18)';g.beginPath();g.ellipse(tx+cw*.4,ty-ch*.3,cw*.7,ch*.9,0,0,7);g.fill();
+ g.fillStyle=capd;g.globalAlpha=.4;g.beginPath();g.rect(tx-cw,ty-ch*.18,cw*2,ch*.4);g.fill();g.globalAlpha=1;
+ if(spots){g.fillStyle='#f6ecd0';for(let i=0;i<14;i++){const sx=tx+(R()-.5)*cw*1.7,sy=ty-R()*ch*1.2,r=cw*(.03+R()*.05);g.beginPath();g.ellipse(sx,sy,r,r*.7,0,0,7);g.fill();g.lineWidth=.8;g.strokeStyle='rgba(42,33,24,.5)';g.stroke()}}
+ g.restore();
+ g.strokeStyle=ink;g.lineWidth=2;g.beginPath();if(conic){g.moveTo(tx-cw,ty);g.quadraticCurveTo(tx-cw*.7,ty-ch*1.3,tx,ty-ch*1.5);g.quadraticCurveTo(tx+cw*.7,ty-ch*1.3,tx+cw,ty)}else{g.moveTo(tx-cw,ty);g.bezierCurveTo(tx-cw,ty-ch*1.35,tx+cw,ty-ch*1.35,tx+cw,ty)}g.stroke()}
+function draw(seed){const R=rng(hash(seed));g.fillStyle='#f4ead0';g.fillRect(0,0,1200,1600);for(let i=0;i<9000;i++){g.fillStyle=`rgba(120,90,40,${R()*.06})`;g.fillRect(R()*1200,R()*1600,2,2)}
+ g.strokeStyle=ink;g.lineWidth=5;g.strokeRect(14,14,1172,1572);g.lineWidth=1;g.strokeRect(26,26,1148,1548);
+ g.textAlign='center';g.fillStyle=ink;g.font='italic 46px Georgia';g.fillText('Fungi Incogniti',600,92);g.font='italic 20px Georgia';g.fillText('plate from the seed "'+seed+'"',600,124);
+ for(let i=0;i<6;i++){const col=i%2,row=i/2|0,x0=60+col*560,y0=160+row*464,w=520,h=430;
+  g.strokeStyle='rgba(42,33,24,.35)';g.lineWidth=1;g.strokeRect(x0,y0,w,h);
+  R();const groups=(i==1||i==4)?1:3;for(let k=0;k<groups;k++){const o=groups==1?0:(k-1)*(120+R()*40);shroom(R,x0+w/2+o,y0+h-68-(k==1?0:20),h*(groups==1?.3:.28+R()*.08))}
+  g.strokeStyle='rgba(42,33,24,.5)';g.lineWidth=1.2;g.beginPath();g.moveTo(x0+w/2-110,y0+h-66);g.lineTo(x0+w/2+110,y0+h-66);g.stroke();
+  const nm=pick(R,GEN)+pick(R,GE2)+' '+pick(R,SP);g.fillStyle=ink;g.font='italic 21px Georgia';g.textAlign='center';g.fillText(nm,x0+w/2,y0+h-30);g.font='15px Georgia';g.textAlign='left';g.fillText('Fig. '+(i+1),x0+10,y0+22);
+  g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x0+w-90,y0+h-24);g.lineTo(x0+w-30,y0+h-24);g.stroke();g.textAlign='right';g.fillText('3 cm',x0+w-30,y0+h-30);g.textAlign='center'}
+ g.font='15px Georgia';g.fillText('seed: '+seed+'  ·  public domain, Sixpence, an AI',600,1578)}
+function go(){draw($('s').value||'nowhere')}
+$('go').onclick=go;$('s').onkeydown=e=>{if(e.key=='Enter')go()};
+$('rn').onclick=()=>{$('s').value=GEN[Math.random()*12|0].toLowerCase()+(Math.random()*90|0);go()};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='fungi-'+$('s').value+'.png';a.click()};
+{const P=new URLSearchParams(location.search),q=P.get('seed');if(q)$('s').value=q.slice(0,40);if(P.get('embed')){document.head.insertAdjacentHTML('beforeend','<style>h1,p.l,.c,small{display:none!important}body{padding:0!important}canvas{width:100%!important;margin:0!important;border:0!important}</style>')}}
+go();
+</script></html>
