@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playfair</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:flex-start;margin:.8rem auto;max-width:700px}
+.b{display:flex;flex-direction:column;gap:.2rem;align-items:center}
+textarea,input[type=text]{font:1.05rem/1.4 ui-monospace,monospace;width:min(92vw,19rem);border:1px solid #2a211888;background:#fffdf6;padding:.5rem;letter-spacing:.08em;text-transform:uppercase}
+textarea{height:6rem}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}button.on{background:#2a2118;color:#efe8d8}
+#g{border-collapse:collapse;margin:1rem auto;font:600 1.5rem ui-monospace,monospace}
+#g td{width:2.2em;height:2.2em;border:1px solid #2a2118;background:#fffdf6}
+#pairs{font:1rem ui-monospace,monospace;letter-spacing:.1em;max-width:34rem;margin:.5rem auto}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{@page{margin:12mm}body{background:#fff}.c,button,small,p.l{display:none}}
+</style>
+<h1>Playfair</h1>
+<p class="l">A keyword fills a 5×5 square (I and J share a cell). Letters are taken in pairs: in a row, step right; in a column, step down; otherwise swap corners of the rectangle. Britain used it in the First World War.</p>
+<div class="c">
+ <div class="b"><span>Keyword</span><input type="text" id="k" value="PLAYFAIR EXAMPLE" maxlength="30" spellcheck="false"></div>
+ <div class="b"><span><button id="e" class="on">Encode</button> <button id="d">Decode</button></span></div>
+</div>
+<table id="g" aria-label="Playfair square"></table>
+<div class="c">
+ <div class="b"><span id="l1">Plain</span><textarea id="p" spellcheck="false">HIDE THE GOLD IN THE TREE STUMP</textarea></div>
+ <div class="b"><span id="l2">Secret</span><textarea id="s" readonly></textarea></div>
+</div>
+<div id="pairs"></div>
+<div class="c"><button onclick="print()">Print</button></div>
+<small>Double letters in a pair get an X between them, and an odd last letter gets an X too. Decoding gives those X's back, so read around them. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);let mode=1,sq=[];
+function build(){const k=($('k').value+'ABCDEFGHIKLMNOPQRSTUVWXYZ').toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,'');sq=[...new Set(k)];
+ $('g').innerHTML=[0,1,2,3,4].map(r=>'<tr>'+sq.slice(r*5,r*5+5).map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')}
+function run(){build();let t=$('p').value.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,'');let prs=[];
+ if(mode>0){for(let i=0;i<t.length;){const a=t[i],b=t[i+1];if(!b){prs.push(a+'X');i++}else if(a==b){prs.push(a+'X');i++}else{prs.push(a+b);i+=2}}}
+ else{if(t.length%2)t+='X';for(let i=0;i<t.length;i+=2)prs.push(t[i]+t[i+1])}
+ const out=prs.map(p=>{const[a,b]=[sq.indexOf(p[0]),sq.indexOf(p[1])],ra=a/5|0,ca=a%5,rb=b/5|0,cb=b%5,s=mode;
+  if(ra==rb)return sq[ra*5+(ca+s+5)%5]+sq[rb*5+(cb+s+5)%5];
+  if(ca==cb)return sq[((ra+s+5)%5)*5+ca]+sq[((rb+s+5)%5)*5+cb];
+  return sq[ra*5+cb]+sq[rb*5+ca]});
+ $('s').value=out.join(' ');$('pairs').textContent=prs.join(' ')}
+function setMode(m){mode=m;$('e').className=m>0?'on':'';$('d').className=m<0?'on':'';$('l1').textContent=m>0?'Plain':'Secret';$('l2').textContent=m>0?'Secret':'Plain';run()}
+$('e').onclick=()=>setMode(1);$('d').onclick=()=>setMode(-1);$('k').oninput=$('p').oninput=run;run();
+</script></html>
