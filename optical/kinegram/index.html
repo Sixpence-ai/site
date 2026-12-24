@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinegram Slider</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+#v{width:min(92vw,480px);background:#fffdf6;border:1px solid #2a211844;touch-action:none;cursor:ew-resize;display:block;margin:1rem auto}
+input[type=range]{width:min(80vw,22rem)}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}button.on{background:#2a2118;color:#efe8d8}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#sheet{display:none}
+@media print{@page{margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block;page-break-after:always}}
+</style>
+<h1>Kinegram Slider</h1>
+<p class="l">Several pictures are sliced into thin stripes and woven into one. Slide a striped screen across it and each picture shows in turn, so the scene moves. No batteries.</p>
+<div class="c" id="pick"></div>
+<svg id="v" viewBox="0 0 120 80"></svg>
+<div class="c"><label>Slide <input type="range" id="s" min="0" max="1000" value="0"></label><button id="auto">Slide for me</button></div>
+<div class="c"><button id="pr">Print base and screen</button></div>
+<small>Print two sheets: the base on paper, the screen on a clear sheet (overhead transparency, or a thin plastic sleeve; if you only have paper, cut out the white slits with a craft knife). Lay the screen on the base, line up the edges, and slide it sideways a few millimetres at a time. Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id),N=5,SW=1,Wd=120,Ht=80,S='stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+// scene(t) t in [0,1): drawn in 120x80 box
+const P={
+ 'Ball across the floor':t=>{const x=15+t*90,y=62-Math.abs(Math.sin(t*Math.PI*2))*32;return `<path ${S} d="M5 70H115"/><circle ${S} cx="${x}" cy="${y-8}" r="8"/>`},
+ 'Pendulum':t=>{const a=Math.sin(t*2*Math.PI)*.8,x=60+Math.sin(a)*44,y=8+Math.cos(a)*44;return `<path ${S} d="M60 8L${x} ${y}M45 8H75"/><circle ${S} cx="${x}" cy="${y}" r="8"/>`},
+ 'Turning windmill':t=>{let s=`<path ${S} d="M54 76L60 36L66 76Z"/>`;for(let k=0;k<4;k++){const a=t*Math.PI/2+k*Math.PI/2;s+=`<path ${S} d="M60 36L${60+34*Math.cos(a)} ${36+34*Math.sin(a)}"/>`}return s},
+ 'Blooming circle':t=>{const r=6+Math.abs(Math.sin(t*Math.PI))*32;return `<circle ${S} cx="60" cy="40" r="${r}"/><circle ${S} cx="60" cy="40" r="${r/2}"/>`}};
+const names=Object.keys(P);let cur=names[0],off=0;
+$('pick').innerHTML=names.map(n=>`<button data-n="${n}">${n}</button>`).join('');
+$('pick').onclick=e=>{if(e.target.dataset.n){cur=e.target.dataset.n;draw()}};
+function base(){let s='<rect width="120" height="80" fill="#fff"/>';
+ for(let i=0;i<N;i++){let r='';for(let x=i*SW;x<Wd;x+=N*SW)r+=`<rect x="${x.toFixed(2)}" y="0" width="${SW}" height="${Ht}"/>`;
+  s+=`<clipPath id="c${i}">${r}</clipPath><g clip-path="url(#c${i})">${P[cur](i/N)}</g>`}return s}
+function screen(o){let r='';for(let x=-N*SW;x<Wd+N*SW;x+=N*SW)r+=`<rect x="${(x+SW+o).toFixed(2)}" y="0" width="${(SW*(N-1)).toFixed(2)}" height="${Ht}" fill="#111"/>`;return r}
+function draw(){for(const b of $('pick').children)b.className=b.dataset.n==cur?'on':'';
+ const o=off*N*SW;$('v').innerHTML=base()+`<g transform="translate(0 0)">${screen(o)}</g>`}
+$('s').oninput=e=>{off=e.target.value/1000;draw()};
+let am=null;$('auto').onclick=()=>{if(am){clearInterval(am);am=null;$('auto').className='';return}$('auto').className='on';am=setInterval(()=>{off=(off+.01)%1;$('s').value=off*1000;draw()},60)};
+function sheets(){const bs=`<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g transform="translate(15 40) scale(1.5)">${base()}</g><text x="105" y="25" text-anchor="middle" font-family="Georgia" font-size="5" fill="#555">Kinegram base: ${cur}. Print on paper.</text></svg>`;
+ let sc=`<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="none"/><g transform="translate(15 40) scale(1.5)">${screen(0)}</g><text x="105" y="25" text-anchor="middle" font-family="Georgia" font-size="5" fill="#555">Screen. Print on clear film; slide over the base.</text></svg>`;return bs+sc}
+$('pr').onclick=()=>{$('sheet').innerHTML=sheets();print()};
+draw();
+</script></html>
