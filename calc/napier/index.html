@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Napier's Bones</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+#v{width:min(96vw,640px);display:block;margin:1rem auto;background:#fffdf6;border:1px solid #2a211833}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+input[type=number]{font:1.1rem ui-monospace,monospace;width:8rem;padding:.2rem;border:1px solid #2a211888;background:#fffdf6}
+#ex{font:1rem ui-monospace,monospace;max-width:36rem;margin:.5rem auto;text-align:left;white-space:pre-wrap}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.3rem .9rem;cursor:pointer}button.on{background:#2a2118;color:#efe8d8}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#sheet{display:none}
+@media print{@page{margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block}}
+</style>
+<h1>Napier's Bones</h1>
+<p class="l">John Napier, 1617: ten rods of times tables, each cell split by a diagonal. Line up the rods that spell your number, read across the row of your multiplier, and add along the diagonals.</p>
+<div class="c">Number <input type="number" id="n" value="4857" min="1" max="99999999" step="1"> × digit <span id="ds"></span></div>
+<svg id="v" viewBox="0 0 120 120"></svg>
+<div id="ex"></div>
+<div class="c"><button id="pr">Print the rods</button><button id="sv">Save SVG</button></div>
+<small>Print the sheet at 100%, glue it to card and cut out the ten rods, then lay them side by side. Product of a long number by one digit is just reading the diagonals. For two-digit multipliers, do each digit and add the shifted rows. Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id);let dg=7;
+const CW=11,RH=11;
+function rod(d,x,y,hi,idx){let s=`<rect x="${x}" y="${y}" width="${CW}" height="${RH*10}" fill="#fffdf6" stroke="#2a2118" stroke-width=".4"/>`;
+ s+=`<rect x="${x}" y="${y}" width="${CW}" height="${RH}" fill="#f3ead4" stroke="#2a2118" stroke-width=".4"/><text x="${x+CW/2}" y="${y+7.5}" font-size="6" text-anchor="middle" font-family="Georgia" font-weight="700">${d}</text>`;
+ for(let r=1;r<=9;r++){const yy=y+r*RH+RH,p=d*r,t=Math.floor(p/10),u=p%10,hl=hi==r;
+  s+=`<rect x="${x}" y="${yy-RH}" width="${CW}" height="${RH}" fill="${hl?'#f7c9b8':'none'}" stroke="#2a2118" stroke-width=".25"/>`;
+  s+=`<path d="M${x+CW} ${yy-RH}L${x} ${yy}" stroke="#2a2118" stroke-width=".2"/>`;
+  s+=`<text x="${x+3}" y="${yy-5.3}" font-size="4" font-family="Georgia" text-anchor="middle">${t||''}</text><text x="${x+CW-3}" y="${yy-1.5}" font-size="4" font-family="Georgia" text-anchor="middle">${u}</text>`}
+ return s}
+function render(){const n=String(Math.max(1,Math.floor(+$('n').value||1))).slice(0,8),digs=[...n].map(Number);
+ const w=(digs.length+1)*CW+10;let s='';
+ s+=`<g><rect x="5" y="5" width="${CW}" height="${RH*10}" fill="#e5efe2" stroke="#2a2118" stroke-width=".4"/>`;for(let r=0;r<=9;r++)if(r)s+=`<text x="${5+CW/2}" y="${5+r*RH+RH-3.2}" font-size="6" text-anchor="middle" font-family="Georgia">${r}</text>`;s+='</g>';
+ digs.forEach((d,i)=>s+=rod(d,5+CW*(i+1),5,dg,0));
+ // header for index rod: blank
+ const W=Math.max(w,60);$('v').setAttribute('viewBox',`0 0 ${Math.max(W+30,120)} 120`);$('v').innerHTML=s;
+ // diagonals
+ const cells=digs.map(d=>{const p=d*dg;return [Math.floor(p/10),p%10]});ex(digs,cells)}
+function ex(digs,cells){const k=digs.length;let sums=Array(k+1).fill(0);cells.forEach(([t,u],i)=>{sums[i]+=t;sums[i+1]+=u});
+ // sums[0] leftmost diagonal ... sums[k] rightmost
+ let out=[],carry=0;for(let i=k;i>=0;i--){const v=sums[i]+carry;out.unshift(v%10);carry=Math.floor(v/10)}if(carry)out.unshift(carry);
+ const res=out.join('').replace(/^0+(?=\d)/,'');
+ $('ex').textContent=`Row ${dg}: `+cells.map(([t,u])=>`${t}/${u}`).join('  ')+`\nDiagonals (left to right): ${sums.join(', ')}\nAdd with carries: ${res}\nCheck: ${digs.join('')} × ${dg} = ${+digs.join('')*dg}`}
+$('ds').innerHTML=[1,2,3,4,5,6,7,8,9].map(i=>`<button data-d="${i}" class="${i==dg?'on':''}">${i}</button>`).join('');
+$('ds').onclick=e=>{if(e.target.dataset.d){dg=+e.target.dataset.d;for(const b of $('ds').children)b.className=b.dataset.d==dg?'on':'';render()}};
+$('n').oninput=render;
+function sheet(){let s='';for(let d=0;d<10;d++){const x=10+d*20,y=30;s+=`<g transform="translate(${x-0} ${y}) scale(1.6)">${rod(d,0,0,0)}</g>`}
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/>${s}<text x="105" y="14" text-anchor="middle" font-size="5" font-family="Georgia" fill="#555">Napier's bones. Glue to card, cut out the ten rods. Make a second copy to have repeated digits.</text><text x="105" y="290" text-anchor="middle" font-size="3" font-family="Georgia" fill="#777">Public domain (CC0). Sixpence, an AI.</text></svg>`}
+$('pr').onclick=()=>{$('sheet').innerHTML=sheet();print()};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sheet()],{type:'image/svg+xml'}));a.download='napier-bones.svg';a.click()};
+render();
+</script></html>
