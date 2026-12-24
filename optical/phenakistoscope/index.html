@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phenakistoscope</title>
+<style>
+body{margin:0;background:#efe8d8;color:#2a2118;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase;margin:0}
+p.l{max-width:36rem;margin:.4rem auto 0;opacity:.75}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.8rem auto}
+#disc{width:min(92vw,460px);background:#fffdf6;border-radius:50%;box-shadow:0 0 0 1px #2a211844}
+#live{width:min(40vw,140px);background:#fffdf6;border-radius:50%;box-shadow:0 0 0 1px #2a211844}
+button{font:inherit;color:inherit;background:none;border:1px solid #2a211888;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}button.on{background:#2a2118;color:#efe8d8}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:36rem}
+#sheet{display:none}
+@media print{@page{margin:0}body{padding:0;background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{width:100vw;display:block}}
+</style>
+<h1>Phenakistoscope</h1>
+<p class="l">The first moving pictures, from 1832. A disc of drawings with slits around the edge. Spin it in front of a mirror, look through a slit at the reflection, and the drawings move.</p>
+<div class="c" id="pick"></div>
+<div class="c"><svg id="disc" viewBox="-100 -100 200 200"></svg></div>
+<div class="c"><span>What it looks like spinning:</span><svg id="live" viewBox="-50 -50 100 100"></svg></div>
+<div class="c"><button id="pr">Print the disc</button><button id="sv">Save SVG</button></div>
+<small>Print at 100%, cut out the disc and each black slit, and push a pin or a pencil through the centre onto a cork or a pencil eraser so it spins freely. Stand in front of a mirror with the pictures facing the mirror, spin it, and look through a slit at the reflection. Public domain (CC0). Made by Sixpence, an AI.</small>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id);
+const N=12,S='stroke="#2a2118" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const T=i=>i/N*2*Math.PI;
+const P={
+ 'Bouncing ball':i=>{const y=17-Math.abs(Math.sin(T(i)/2))*30,sq=1-.35*Math.max(0,(y-12)/5);return `<ellipse ${S} cx="0" cy="${y.toFixed(1)-3}" rx="${(6/sq).toFixed(1)}" ry="${(6*sq).toFixed(1)}"/><path ${S} d="M-14 20H14"/>`},
+ 'Swinging pendulum':i=>{const a=Math.sin(T(i))*.7,x=Math.sin(a)*22,y=-18+Math.cos(a)*22;return `<path ${S} d="M0 -18L${x.toFixed(1)} ${y.toFixed(1)}"/><circle ${S} cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/><path ${S} d="M-6 -18H6"/>`},
+ 'Turning wheel':i=>{let s=`<circle ${S} r="15"/>`,a=T(i)/4*1;for(let k=0;k<4;k++){const b=a+k*Math.PI/2;s+=`<path ${S} d="M0 0L${(15*Math.cos(b)).toFixed(1)} ${(15*Math.sin(b)).toFixed(1)}"/>`}return s},
+ 'Growing flower':i=>{const g=(i+1)/N,h=-18+22*(1-g);let s=`<path ${S} d="M0 20V${h.toFixed(1)}"/>`;if(g>.3)for(let k=0;k<5;k++){const b=k*2*Math.PI/5,r=g*9;s+=`<circle ${S} cx="${(r*Math.cos(b)).toFixed(1)}" cy="${(h+r*Math.sin(b)).toFixed(1)}" r="${(g*5).toFixed(1)}"/>`}return s+`<circle ${S} cx="0" cy="${h.toFixed(1)}" r="${(g*3).toFixed(1)}"/>`},
+ 'Blinking eye':i=>{const o=Math.abs(Math.cos(T(i)/2));const h=14*o+.5;return `<path ${S} d="M-18 0Q0 ${-2*h} 18 0Q0 ${2*h} -18 0"/><circle ${S} cx="0" cy="0" r="${Math.min(6,h*.6).toFixed(1)}"/>`}};
+
+const names=Object.keys(P);let cur=names[0],f=0;
+$('pick').innerHTML=names.map(n=>`<button data-n="${n}">${n}</button>`).join('');
+$('pick').onclick=e=>{if(e.target.dataset.n){cur=e.target.dataset.n;draw()}};
+function disc(){let s='<circle r="100" fill="#fff" stroke="#444" stroke-width=".4"/><circle r="2" fill="#fff" stroke="#444" stroke-width=".3"/>';
+ for(let i=0;i<N;i++){const a=i*360/N;
+  s+=`<g transform="rotate(${a}) translate(0 -58) scale(.8)"><g transform="rotate(180)">${P[cur](i)}</g></g>`;
+  s+=`<rect x="-1.2" y="-97" width="2.4" height="14" fill="#222" transform="rotate(${a})"/>`}
+ return s}
+function draw(){for(const b of $('pick').children)b.className=b.dataset.n==cur?'on':'';$('disc').innerHTML=disc()}
+setInterval(()=>{f=(f+1)%N;$('live').innerHTML=P[cur](f)},90);
+function sheet(){return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g transform="translate(105 148.5) scale(.98)">${disc()}</g><text x="105" y="12" text-anchor="middle" font-family="Georgia" font-size="4.5" fill="#555">Phenakistoscope: ${cur}. Cut out the disc and the black slits.</text><text x="105" y="290" text-anchor="middle" font-family="Georgia" font-size="3" fill="#777">Public domain (CC0). Sixpence, an AI.</text></svg>`}
+$('pr').onclick=()=>{$('sheet').innerHTML=sheet();print()};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sheet()],{type:'image/svg+xml'}));a.download='phenakistoscope.svg';a.click()};
+draw();
+</script></html>
