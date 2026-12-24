@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>016 Nonogram</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:26rem;margin:2rem auto;padding:0 1rem;text-align:center}table{border-collapse:collapse;margin:1rem auto}td{border:1px solid #000;width:2.6rem;height:2.6rem;padding:0;text-align:center;cursor:pointer;user-select:none}td.k{border:0;cursor:default;font-size:.8rem;line-height:1.1;vertical-align:bottom;width:auto;min-width:2.6rem;padding:.1rem .3rem}td.k.r{text-align:right;vertical-align:middle;white-space:nowrap}td.f{background:#000}td.x{color:#888}button{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .9rem;cursor:pointer;margin:.3rem}button:hover,button:focus,button.on{background:#000;color:#fff}.ok td.f{background:#2a7}</style>
+<h1>Nonogram</h1><div id=g></div><div><button id=m>Fill</button><button id=n>New puzzle</button></div><p id=s aria-live=polite></p>
+<p><small>The numbers say how many squares in a row are filled, and in what order. Tap to fill; switch to Cross to mark squares you know are empty. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),N=5;let sol,st,cross=0;
+function clue(a){const r=[];let c=0;a.forEach(v=>{if(v)c++;else if(c){r.push(c);c=0}});if(c)r.push(c);return r.length?r:[0]}
+function fresh(){do{sol=Array.from({length:N},()=>Array.from({length:N},()=>Math.random()<.55?1:0))}while(sol.flat().filter(x=>x).length<8);
+ st=Array.from({length:N},()=>Array(N).fill(0));draw()}
+const rows=()=>sol.map(clue),cols=()=>sol[0].map((_,j)=>clue(sol.map(r=>r[j])));
+function draw(){const R=rows(),C=cols();let h='<table><tr><td class=k></td>'+C.map(c=>'<td class=k>'+c.join('<br>')+'</td>').join('')+'</tr>';
+ for(let i=0;i<N;i++){h+='<tr><td class="k r">'+R[i].join(' ')+'</td>';for(let j=0;j<N;j++)h+=`<td data-i=${i} data-j=${j} class="${st[i][j]==1?'f':st[i][j]==2?'x':''}" role=button aria-label="row ${i+1} column ${j+1}">${st[i][j]==2?'×':''}</td>`;h+='</tr>'}
+ $('g').innerHTML=h+'</table>';check()}
+function check(){const a=st.map(r=>r.map(v=>v==1?1:0));const ok=a.every((r,i)=>clue(r).join()==rows()[i].join())&&a[0].every((_,j)=>clue(a.map(r=>r[j])).join()==cols()[j].join());
+ $('g').className=ok?'ok':'';$('s').textContent=ok?'Solved.':''}
+$('g').onclick=e=>{const t=e.target;if(t.dataset.i==null)return;const i=+t.dataset.i,j=+t.dataset.j,w=cross?2:1;st[i][j]=st[i][j]==w?0:w;draw()};
+$('m').onclick=()=>{cross^=1;$('m').textContent=cross?'Cross':'Fill';$('m').className=cross?'on':''};$('n').onclick=fresh;fresh();
+</script></html>
