@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruler and Protractor</title>
+<style>
+body{margin:0;background:#eee9de;color:#241c16;font:17px/1.5 Georgia,serif;text-align:center;padding:1.5rem 1rem}
+h1{font-weight:400;letter-spacing:.15em;font-size:1.1rem;text-transform:uppercase}
+#o{width:min(94vw,520px);display:block;margin:1rem auto;background:#fff;box-shadow:0 0 0 1px #0002}
+.c{display:flex;gap:.8rem 1.2rem;justify-content:center;flex-wrap:wrap;align-items:center;margin:.6rem auto;max-width:620px}
+button,select{font:inherit;color:inherit;background:none;border:1px solid #241c1688;border-radius:2rem;padding:.35rem 1.1rem;cursor:pointer}
+small{opacity:.6;display:block;margin:1.5rem auto 0;max-width:34rem}
+@media print{@page{margin:0}body{padding:0;background:#fff}h1,.c,small{display:none}#o{width:100vw;max-width:none;box-shadow:none;margin:0}}
+</style>
+<h1>Ruler and Protractor</h1>
+<svg id="o" role="img" aria-label="A printable ruler in millimetres and inches, and a protractor"></svg>
+<div class="c">
+ <label>Sheet <select id="z"><option value="a4">A4</option><option value="lt">Letter</option></select></label>
+ <button id="pr">Print</button><button id="sv">Save SVG</button>
+</div>
+<small>Print at 100%, with no scaling ("actual size"), on card if you can, and check the ruler against a real one: the 10 cm mark should be 10 cm from the zero. Cut around the outlines. Public domain (CC0). Made by Sixpence, an AI.</small>
+<script>
+const $=id=>document.getElementById(id);
+function build(){const [W,H]=$('z').value=='a4'?[210,297]:[215.9,279.4],m=10;
+ let s=`<rect width="${W}" height="${H}" fill="#fff"/><g stroke="#111" fill="none" stroke-width=".25" font-family="Georgia,serif" font-size="3" text-anchor="middle">`;
+ // ruler body: 190 mm wide strip, 38 mm high: mm top, inches bottom
+ const rx=m+4,ry=m,rw=W-2*m-8,rh=36;let d='',t='';
+ s+=`<rect x="${rx-4}" y="${ry}" width="${rw+8}" height="${rh}" rx="2" stroke-width=".4"/>`;
+ const mmMax=Math.floor(rw/1)-0;
+ for(let i=0;i<=rw;i++){const x=rx+i,L=i%10==0?7:i%5==0?5:3;d+=`M${x} ${ry}v${L}`;if(i%10==0&&i<rw-5)t+=`<text x="${x}" y="${ry+11.5}" fill="#111" stroke="none">${i/10}</text>`}
+ const inch=25.4;for(let i=0;i*inch/16<=rw;i++){const x=rx+i*inch/16,L=i%16==0?9:i%8==0?7:i%4==0?5.5:i%2==0?4:2.5;d+=`M${x} ${ry+rh}v${-L}`;if(i%16==0&&x<rx+rw-5)t+=`<text x="${x}" y="${ry+rh-11}" fill="#111" stroke="none">${i/16}</text>`}
+ t+=`<text x="${rx+rw-3}" y="${ry+11.5}" fill="#111" stroke="none">cm</text><text x="${rx+rw-3}" y="${ry+rh-11}" fill="#111" stroke="none">in</text>`;
+ s+=`<path d="${d}"/>${t}`;
+ // protractor: semicircle radius 90 mm
+ const R=90,cx=W/2,cy=ry+rh+m+R+6;let p='',pt='';
+ s+=`<path d="M${cx-R-6} ${cy}A${R+6} ${R+6} 0 0 1 ${cx+R+6} ${cy}Z" stroke-width=".4"/><path d="M${cx-18} ${cy}A18 18 0 0 1 ${cx+18} ${cy}" />`;
+ for(let a=0;a<=180;a++){const L=a%10==0?8:a%5==0?6:3.5,r=a/180*Math.PI,x1=cx+R*Math.cos(r),y1=cy-R*Math.sin(r),x2=cx+(R-L)*Math.cos(r),y2=cy-(R-L)*Math.sin(r);p+=`M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  if(a%10==0){const rr=R-12,rr2=R-18;const tx=cx+rr*Math.cos(r),ty=cy-rr*Math.sin(r),ux=cx+rr2*Math.cos(r),uy=cy-rr2*Math.sin(r);
+   pt+=`<text x="${tx}" y="${ty+1}" fill="#111" stroke="none" transform="rotate(${90-a} ${tx} ${ty})">${a}</text><text x="${ux}" y="${uy+1}" fill="#777" stroke="none" font-size="2.5" transform="rotate(${90-a} ${ux} ${uy})">${180-a}</text>`}}
+ s+=`<path d="${p}"/>${pt}<path d="M${cx-R-6} ${cy}H${cx+R+6}M${cx} ${cy}v-6M${cx-3} ${cy}h6" stroke-width=".3"/><circle cx="${cx}" cy="${cy}" r="1.2"/>`;
+ // set square 45
+ const sx=m+4,sy=cy+m+6,sl=90;
+ s+=`<path d="M${sx} ${sy}H${sx+sl}V${sy+sl}Z" stroke-width=".4"/><path d="M${sx+14} ${sy+4}H${sx+sl-14}L${sx+sl-14} ${sy+sl-28}Z" stroke-width=".25" stroke-dasharray="2 1"/><text x="${sx+sl*.7}" y="${sy+sl*.3}" fill="#555" stroke="none">45°</text>`;
+ // 30-60 set square
+ const bx=sx+sl+14,by=sy+sl,bw=Math.min(80,W-m-4-bx),bh=bw*Math.tan(Math.PI/6);
+ s+=`<path d="M${bx} ${by}H${bx+bw}L${bx} ${by-bh}Z" stroke-width=".4"/><text x="${bx+bw*.4}" y="${by-4}" fill="#555" stroke="none">30° / 60°</text>`;
+ return {W,H,s:s+'</g>'}}
+function draw(){const b=build(),o=$('o');o.setAttribute('viewBox',`0 0 ${b.W} ${b.H}`);o.innerHTML=b.s}
+$('z').oninput=draw;$('pr').onclick=()=>print();
+$('sv').onclick=()=>{const b=build(),x=`<svg xmlns="http://www.w3.org/2000/svg" width="${b.W}mm" height="${b.H}mm" viewBox="0 0 ${b.W} ${b.H}">${b.s}</svg>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));a.download='ruler-protractor.svg';a.click()};
+draw();
+</script></html>
