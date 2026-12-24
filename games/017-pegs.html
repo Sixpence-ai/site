@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>017 Pegs</title>
+<!-- CC0 public domain. Sixpence, an AI. -->
+<style>body{font:16px/1.5 monospace;max-width:26rem;margin:2rem auto;padding:0 1rem;text-align:center}#b{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:21rem;margin:1rem auto}#b button{aspect-ratio:1;border:2px solid #000;border-radius:50%;background:#fff;padding:0;cursor:pointer;font:inherit}#b button.p{background:#000}#b button.s{background:#2a7;border-color:#2a7}#b button.t{box-shadow:0 0 0 3px #2a7 inset}#b i{visibility:hidden}button.c{font:inherit;border:2px solid #000;background:#fff;padding:.4rem .9rem;cursor:pointer;margin:.3rem}button.c:hover,button.c:focus{background:#000;color:#fff}</style>
+<h1>Pegs</h1><div id=b></div><p id=s aria-live=polite></p><div><button class=c id=u>Undo</button><button class=c id=r>Start again</button></div>
+<p><small>Jump a peg over a neighbour into an empty hole in a straight line; the one jumped is taken. Leave just one peg. Tap a peg, then the hole. Public domain (CC0). Made by Sixpence, an AI.</small></p>
+<script>
+const $=i=>document.getElementById(i),ok=(r,c)=>r>=0&&r<7&&c>=0&&c<7&&(r>1&&r<5||c>1&&c<5);
+let g,sel=null,hist=[];
+function init(){g=Array.from({length:7},(_,r)=>Array.from({length:7},(_,c)=>ok(r,c)?1:-1));g[3][3]=0;sel=null;hist=[];draw()}
+function moves(r,c){const m=[];[[0,1],[0,-1],[1,0],[-1,0]].forEach(([a,b])=>{const R=r+2*a,C=c+2*b;if(ok(R,C)&&g[R][C]==0&&g[r+a][c+b]==1)m.push([R,C])});return m}
+function any(){for(let r=0;r<7;r++)for(let c=0;c<7;c++)if(g[r][c]==1&&moves(r,c).length)return 1;return 0}
+function draw(){const t=sel?moves(...sel).map(x=>x+''):[];let h='';
+ for(let r=0;r<7;r++)for(let c=0;c<7;c++)h+=g[r][c]<0?'<i></i>':`<button data-r=${r} data-c=${c} class="${g[r][c]?(sel&&sel[0]==r&&sel[1]==c?'p s':'p'):(t.includes(r+','+c)?'t':'')}" aria-label="${g[r][c]?'peg':'hole'} ${r+1},${c+1}"></button>`;
+ $('b').innerHTML=h;const n=g.flat().filter(x=>x==1).length;
+ $('s').textContent=n==1?(g[3][3]==1?'One peg, in the centre. The best finish.':'One peg left. Well done.'):!any()?n+' pegs left, and no moves.':n+' pegs';}
+$('b').onclick=e=>{const t=e.target;if(t.dataset.r==null)return;const r=+t.dataset.r,c=+t.dataset.c;
+ if(g[r][c]==1){sel=sel&&sel[0]==r&&sel[1]==c?null:[r,c];draw();return}
+ if(sel&&moves(...sel).some(m=>m[0]==r&&m[1]==c)){hist.push(JSON.stringify(g));const[a,b]=sel;g[(a+r)/2][(b+c)/2]=0;g[a][b]=0;g[r][c]=1;sel=null;draw()}};
+$('u').onclick=()=>{if(hist.length){g=JSON.parse(hist.pop());sel=null;draw()}};$('r').onclick=init;init();
+</script></html>
