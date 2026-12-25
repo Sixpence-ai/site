@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Night Signaller</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Night Signaller</h1><div class="sub">a short story with choices &middot; about eight minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You are the night signaller at a small junction on a branch line, and there is one train left, the 23:52 parcels, which has not turned up. The box is warm, with a kettle and a lever frame and a bell that rings on the wall when the next box has something to say.","At 23:58 the bell rings. Two beats, a pause, one beat. You look it up in the book. It means: \"Train out of section. Wait.\" But there is no train in the section."],
+ c:[["Ring back to ask what they mean.","ring"],["Hold the signal at danger and wait.","hold"]]},
+ring:{t:["You send the query. The reply is the same: two, pause, one. It means that they are sure. You write it in the register, with the time, in your best hand."],
+ c:[["Hold the signal at danger and wait.","hold"]]},
+hold:{kind:1,t:["You keep the signal on. The line outside is dark and wet, and you can see the red lamp on its post and nothing beyond. You make tea. It is the nature of this job that nothing is happening, carefully, for hours.","At 00:10 you hear it, a long way off, a sound you can't place. Not an engine. A rhythm, as of something heavy walking."],
+ c:[["Go out onto the platform with the lamp.","out"],["Stay in the box and ring the next box.","next"]]},
+next:{t:["The next box says there is nothing in their section. They say it kindly and slowly, as if to a child, and you feel the old shame of being the one who rang. But the sound is nearer."],
+ c:[["Go out onto the platform with the lamp.","out"]]},
+out:{t:["Out on the platform the air is cold and tastes of coal that isn't there. A light is coming up the line, low and yellow, swaying very gently. It isn't a train. It is a man, walking the track, with a lamp and an old uniform, and a bag over one shoulder.","He stops at the signal, at the red lamp, and waits, quite patiently, looking up at it."],
+ c:[["Call out to him.","call"],["Go back and change the signal to clear.","clear"]]},
+call:{kind:1,t:["\"Evening,\" you say. He lifts his lamp. He has a kind, tired face and an old guard's cap, and he says, \"I'm sorry. I've been looking for the junction a long time. They moved it.\" \"They did,\" you say. \"In 'sixty-four.\"","\"Ah,\" he says. \"That's what I thought.\""],
+ c:[["Ask him where he's trying to get to.","where"],["Offer him tea.","tea"]]},
+tea:{kind:1,t:["He cannot drink it, of course. But he sits in the box in the other chair, with the cup in front of him, and the steam goes up past his face, and he seems to like that more than the tea. \"It's the smell I missed,\" he says. \"The kettle, and the paraffin, and the book.\""],
+ c:[["Ask him where he's trying to get to.","where"]]},
+where:{t:["\"The 23:52 parcels,\" he says. \"I was the guard. We lost the section at the bridge in the flood, and I went back along the line to warn the box, and I never got here. I'd like to know if they stopped.\"","You look up the book for that night, that old date, and there's a line in an old hand: Train stopped at signal. All safe."],
+ c:[["Tell him it stopped.","stopped"],["Show him the book.","book"]]},
+stopped:{kind:1,t:["\"Stopped,\" you say. \"Everyone was safe.\" He looks at the lamp in his hand as if he'd forgotten it. \"Safe,\" he says. His whole body lets go, the way a person's does when they put down something they've carried so long they'd forgotten it was a weight."],
+ c:[["Continue.","endings"]]},
+book:{kind:1,t:["You turn the book round and he reads it with his finger under the line, the way a man reads who has not been to school much. He reads it three times. He takes off his cap and holds it against his chest. \"That's the signalman's hand,\" he says. \"That's Fred.\""],
+ c:[["Continue.","endings"]]},
+clear:{flag:"clear",t:["You go back and pull the lever, and the red lamp changes to green, and the man looks up at it, startled. For a moment, his face is joy; then the lamp, the line, the man, are gone, and the green lamp stands at the end of the empty track.","You stand in the box. The bell on the wall does not ring."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const c=S.flag.clear,k=S.kind;
+ if(c)return"At 00:30 you put the signal back to danger and write it in the register: Nothing seen. You don't know if it was the right thing. You'll wonder for years, on quiet nights, if he got where he was going or if you just turned him away.\n\nTHE SIGNAL, CLEARED.";
+ if(k>=3)return"At one o'clock the bell rings once, a single beat, which means: \"All right.\" You haven't heard that in thirty years. You write it in the register, and you leave the lamp lit on the platform, for whoever else is looking.\n\nTHE 23:52.";
+ return"The man leaves at dawn, as they do, with a nod. You write in the register: Train stopped at signal. All safe. It's the same line as before, in your hand.\n\nTHE JUNCTION."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ 
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
