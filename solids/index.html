@@ -28,6 +28,8 @@ const cyc=(a,b,c)=>[[a,b,c],[c,a,b],[b,c,a]];
 const sg=(v)=>{let o=[[]];for(const x of v){const n=[];for(const p of o){n.push([...p,x]);if(x)n.push([...p,-x])}o=n}return o};
 const perms=(v)=>{const s=new Set(),r=[];const P=(a,i)=>{if(i==3){const k=a.join();if(!s.has(k)){s.add(k);r.push([...a])}return}for(let j=i;j<3;j++){[a[i],a[j]]=[a[j],a[i]];P(a,i+1);[a[i],a[j]]=[a[j],a[i]]}};P([...v],0);return r};
 const allsg=v=>perms(v).flatMap(sg).filter((p,i,a)=>a.findIndex(q=>q.join()==p.join())==i);
+const ring=(n,anti)=>{const R=1/(2*Math.sin(Math.PI/n)),h=anti?Math.sqrt(1-4*R*R*Math.sin(Math.PI/(2*n))**2):1,o=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n,b=a+(anti?Math.PI/n:0);o.push([R*Math.cos(a),R*Math.sin(a),-h/2],[R*Math.cos(b),R*Math.sin(b),h/2])}return o};
+const pyr=n=>{const R=1/(2*Math.sin(Math.PI/n)),o=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n;o.push([R*Math.cos(a),R*Math.sin(a),0])}o.push([0,0,Math.sqrt(1-R*R)]);const m=o.reduce((a,p)=>a+p[2],0)/o.length;return o.map(p=>[p[0],p[1],p[2]-m])};
 const SOL={
  "Tetrahedron":()=>[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],
  "Cube":()=>sg([1,1,1]),
@@ -40,6 +42,14 @@ const SOL={
  "Truncated cube":()=>{const t=Math.SQRT2-1;return allsg([t,1,1])},
  "Rhombicuboctahedron":()=>{const t=1+Math.SQRT2;return allsg([1,1,t])},
  "Truncated cuboctahedron":()=>{const a=1+Math.SQRT2,b=1+2*Math.SQRT2;return allsg([1,a,b])},
+ "Pentagonal prism":()=>ring(5,0),
+ "Hexagonal prism":()=>ring(6,0),
+ "Octagonal prism":()=>ring(8,0),
+ "Pentagonal antiprism":()=>ring(5,1),
+ "Hexagonal antiprism":()=>ring(6,1),
+ "Octagonal antiprism":()=>ring(8,1),
+ "Square pyramid":()=>pyr(4),
+ "Pentagonal pyramid":()=>pyr(5),
  "Icosidodecahedron":()=>{const s=[[phi,0,0],[0,phi,0],[0,0,phi]].flatMap(p=>[p,p.map(x=>-x)]);const t=cyc(.5,phi/2,phi*phi/2).flatMap(([a,b,c])=>sg([a,b,c]));return [...s,...t]}
 };
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>Math.hypot(...a);
