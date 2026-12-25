@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Closing Time at the Baths</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>Closing Time at the Baths</h1><div class="sub">a short story with choices &middot; about eight minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You are the last lifeguard on at Ferris Road baths. The pool closes at nine. It is ten to, the lanes are ropes in green water, and the building hums the way it does when everyone has gone but the building.","Two people are still in. An old man swimming slow lengths of breaststroke with his chin up, who comes every Thursday. And a boy in the deep end, treading water, not going anywhere."],
+ c:[["Blow the closing whistle early, to be safe.","whistle"],["Watch the boy for a minute.","watch"]]},
+whistle:{flag:"whistle",t:["Two short blasts. The old man lifts a hand without breaking stroke. The boy doesn't seem to hear it at all.","He has been in the deep end for eleven minutes. You have been counting without meaning to."],
+ c:[["Walk round to the deep end.","deep"]]},
+watch:{kind:1,t:["You watch him. He is perhaps thirteen. He isn't in trouble. He treads water with the small, even effort of someone who has decided to be exactly there, and looks up at the high board as if it were a person.","You know that look. It is the look of a person doing a sum."],
+ c:[["Walk round to the deep end.","deep"]]},
+deep:{t:["You stand at the edge, not too near. \"Pool's closing,\" you say. \"Five minutes.\"","\"I know,\" he says. \"I'm going up the board. I've never done the top one.\" Pause. \"I've done the middle one. I did it twice.\"","The top board is five metres. It's only allowed with an adult present. You are an adult, present, and on duty."],
+ c:[["\"I'll stay. Go when you're ready.\"","stay"],["\"Not tonight. It's closing time.\"","no"]]},
+no:{flag:"no",t:["\"Okay,\" he says. He doesn't argue. He gets out slowly and stands dripping by the ladder, and looks at the board once more, and then at his feet.","It was a rule, and a sensible one. Still, it was nine o'clock for him in a way it wasn't for you."],
+ c:[["Hand him a towel.","towel"]]},
+stay:{kind:1,t:["He climbs out and goes up the metal stairs, and you stand at the foot of the board in your whistle and your shorts, not saying anything useful. At the top he stops, hands at his sides, a small figure with a lot of air round him.","\"It's higher than it looks,\" he says. \"From the bottom.\" You say that everyone says that."],
+ c:[["Tell him he can come down the stairs, and it still counts that he went up.","down"],["Say nothing and let him decide.","wait"]]},
+down:{kind:1,t:["He thinks about it for a long, long time. Then: \"No. I'd know.\" He steps to the end of the board, and for a second nothing, and then the long drop and the sound, like a door being shut very hard a long way off.","His head comes up. He laughs, once, in surprise, as if someone had told him a joke he hadn't been listening to."],
+ c:[["Throw him a towel.","towel"]]},
+wait:{kind:1,t:["It's quiet. The filters thrum. The old man has stopped at the shallow end, holding the rail, watching too, pretending he isn't.","The boy jumps. It isn't graceful. It is entirely his."],
+ c:[["Throw him a towel.","towel"]]},
+towel:{t:["He wraps it round his shoulders and shivers happily. The old man, who has finally got out, says \"Well done, son\" in the voice of someone who watched the whole thing, and goes off to the changing rooms pretending that he hadn't.","The big clock over the door says 9.04."],
+ c:[["Lock the doors.","lock"]]},
+lock:{t:["You do the round: lights, drains, the lost-and-found box by the cafe. Somebody has left a single flip-flop, and a book with its spine broken at page 140. You put them both in the box. Then you turn off the pool lights one bank at a time, and the water goes dark green, then black, and there's nothing in it but the sound of the filters."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const a=S.kind,n=S.flag.no;
+ if(a>=3)return"You walk out into the car park at ten past nine. The boy is waiting under the light with his towel round his neck, and his dad's car pulling up. \"Thanks for staying,\" he says, rather quickly, and then the door shuts and they are gone. You stand there a moment longer than you need to.\n\nCLOSING TIME, KEPT.";
+ if(n)return"You walk out at ten past nine. The boy is on the bench by the bus stop, dry now, looking at the baths and not at you. You think about five metres of air for the whole of the walk home. You tell yourself it was the rule. It was.\n\nCLOSING TIME, BY THE RULES.";
+ return"You walk out at ten past nine and the evening is warm for once. Behind you the building goes on humming, as if it were holding something.\n\nCLOSING TIME."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"23:40":"";
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
