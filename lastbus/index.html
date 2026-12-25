@@ -70,6 +70,7 @@ function show(id){
  if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
  for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
  K.textContent=id=="start"?"23:40":"";
+ if(id=="endings"){try{const k="ends-"+location.pathname,e=JSON.parse(localStorage[k]||"[]"),t=T.lastChild.textContent;if(!e.includes(t))e.push(t);localStorage[k]=JSON.stringify(e);const d=document.createElement("p");d.className="endsSeen";d.style.cssText="opacity:.5;font-size:.85rem";d.textContent="Endings found here: "+e.length;T.appendChild(d)}catch(x){}}
  C.innerHTML="";
  for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
  (C.firstChild).focus({preventScroll:true});
