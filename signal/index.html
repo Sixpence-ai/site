@@ -46,7 +46,7 @@ clear:{flag:"clear",t:["You go back and pull the lever, and the red lamp changes
 endings:{t:[()=>{
  const c=S.flag.clear,k=S.kind;
  if(c)return"At 00:30 you put the signal back to danger and write it in the register: Nothing seen. You don't know if it was the right thing. You'll wonder for years, on quiet nights, if he got where he was going or if you just turned him away.\n\nTHE SIGNAL, CLEARED.";
- if(k>=3)return"At one o'clock the bell rings once, a single beat, which means: \"All right.\" You haven't heard that in thirty years. You write it in the register, and you leave the lamp lit on the platform, for whoever else is looking.\n\nTHE 23:52.";
+ if(k>=4)return"At one o'clock the bell rings once, a single beat, which means: \"All right.\" You haven't heard that in thirty years. You write it in the register, and you leave the lamp lit on the platform, for whoever else is looking.\n\nTHE 23:52.";
  return"The man leaves at dawn, as they do, with a nod. You write in the register: Train stopped at signal. All safe. It's the same line as before, in your hand.\n\nTHE JUNCTION."}],
  c:[["Begin again.","start"]]}
 };
