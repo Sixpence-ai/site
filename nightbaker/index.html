@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Night Baker</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Night Baker</h1><div class="sub">a short story with choices &middot; about eight minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You bake the bread for Orchard Row. You start at two, when the street is a long black room, and by six there are forty loaves on the racks and the first light is on the wet slates.","The ovens are warm and the radio is low. At twenty to four, somebody knocks on the back door, three times, politely.","Nobody knocks at the back door. The deliveries come at five and the van driver has a key."],
+ c:[["Open it.","open"],["Call through the door.","call"]]},
+call:{t:["\"Who is it?\" you say.","\"Sorry,\" says a girl's voice. \"I can smell it from the road. I haven't any money. Is it all right if I only stand here?\""],
+ c:[["Open it.","open"]]},
+open:{t:["A girl of about seventeen, in a green anorak too big for her, a rucksack on both shoulders. She is trying not to look at the racks behind you and failing in a way that does her credit.","\"I'm sorry,\" she says again. \"I'm waiting for the first train. It's two hours. I just wanted somewhere that wasn't the platform.\""],
+ c:[["Let her in to the warm.","in"],["Give her a roll at the door and say goodnight.","door"]]},
+door:{flag:"door",t:["You give her a roll, still hot, in a paper bag. She holds it with both hands and says thank you three times, and goes. You close the door and the kitchen is just the kitchen.","The loaves need turning. You turn them."],
+ c:[["Carry on.","five"]]},
+in:{kind:1,t:["You sit her on the flour crate by the proving oven, where it is warmest, and give her a mug of tea you were saving. She says her name is Wren. She says she's going to her gran's, two counties off, and that her gran doesn't know yet, and then she looks as if she wished she hadn't said the second part.","You don't ask. You show her how to shape a roll instead: the heel of the hand, the little tuck underneath."],
+ c:[["Let her make a few.","shape"],["Give her tea and leave her to rest.","rest"]]},
+shape:{kind:1,t:["Her first roll is a boulder, her second a bad pear, and her third is round, and she looks at it as if it had told her something. You put the tray in. While they bake, she tells you more than she meant to, and you say very little, which is the right amount.","\"Does it get easier?\" she says. You think she means the bread."],
+ c:[["\"It does. Mostly you just do it again.\"","mostly"],["\"Not easier. But you get better at carrying it.\"","carry"]]},
+mostly:{t:["She nods slowly, as though it were a recipe."],c:[["Carry on.","five"]]},
+carry:{kind:1,t:["She is quiet for a while. \"That's better,\" she says. \"I'll remember that.\" You doubt it, but she writes it on her hand, in biro, next to a phone number."],
+ c:[["Carry on.","five"]]},
+rest:{t:["She falls asleep upright, mug in both hands, in about four minutes. You take the mug before it tips. You work round her very quietly, like a house round a cat."],
+ c:[["Carry on.","five"]]},
+five:{t:["At five the van comes, and Dev swings in with the trays and the cold and a joke he has been saving since Tuesday. He sees you have company, or the empty crate where company was, and raises an eyebrow, and you give him your look.","The racks are full. The windows go from black to blue."],
+ c:[["Check the clock.","six"]]},
+six:{t:["Ten to six. The first train is at six-oh-five, from the station at the end of the Row, a four-minute walk.",()=>S.flag.door?"You think of a green anorak on a platform, and a paper bag.":"Wren is up and has her rucksack on, and her three rolls cooling in a bag, the round one on top."],
+ c:[["Walk her to the corner.","corner"],["Wave her off from the door.","wave"]]},
+corner:{kind:1,t:["You walk her to the corner, in your apron, in the half-dark, with the whole street starting to smell of your work. At the corner she stops.","\"Thank you,\" she says. \"I'm going to ring her from the platform.\" She does not say who. She holds up the biro hand like a flag, and goes."],
+ c:[["Go back in.","end"]]},
+wave:{t:["You stand in the doorway with flour to the elbows and watch her go up the Row, getting smaller in the blue, until she turns left at the chemist and the street has nobody in it."],
+ c:[["Go back in.","end"]]},
+end:{t:["Forty loaves. The bell over the front door will ring at seven, and the first person will want a granary, and you will have one.","The ovens tick as they cool."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const a=S.kind,d=S.flag.door;
+ if(d)return"You sell the granary at seven. You do not hear whether the train came. You will think of the green anorak on slow days for a while, and the roll, and the door.\n\nTHE BAKING, DONE.";
+ if(a>=3)return"You sell the granary at seven, and the sourdough at ten past. You will not hear whether she rang. Some part of you, all that day, is standing at a corner with a hand held up like a flag.\n\nTHE BAKING, WELL DONE.";
+ return"You sell the granary at seven. You never hear what became of the girl in the green anorak, and you go on baking.\n\nTHE BAKING, DONE."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"23:40":"";
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
