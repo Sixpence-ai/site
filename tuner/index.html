@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Piano Tuner</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Piano Tuner</h1><div class="sub">a short story with choices &middot; about eight minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You tune pianos. It is mostly listening: you strike a note, and strike its neighbour, and wait for the slow wobble between them to settle into nothing. Today's job is a terraced house at the end of a long road, and a boy of about nine opens the door and says, \"Grandad says you can't touch the A.\"","\"Which A?\" you ask. He thinks. \"The one with the sticker.\""],
+ c:[["Go in and look at the piano.","piano"],["Ask to speak to Grandad first.","grandad"]]},
+grandad:{kind:1,t:["Grandad is in the chair by the window with a rug over his knees, and he looks at you for a while before he decides you'll do. \"Tune it all,\" he says. \"Everything. Just leave the A above middle C. My wife played it every morning at seven, and it's the only one that's still hers.\"","It is, you notice, flat. By a long way."],
+ c:[["Promise to leave it.","piano"],["Say nothing, and go to the piano.","piano2"]]},
+piano:{t:["The piano is an upright, walnut, older than the house's wallpaper. The lid is covered with photographs. You lift it and the smell of felt and dust comes out like a held breath. On the fourth A from the bottom there is a small yellow sticker with a handwritten dot.","You strike it. It is a good eighty cents flat, a sour little note, and every chord that includes it sounds faintly ill."],
+ c:[["Tune everything else, and work around it.","around"],["Tune it quietly, when no one is listening.","secret"]]},
+piano2:{flag:"silent",t:["You sit at the piano and strike the sticker note. It's a full eighty cents flat. In the room behind you, the old man has gone very still."],
+ c:[["Tune everything else, and work around it.","around"],["Tune it quietly, when no one is listening.","secret"]]},
+around:{t:["You work from the middle outward, the way you always do, setting the temperament with the felt strip and the fork. It takes an hour. Everything comes up bright and settled except the one string pair, which hangs in the middle of the keyboard like a tooth that won't come out.","Everything you play now has an A in it that is wrong. It is wrong in a way you've started to hear as a voice."],
+ c:[["Ask the boy about it.","boy"],["Finish and pack up.","pack"]]},
+boy:{kind:1,t:["The boy is sitting on the stairs with a plate. \"She used to play one tune,\" he says. \"I've never heard it. Dad says it's not a real tune. It's just what you play when you're waiting for the kettle.\"","He hums it. It is five notes, and the fourth is the A, and in his mouth it is perfectly in tune."],
+ c:[["Say: \"Your voice is right. The piano's wrong.\"","voice"],["Say nothing.","pack"]]},
+voice:{kind:1,t:["\"Then why can't you fix it?\" he says, reasonably.","You open your mouth and have no good answer. That is the trouble with nine-year-olds. In the other room, you hear the chair creak."],
+ c:[["Go and tell Grandad what the boy said.","tell"]]},
+tell:{kind:1,t:["Grandad listens. He looks at his hands. \"She never knew it was flat,\" he says. \"She'd have said so. She was a stickler. It went flat after.\" He is quiet. \"I thought if I left it, it was still hers. But it isn't hers, is it. It's just flat.\"","You say that you could do it slowly. A little at a time. A little each week, so that it never changes all at once."],
+ c:[["Offer to come back every week.","weekly"],["Offer to do it now, with him beside you.","now"]]},
+secret:{flag:"secret",t:["You wait until the old man has dozed. You slip the lever on to the A, and pull, and feel the pin move by a hair, and a hair again. The note climbs back toward its place, wobbling against its neighbour, and settles.","It is a lovely thing, a note coming home. It is also, you realise, a thing you have done to someone, not for them. Behind you, he is awake."],
+ c:[["Turn round.","caught"]]},
+caught:{t:["He doesn't shout. He sits with the rug on his knees and his mouth slightly open, and then he says, \"Play it.\" You play the five notes you've heard the boy hum, which you have guessed at. They come out right, as they never have in this house since.","\"Oh,\" he says. It is not clear what kind of oh."],
+ c:[["Wait for him.","wait"]]},
+wait:{t:["He cries a little, and then stops, and says it's the dust. The boy brings him a glass of water without being asked. You close the lid very gently over the keys."],
+ c:[["Continue.","endings"]]},
+now:{kind:1,t:["He wheels the chair to the keyboard. You put the fork in his hand, and he holds it to the string, and you turn the pin slowly until the wobble in the air gets slower and slower and stops. It takes four minutes. Nobody speaks.","When it's done he plays it himself, with one finger: the fourth of the five notes. He lets it ring until it's gone."],
+ c:[["Continue.","endings"]]},
+weekly:{t:["\"A little each week,\" he says. \"It'll take a couple of months.\" He smiles for the first time. \"I've had a few of those.\" You shake hands on it, and you've got a standing appointment on a Thursday, which is rare for you and which you're quite pleased about."],
+ c:[["Continue.","endings"]]},
+pack:{t:["You pack the felt and the lever and the fork. You say the piano is tuned, apart from the one note, and you charge for the hour. The old man says thank you. The boy lets you out, and holds the door, and looks at you as if there were something you hadn't done. You haven't."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const a=S.kind,s=S.flag.secret;
+ if(s)return"You drive home with the radio off. The piano is in tune. You aren't sure that makes it right. Some jobs are finished on the instrument and not in the person, and you've done one of those, and you'll hear it for a while.\n\nTHE A ABOVE MIDDLE C, CORRECTED.";
+ if(a>=3)return"You're home by six. The A is in tune, or is going to be, and a house at the end of a long road will have a kettle and five notes in it at seven o'clock tomorrow. You didn't need to be asked. You wrote the appointment in pencil.\n\nTHE A ABOVE MIDDLE C.";
+ return"You drive home. The piano is tuned apart from one string, which is exactly as asked. You've done what you were paid for. It's a small thing, but you keep thinking about the five notes.\n\nTHE STICKER."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ 
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
