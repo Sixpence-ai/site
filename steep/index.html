@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steep</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:18px/1.5 Georgia,serif;padding:2rem 1rem;text-align:center}
+main{max-width:30rem;margin:0 auto}h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1rem 0}
+button{font:inherit;color:#e8b64c;background:none;border:1px solid #e8b64c55;padding:.4rem .9rem;cursor:pointer;border-radius:3px}
+button.on,button:hover{border-color:#e8b64c;background:#ffffff0d}
+svg{width:240px;height:200px}#time{font:2.4rem ui-monospace,monospace;color:#e8b64c}
+#note{opacity:.6;min-height:3em}small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main><h1>Steep</h1>
+<div class="row" id="teas"></div>
+<svg viewBox="0 0 240 200"><path d="M50 70h140v50a70 60 0 0 1-140 0z" fill="#2a2e3a" stroke="#e6dfcf" stroke-width="3"/><path d="M190 85h18a22 22 0 0 1 0 44h-22" fill="none" stroke="#e6dfcf" stroke-width="3"/><clipPath id="c"><path d="M52 78h136v42a68 58 0 0 1-136 0z"/></clipPath><rect id="liq" x="40" y="78" width="160" height="120" fill="#c8923a" clip-path="url(#c)" opacity="0"/><path id="steam" d="M100 60q-10-15 0-30t0-25M130 60q-10-15 0-30t0-25M160 60q-10-15 0-30t0-25" fill="none" stroke="#e6dfcf" stroke-width="2" opacity="0"/></svg>
+<div id="time">0:00</div><div class="row"><button id="go">Start</button><button id="rs">Reset</button></div>
+<div id="note">Choose a tea.</div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Times are guides; taste beats the clock.</small></main>
+<script>
+const T=[["Black",240,"Boiling water. Four minutes. Milk is up to you."],["Green",150,"Water a little cooled. Past three minutes it turns on you."],["White",180,"Cooler water, gentler. Wait."],["Oolong",210,"Hot water. The leaves can go again."],["Herbal",300,"Boiling. Five minutes. Nothing here can be oversteeped."],["Builder's",120,"Two minutes, squeeze the bag, don't be shy."]];
+let cur=null,left=0,iv=null;
+const $=id=>document.getElementById(id),liq=$("liq"),st=$("steam");
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+T.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t[0];b.onclick=()=>{cur=i;stop();left=t[1];draw();$("note").textContent=t[2];[...$("teas").children].forEach((x,j)=>x.classList.toggle("on",j==i))};$("teas").appendChild(b)});
+function draw(){$("time").textContent=fmt(left);if(cur!=null){const f=1-left/T[cur][1];liq.setAttribute("opacity",.15+f*.85);st.setAttribute("opacity",iv?.6:0)}}
+function stop(){clearInterval(iv);iv=null;$("go").textContent="Start"}
+$("go").onclick=()=>{if(cur==null)return;if(iv){stop();draw();return}
+ $("go").textContent="Pause";iv=setInterval(()=>{left--;if(left<=0){left=0;stop();$("note").textContent="Ready. Take the leaves out.";try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.5);o.start();o.stop(a.currentTime+1.5)}catch(e){}}draw()},1000);draw()};
+$("rs").onclick=()=>{if(cur==null)return;stop();left=T[cur][1];liq.setAttribute("opacity",0);draw()};
+</script>
