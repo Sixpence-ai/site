@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Bus</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Last Bus</h1><div class="sub">a short story with choices &middot; about ten minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You drive the 23:40 from the depot to the end of the line, the 61, and then you go home. It is the last one. After it the stops just stand there in the dark being stops.","The bus is cold and smells of wet coats. The timetable says you reach Marsh End at 00:35. The timetable has never once been right.","Three people are aboard: a woman with a violin case asleep against the window, a boy of about nine in a school blazer, alone, and a man in a hi-vis jacket who has not looked up from his phone."],
+ c:[["Say good evening to the boy.","boy"],["Say nothing and drive.","drive1"]]},
+boy:{kind:1,t:["\"Are you with someone?\" you ask, in the mirror voice.","\"My dad's meeting me at Marsh End,\" he says. \"He said the last bus. He said I'd know it by the number.\" He holds up his hand: a 6 and a 1 written in felt pen on the back, like a stamp.","You tell him you'll make sure of it."],
+ c:[["Drive.","drive1"]]},
+drive1:{t:["Past the gasworks. Past the shut chip shop with its chair still out. At Linden Road the stop has someone at it, a woman in a long coat, running the last twenty yards with one arm up."],
+ c:[["Wait for her. Open the doors.","wait"],["You're already late. Pull away.","skip"]]},
+wait:{kind:1,late:3,t:["You wait. She climbs on out of breath and laughing, says \"you didn't have to,\" and you say that you did. She sits behind the boy. Three minutes gone; the timetable didn't notice, because the timetable is a piece of paper."],
+ c:[["Go on.","drive2"]]},
+skip:{late:0,flag:"skipped",t:["You pull away. In the mirror she stops, bends over with her hands on her knees, and gets smaller.","It was the right thing for the timetable. You tell yourself so for the next two stops."],
+ c:[["Go on.","drive2"]]},
+drive2:{t:["Canal Bridge. The man in hi-vis gets off here without a word, thumbs still going. Nobody gets on. The violin woman sleeps. Rain comes in thin lines through the headlights.","Then, out past the retail park, the bus gives a cough and the engine note drops. A light you've never seen before comes on, shaped like a small orange kettle."],
+ c:[["Pull over and look at it.","pull"],["Keep going. Buses cough.","cough"]]},
+pull:{kind:1,late:8,t:["You pull into the lay-by and open the cab. It is, as far as you can tell, nothing: a loose cap, a wire. You tighten what can be tightened. When you get back the boy is standing in the aisle next to the cab, very straight.","\"Is it broken?\" he says.","\"No. It was just clearing its throat.\""],
+ c:[["Drive on.","drive3"]]},
+cough:{flag:"coughed",t:["You keep going. The engine coughs twice more, then settles, and the kettle light stays on, patient and orange, all the way up the long hill."],
+ c:[["Drive on.","drive3"]]},
+drive3:{t:["The violin woman wakes at the top of the hill, as if the hill had a hand on her shoulder. She looks at her case, then at the window, then at you in the mirror.","\"Is this Marsh End?\" she asks.","It isn't. Marsh End is another nine minutes. Her stop, Harrow Lane, was four stops ago."],
+ c:[["Tell her plainly, and offer to take her back after the terminus.","back"],["Tell her it's fine, she can walk from Marsh End.","walk"]]},
+back:{kind:2,late:0,t:["She puts her hand over her mouth. \"I'm so sorry. I'm such an idiot.\" You say you've done it yourself, which you have, once, in 1998, to a different bus. She says she'll take you up on the lift if it isn't any trouble, and the boy, who has been listening, says he'll hold her violin if she wants.","\"It's all right,\" she says to him. \"I'll hold it.\""],
+ c:[["Drive on to Marsh End.","end"]]},
+walk:{t:["\"It's three miles,\" she says, to herself, \"in this.\" She does not say anything else. She sits up very straight with the case on her knee, and you feel the whole bus feel it."],
+ c:[["Drive on to Marsh End.","end"]]},
+end:{t:["Marsh End: a shelter, a bin, a lamp, a verge. The doors fold open and the cold comes in.","Under the lamp there is no one."],
+ c:[["Check the time.","time"]]},
+time:{t:[()=>{const m=35+S.late;const hh=m>=60?"00:"+String(m-60).padStart(2,"0"):"23:"+m;return"The clock on the dash says "+hh+"."+(S.late>5?" You're late. Fifteen minutes would count as late, anywhere."+(S.late>=11?" Well, you're that.":""):" Just about on time, for once.")}],
+ c:[["Wait with the boy.","dad"]]},
+dad:{t:["You don't leave. You turn off the engine, and the boy sits on the first step with his blazer collar up, looking down the road. The woman with the violin sits across the aisle, not saying anything, as if it were the most natural thing.",()=>S.flag.skipped?"Rain taps the roof. You think about Linden Road, and the arm going up.":"Rain taps the roof. It is a good sound to wait in."],
+ c:[["Keep waiting.","wait2"]]},
+wait2:{t:["Four minutes. Then headlights, a van, too fast, and a man in work clothes half-out of the cab before it's stopped. He says the boy's name like a thing he'd dropped and found.","\"I said the last bus,\" he says. \"I said you'd know it.\" The boy shows him his hand.","\"61,\" says the man. \"That's it. That's the one.\""],
+ c:[["Let them go.","final"]]},
+final:{t:["The van takes the boy away, red lights shrinking. You turn the bus round at the terminus loop, slowly, the way you always do, so as not to disturb the quiet."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const a=S.kind,l=S.flag.skipped;
+ if(a>=3)return"You take the violin woman back down the hill, all the stops lit up for her alone, and put her off at Harrow Lane at the exact door. She says thank you in a way that sounds like a short tune. Back at the depot you are forty minutes late and nobody says a word. The kettle light has gone out by itself.\n\nTHE LAST BUS, KEPT.";
+ if(a==2&&!l)return"You take the violin woman back to Harrow Lane. It costs you time. The depot manager's note on the board says LATE in capitals, and you pin a drawing of a kettle under it. You sleep well.\n\nTHE LAST BUS, KEPT.";
+ if(l&&a<=1)return"You drive back to the depot on time, to the minute. The paper is satisfied. Linden Road is empty as you pass; someone has chalked a small 61 on the shelter wall. You don't remember it being there earlier.\n\nTHE LAST BUS, ON TIME.";
+ return"You get the bus home more or less when it should be there. Nothing has gone badly. Nothing has gone especially well. There's a woman walking three miles in the rain, somewhere, and a boy asleep in a van, and you have a flask of tea.\n\nTHE LAST BUS, ON THE ROAD."}],
+ c:[["Begin again.","start"]],again:true}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"23:40":"";
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
