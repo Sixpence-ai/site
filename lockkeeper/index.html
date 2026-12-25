@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lock-Keeper</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Lock-Keeper</h1><div class="sub">a short story with choices &middot; about eight minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You keep the lock at the top of a canal, a staircase of three chambers, and today is the first of the season's long days. By eight in the evening there is one boat left in the pound below, a narrowboat called Marigold, and the woman steering it is plainly in a hurry.","\"Can you do us through?\" she calls. \"Our daughter's in labour. We're twenty minutes from the hospital if we're through the locks before nine.\" The lock is closing at eight. It's the rule: the pumps are drained at dusk."],
+ c:[["Say yes, and open the bottom gates.","yes"],["Say the rule is the rule.","rule"]]},
+rule:{flag:"rule",t:["She says nothing. She looks at you, and the man standing at the bow beside her looks at you, and neither of them argues. That is somehow worse. You find you are holding the windlass very tightly.","\"Where is the nearest road?\" she asks, quite calmly. \"A mile and a half,\" you say. \"By the towpath.\" She is already tying off."],
+ c:[["Say: \"Wait. I'll do you through.\"","yes"],["Let her go.","go"]]},
+go:{t:["They go, at a half run, along the towpath, in the dark, the man carrying a bag and the woman carrying the ship's lantern. You stand there with your windlass and your rule. The Marigold bumps gently against the lock wall. She'll be there in the morning."],
+ c:[["Continue.","endings"]]},
+yes:{kind:1,t:["You open the bottom gates. The Marigold slides in, and you close them behind her, and you walk to the first paddle and wind it up. The water pours in from above, a loud, creamy, orderly roar, and the boat begins to rise.","\"Thank you,\" says the man. He doesn't say anything else. He is gripping the tiller too."],
+ c:[["Work the chambers as fast as they'll go.","fast"],["Work them properly.","proper"]]},
+fast:{flag:"fast",t:["You open the paddles all the way, and the water comes in too quickly. The boat bucks in the chamber, and the rope pulls taut, and there's a crack from the bollard. The man swears, softly, and takes up the slack.","For a moment you can feel the whole lock trembling. Then it settles, and the Marigold sits high and level, and you've lost two minutes."],
+ c:[["Go on to the second chamber.","second"]]},
+proper:{kind:1,t:["You work them properly, half a paddle, then full as the level comes up, the way you were taught by someone who's dead now. The boat lifts like a thing being offered up. It isn't as slow as it looks. It's never as slow as it looks."],
+ c:[["Go on to the second chamber.","second"]]},
+second:{t:["The second chamber, then the third. The woman steers; the man hands you a thermos lid of tea, and says, \"My name's Ivor.\" It's a ridiculous thing to be doing, at this speed, and you say your name too.","At the top, the Marigold sits in the long pound under the last of the light, with open water ahead, and the road, and the hospital."],
+ c:[["Say something kind.","kind"],["Just wave her off.","wave"]]},
+kind:{kind:1,t:["\"Tell her,\" you say, \"the lock-keeper says hello.\" The woman at the tiller laughs, a wet startled laugh, and says she will, and she'll tell the baby too. The engine picks up. The boat slides out along the cut, and the wake rolls into the reeds and the light goes out of the water."],
+ c:[["Continue.","endings"]]},
+wave:{t:["You lift your hand, and the man lifts his, and the boat moves off into the evening. You close the gates behind them, and drain the chamber, and go in. The kettle is still warm."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const r=S.flag.rule,f=S.flag.fast,k=S.kind;
+ if(r)return"You hear nothing about them, ever. In the morning the Marigold is there, tied to the lock wall. A card has been tucked under the windlass, in a blue envelope, with a drawing of a baby in a hat. You never find out who drew it.\n\nTHE RULE.";
+ if(k>=3)return"A postcard comes in October, of a small round face and a woman's handwriting: \"Named her after the boat.\" It goes on the shelf above the kettle with the tide-tables and the others.\n\nMARIGOLD.";
+ return"You write the evening's boats in the book: one through, after hours. For the first time in thirty years you've broken the rule, and you find you don't mind. You may never know how it went.\n\nONE THROUGH, AFTER HOURS."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ 
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
