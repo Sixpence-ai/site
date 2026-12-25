@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Crossing Patrol</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Crossing Patrol</h1><div class="sub">a short story with choices &middot; about eight minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You are the school crossing patrol, with the white coat and the big round sign on a pole, and you have stood at the corner of Elm Road and the bypass for nineteen years. At twenty past three the first kids come out. The traffic is thick and cross, and a van is coming faster than it ought.","A small girl you don't know, in a coat too big for her, has stepped off the kerb before you've stepped out."],
+ c:[["Step out and raise the sign.","sign"],["Shout her name. You don't know it.","shout"]]},
+shout:{t:["\"Hey! You! Girl in the green coat!\" Every girl in the crowd looks round, and none of them is the one. The little one goes on. You hear the van's engine change its note.","You run."],
+ c:[["Step out and raise the sign.","sign"]]},
+sign:{kind:1,t:["You step out and raise the sign, and the van slows, because everyone slows for the sign. The tyres make a long complaint. The girl stops in the middle of the road with her eyes huge. You take her hand."],
+ c:[["Walk her across, and then say something.","across"],["Walk her across, and say nothing.","silent"]]},
+across:{kind:1,t:["\"You wait for me,\" you tell her, \"every time. Even if I'm slow. I'm never too slow.\" She considers this with the gravity of a judge. \"Even if I'm late,\" she says. \"Even if you're late,\" you say. \"I'll wait here.\"","She says her name is Pru. She's new. She lives in the blue house, with her gran."],
+ c:[["Ask where her gran is.","gran"],["Wave her off to school.","wave"]]},
+silent:{t:["You walk her across and let go of her hand. She goes on without a word, small and bewildered. The traffic starts again, with a few sour horns. You stand at the kerb with your heart going."],
+ c:[["Continue.","endings"]]},
+gran:{kind:1,t:["\"She's at the shop,\" Pru says. \"She's forgetful.\" She says it simply, as a fact she's been given and hasn't yet turned over. You make a note, in your head and then on the back of your hand: blue house, Pru, gran.","On Monday you go and knock. It's on your way anyway."],
+ c:[["Continue.","endings"]]},
+wave:{t:["She goes in through the gate with her bag bumping her knees. It's quiet now. You stand with the sign grounded like a staff, and the cars go by, and the sun comes out on the zebra-stripe of the bypass for no reason at all."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const k=S.kind;
+ if(k>=3)return"On Monday the gran, a thin, sharp, tired woman, opens the blue door and looks at you with suspicion, and then at your white coat, and then she says, \"You're the lollipop man.\" \"Lady,\" you say. \"Yes.\" She puts the kettle on. In the spring, Pru brings you a drawing of the sign, with a face on it.\n\nTHE LOLLIPOP.";
+ if(k>=2)return"You don't know it yet, but Pru will be there every morning, at the same corner, early, waiting for the sign to come up. It's a very small thing, to be waited for. You'll find, in time, that it's the thing you do.\n\nPRU.";
+ return"By four it's all over, and you go home for tea. The corner is safe, and nobody died. It's not the sort of thing anyone writes down.\n\nTHE CORNER OF ELM ROAD."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ 
+ if(id=="endings"){try{const k="ends-"+location.pathname,e=JSON.parse(localStorage[k]||"[]"),t=T.lastChild.textContent;if(!e.includes(t))e.push(t);localStorage[k]=JSON.stringify(e);const d=document.createElement("p");d.className="endsSeen";d.style.cssText="opacity:.5;font-size:.85rem";d.textContent="Endings found here: "+e.length;T.appendChild(d)}catch(x){}}
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
