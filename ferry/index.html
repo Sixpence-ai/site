@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Low Tide Ferry</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Low Tide Ferry</h1><div class="sub">a short story with choices &middot; about eight minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["The ferry across the estuary runs when the water lets it. You are the only crew: you take the fares, work the ramp, and tie up. Today the tide is going out faster than the timetable says, and the last crossing is the 17:15.","There are four foot passengers on the slip: a man with a bag of tools, a woman with a pushchair, a teenager with headphones, and an old woman with a small covered cage on her lap."],
+ c:[["Load them and go.","load"],["Look at the water first.","water"]]},
+water:{kind:1,t:["You walk down the ramp to the edge. The channel is narrowing and the sandbar called the Tongue has started to show, a long brown back in the shine. If you don't leave now you won't get out of the east side at all; if you leave late you must hug the north bank.","You've done it before. The north bank is slower and you know every post."],
+ c:[["Load them and go, by the north bank.","north"]]},
+load:{flag:"direct",t:["You load them and go the usual way, straight across, and the engine is steady and the light is pretty on the water. Halfway over, the hull gives a long dragging shudder, and the boat stops."],
+ c:[["Reverse off the sandbar gently.","reverse"],["Gun the engine to push through.","gun"]]},
+gun:{flag:"gun",late:1,t:["You open the throttle. The engine screams, the stern digs in, and the boat slews a quarter turn and sits harder than before. The pushchair rolls and the woman grabs it. The man with the tools says something short and sensible about tide tables.","You're stuck, properly, and the tide is still going."],
+ c:[["Cut the engine and think.","stuck"]]},
+reverse:{t:["You back off with the engine low, slow, feeling for it. For a minute nothing; then the hull lifts with a sigh and you're free, and you swing out round the end of the Tongue to the north, where there is still water, and where you should have been all along."],
+ c:[["Carry on by the north bank.","north"]]},
+north:{t:["You take the north bank, post by post, the old marker posts leaning in the mud like tired birds. It adds ten minutes. Nobody minds. The teenager takes off the headphones for the first time, to listen to the sound of the water against the side.","The old woman lifts a corner of the cloth over the cage, and a small green budgie looks out at the estuary with great seriousness."],
+ c:[["Say something to her.","bird"],["Keep your eyes on the channel.","chan"]]},
+bird:{kind:1,t:["\"It's never been on a boat,\" she says. \"It's going to my sister's. She said it would be company, and I said I didn't need company, and then I bought a cage.\"","The bird says, quite clearly, \"Well, well.\" Everyone on the boat laughs, the tools man loudest."],
+ c:[["Bring her in to the west slip.","slip"]]},
+chan:{t:["You watch the channel. It is quiet and the work is good. You bring her in to the west slip without anyone saying a word to you, which is how you like it, and also, sometimes, not."],
+ c:[["Bring her in to the west slip.","slip"]]},
+stuck:{t:["Silence, apart from gulls. The tide ticks away from the hull. The teenager looks at his phone, and then at you, and says \"No signal.\" You say you know.","The old woman has taken the cloth off the cage. The bird is quite calm. It's the people who aren't."],
+ c:[["Call the coastguard on the radio.","radio"],["Ask the tools man to help you walk her off with the pole.","pole"]]},
+radio:{t:["The coastguard is brisk and kind. A lifeboat will be out in forty minutes, or the tide will lift you in about three hours. You say you'll take the lifeboat. You do not enjoy the call.","In the end it's the lifeboat, and the pushchair baby, who sleeps through all of it."],
+ c:[["Wait for the lifeboat.","wait"]]},
+pole:{kind:1,t:["The tools man is useful. Between you, with the long pole against the sand and the engine in neutral, you lever the stern round and feel her lift on a gentle swell. A little cheer from the woman with the pushchair, and you come off the bar, slowly, slowly, and out round the Tongue.","\"Cheers,\" you say. \"Cheers,\" he says. It is the whole conversation, and it's a good one."],
+ c:[["Bring her in to the west slip.","slip"]]},
+wait:{t:["The lifeboat comes round the point with its orange hull and its two kind young faces, and takes your passengers off one at a time, carrying the pushchair and the cage. You stay with the ferry.","The tide returns for you at ten past nine."],
+ c:[["Continue.","endings"]]},
+slip:{t:["The ramp goes down onto the west slip with its usual clang. One by one they go off: the teenager with a small, awkward nod; the woman with the pushchair; the tools man, who raises two fingers; the old woman, last, her cage held level like a full bowl.","\"Well, well,\" says the bird, to you."],
+ c:[["Tie up.","tie"]]},
+tie:{t:["You make the lines fast and sit on the rail. The estuary is silver and the Tongue is a long brown island in the middle of it, and the light is going orange. Tomorrow it will be under water again, as if it had never been."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const a=S.kind,g=S.flag.gun,d=S.flag.direct;
+ if(g)return"You get home late, with sand in everything and a story you'll tell wrongly. The next morning you pin a new tide table above the wheel. It says exactly what the old one said. You read it properly this time.\n\nTHE LAST CROSSING, LATE.";
+ if(!d)return"Home before dark, by the north bank, the way you should have gone. Nobody will ever know there was a quicker way, and wasn't. A budgie is saying \"Well, well\" in a house on the west shore.\n\nTHE LAST CROSSING, CAREFUL.";
+ return"You were stuck for a minute, and then you weren't. It's the sort of thing that happens to ferries, and you let it go. The bird said Well, well. It seemed right.\n\nTHE LAST CROSSING."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"23:40":"";
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
