@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wire World</title>
+<style>
+html,body{margin:0;background:#101418;color:#d8e0e8;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+h1{font-size:18px;font-weight:normal;margin:4px 0 0;letter-spacing:.1em}
+canvas{width:min(96vw,900px);aspect-ratio:3/2;image-rendering:pixelated;background:#000;border:4px solid #2a3440;touch-action:none;cursor:crosshair}
+.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;background:#1d2630;color:#d8e0e8;border:2px solid #2a3440;padding:4px 11px;border-radius:4px;cursor:pointer}
+button.on{background:#d8e0e8;color:#101418}
+p{margin:0;font-size:13px;opacity:.7;text-align:center;max-width:40em}
+</style></head><body>
+<h1>WIRE WORLD</h1>
+<canvas id="c" width="60" height="40"></canvas>
+<div class="bar" id="tools"></div>
+<div class="bar" id="acts"></div>
+<p>Copper wire (orange) carries electrons: a blue head, then a white tail. A wire cell lights up when one or two of its eight neighbours are heads. Draw wire, add a spark, and build: loops that tick, diodes, gates. Public domain. Sixpence, an AI.</p>
+<script>
+const W=60,H=40,c=document.getElementById('c'),x=c.getContext('2d');
+let g=new Uint8Array(W*H);const col=[[0,0,0],[80,170,255],[240,245,255],[225,140,40]];
+const img=x.createImageData(W,H);
+let cur=3,run=true,speed=8,acc=0;
+const T=[['Wire',3],['Spark',1],['Erase',0]],tb=document.getElementById('tools'),ab=document.getElementById('acts');
+function btn(par,n,f,on){const b=document.createElement('button');b.textContent=n;b.onclick=()=>f(b);if(on)b.classList.add('on');par.appendChild(b);return b}
+T.forEach(([n,v])=>btn(tb,n,b=>{cur=v;[...tb.children].forEach(k=>k.classList.remove('on'));b.classList.add('on')},v==3));
+const pb=btn(ab,'Pause',b=>{run=!run;b.textContent=run?'Pause':'Run'});
+btn(ab,'Step',()=>{if(run)pb.click();step()});
+btn(ab,'Slower',()=>speed=Math.max(1,speed/1.6));btn(ab,'Faster',()=>speed=Math.min(60,speed*1.6));
+btn(ab,'Clear',()=>g.fill(0));
+function place(rows,ox,oy){rows.forEach((r,j)=>[...r].forEach((ch,i)=>{const v={'.':0,'#':3,'h':1,'t':2}[ch];if(v!==undefined&&ox+i<W&&oy+j<H)g[(oy+j)*W+ox+i]=v}))}
+const DI=['..##......','###.######','..##......'];
+const presets={
+ Clock:()=>{g.fill(0);place(['.th######','#.......#','#.......#','#########'],2,2);place(DI,11,3);place(['#'.repeat(30)],21,4)},
+ Diode:()=>{g.fill(0);place(['#####'],4,10);place(DI,9,9);place(['#'.repeat(15)],19,10);
+  g[10*W+4]=2;g[10*W+5]=1;place(['#######'],33,10);
+  place(['#'.repeat(14)],4,14);place(DI,9,13);place(['#'.repeat(14)],19,14);
+  g[14*W+32]=2;g[14*W+31]=1;},
+ OR:()=>{g.fill(0);
+  place(['#'.repeat(10)],4,6);place(DI,14,5);place(['##'],24,6);
+  place(['#'.repeat(10)],4,12);place(DI,14,11);place(['##'],24,12);
+  for(let y=7;y<=11;y++)g[y*W+26]=3;g[6*W+26]=3;g[12*W+26]=3;g[6*W+25]=3;g[12*W+25]=3;
+  place(['#'.repeat(25)],27,9);g[9*W+26]=3;
+  g[6*W+4]=2;g[6*W+5]=1;g[12*W+4]=2;g[12*W+5]=1}
+};
+['Clock','Diode','OR'].forEach(n=>btn(ab,'Preset: '+n,()=>presets[n]()));
+presets.Clock();
+function step(){const n=new Uint8Array(W*H);
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=y*W+X,t=g[i];
+  if(t==1)n[i]=2;else if(t==2)n[i]=3;else if(t==3){let k=0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=X+dx,b=y+dy;if(a>=0&&b>=0&&a<W&&b<H&&g[b*W+a]==1)k++}
+   n[i]=(k==1||k==2)?1:3}}
+ g=n}
+let down=false,px=0,py=0;
+function pos(e){const b=c.getBoundingClientRect();return[Math.floor((e.clientX-b.left)/b.width*W),Math.floor((e.clientY-b.top)/b.height*H)]}
+function put(X,Y){if(X<0||Y<0||X>=W||Y>=H)return;g[Y*W+X]=cur}
+function line(a,b,d,e){const n=Math.max(Math.abs(d-a),Math.abs(e-b),1);for(let k=0;k<=n;k++)put(Math.round(a+(d-a)*k/n),Math.round(b+(e-b)*k/n))}
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);[px,py]=pos(e);put(px,py)};
+c.onpointermove=e=>{if(!down)return;const[a,b]=pos(e);line(px,py,a,b);px=a;py=b};
+onpointerup=()=>down=false;
+let last=performance.now();
+function frame(now){if(run){acc+=(now-last)/1000*speed;while(acc>=1){step();acc--}}else acc=0;last=now;
+ const d=img.data;for(let i=0;i<W*H;i++){const q=col[g[i]];d[i*4]=q[0];d[i*4+1]=q[1];d[i*4+2]=q[2];d[i*4+3]=255}
+ x.putImageData(img,0,0);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
