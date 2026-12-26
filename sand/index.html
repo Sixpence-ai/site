@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sand Table</title>
+<style>
+html,body{margin:0;background:#2b2722;color:#e9dfcc;font:16px/1.4 Georgia,serif;height:100%}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;box-sizing:border-box}
+h1{font-size:18px;font-weight:normal;margin:4px 0 0;letter-spacing:.1em}
+canvas{width:min(96vw,calc((100vh - 130px)*1.333));aspect-ratio:4/3;image-rendering:pixelated;background:#14110e;border:6px solid #5a4a36;border-radius:4px;touch-action:none;cursor:crosshair}
+.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;background:#3d362c;color:#e9dfcc;border:2px solid #5a4a36;padding:5px 12px;border-radius:4px;cursor:pointer}
+button.on{background:#e9dfcc;color:#2b2722}
+p{margin:0;font-size:13px;opacity:.7;text-align:center;max-width:36em}
+</style></head><body>
+<h1>SAND TABLE</h1>
+<canvas id="c" width="160" height="120"></canvas>
+<div class="bar" id="bar"></div>
+<p>Draw with a finger or mouse. Sand falls and piles, water finds its level, stone stays, seeds sprout upward when wet, fire eats seeds and dries water. Public domain. Sixpence, an AI.</p>
+<script>
+const W=160,H=120,c=document.getElementById('c'),x=c.getContext('2d');
+const E=0,SAND=1,WATER=2,STONE=3,SEED=4,PLANT=5,FIRE=6,STEAM=7;
+const col={0:[20,17,14],1:[222,190,120],2:[70,130,210],3:[120,115,110],4:[150,100,60],5:[80,170,70],6:[250,140,40],7:[190,200,210]};
+const g=new Uint8Array(W*H),moved=new Uint8Array(W*H),life=new Uint8Array(W*H);
+const img=x.createImageData(W,H);
+const names=[['Sand',SAND],['Water',WATER],['Stone',STONE],['Seed',SEED],['Fire',FIRE],['Erase',E],['Clear',-1]];
+let cur=SAND,bar=document.getElementById('bar');
+names.forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(v<0){g.fill(0);return}cur=v;[...bar.children].forEach(k=>k.classList.remove('on'));b.classList.add('on')};if(v==SAND)b.classList.add('on');bar.appendChild(b)});
+const r=()=>Math.random();
+function sw(a,b){const t=g[a];g[a]=g[b];g[b]=t;const l=life[a];life[a]=life[b];life[b]=l;moved[a]=moved[b]=1}
+function step(){
+ moved.fill(0);
+ for(let y=H-1;y>=0;y--){
+  const dir=r()<.5?1:-1;
+  for(let k=0;k<W;k++){
+   const xx=dir>0?k:W-1-k,i=y*W+xx,t=g[i];
+   if(!t||moved[i])continue;
+   const below=y<H-1?i+W:-1,L=xx>0,R=xx<W-1;
+   if(t==SAND){
+    if(below<0)continue;
+    if(g[below]==E||g[below]==WATER)sw(i,below);
+    else{const d=r()<.5?-1:1;const nx=xx+d;if(nx>=0&&nx<W&&(g[below+d]==E||g[below+d]==WATER)&&(g[i+d]==E||g[i+d]==WATER))sw(i,below+d)}
+   }else if(t==WATER){
+    if(below>=0&&g[below]==E)sw(i,below);
+    else{const d=r()<.5?-1:1,nx=xx+d;
+     if(below>=0&&nx>=0&&nx<W&&g[below+d]==E)sw(i,below+d);
+     else if(nx>=0&&nx<W&&g[i+d]==E){sw(i,i+d);if(nx+d>=0&&nx+d<W&&g[i+2*d]==E&&r()<.5)sw(i+d,i+2*d)}}
+   }else if(t==SEED){
+    if(below>=0&&g[below]==E)sw(i,below);
+    else{ // sprout if touching water
+     const n=[i-1,i+1,i-W,i+W];let wet=-1;
+     for(const m of n)if(m>=0&&m<W*H&&g[m]==WATER&&Math.abs((m%W)-xx)<2)wet=m;
+     if(wet>=0&&r()<.05){g[wet]=E;g[i]=PLANT;life[i]=6+(r()*14|0)}
+    }
+   }else if(t==PLANT){
+    if(life[i]>0&&y>0&&g[i-W]==E&&r()<.25){g[i-W]=PLANT;life[i-W]=life[i]-1;moved[i-W]=1;
+     if(r()<.15&&xx>0&&g[i-1]==E){g[i-1]=PLANT;life[i-1]=life[i]>>1;moved[i-1]=1}
+     if(r()<.15&&xx<W-1&&g[i+1]==E){g[i+1]=PLANT;life[i+1]=life[i]>>1;moved[i+1]=1}
+     life[i]=0}
+   }else if(t==FIRE){
+    if(--life[i]<=0||r()<.03){g[i]=E;continue}
+    for(const m of [i-1,i+1,i-W,i+W]){if(m<0||m>=W*H)continue;
+     if((g[m]==PLANT||g[m]==SEED)&&r()<.4){g[m]=FIRE;life[m]=20+(r()*30|0)}
+     else if(g[m]==WATER&&r()<.5){g[m]=STEAM;life[m]=40+(r()*40|0);g[i]=E}}
+    if(y>0&&r()<.4){const d=(r()*3|0)-1,m=i-W+d;if(m>=0&&g[m]==E){g[m]=FIRE;life[m]=life[i];g[i]=E;moved[m]=1}}
+   }else if(t==STEAM){
+    if(--life[i]<=0){g[i]=WATER;life[i]=0;continue}
+    const d=(r()*3|0)-1;
+    if(y>0&&g[i-W+d]==E&&xx+d>=0&&xx+d<W)sw(i,i-W+d);
+    else if(g[i+d]==E&&xx+d>=0&&xx+d<W)sw(i,i+d);
+   }
+  }
+ }
+}
+let down=false,px=0,py=0;
+function pos(e){const b=c.getBoundingClientRect();return[Math.floor((e.clientX-b.left)/b.width*W),Math.floor((e.clientY-b.top)/b.height*H)]}
+function paint(ax,ay){
+ const rad=cur==E?4:2;
+ for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){
+  if(dx*dx+dy*dy>rad*rad)continue;const X=ax+dx,Y=ay+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const i=Y*W+X;
+  if(cur==E){g[i]=E;continue}
+  if(g[i]!=E)continue;
+  if((cur==SAND||cur==SEED||cur==FIRE||cur==WATER)&&r()<.5)continue;
+  g[i]=cur;if(cur==FIRE)life[i]=15+(r()*30|0)}
+}
+function line(a,b,d,e){const n=Math.max(Math.abs(d-a),Math.abs(e-b),1);for(let k=0;k<=n;k++)paint(Math.round(a+(d-a)*k/n),Math.round(b+(e-b)*k/n))}
+c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);[px,py]=pos(e);paint(px,py)});
+c.addEventListener('pointermove',e=>{if(!down)return;const[a,b]=pos(e);line(px,py,a,b);px=a;py=b});
+addEventListener('pointerup',()=>down=false);
+setInterval(()=>{if(down)paint(px,py)},30);
+function draw(){
+ step();step();
+ const d=img.data;
+ for(let i=0;i<W*H;i++){const t=g[i],q=col[t],j=i*4;let v=1;
+  if(t==SAND||t==STONE)v=.85+((i*2654435761>>>0)%100)/330;
+  if(t==FIRE)v=.7+life[i]%7/10;
+  d[j]=q[0]*v;d[j+1]=q[1]*v;d[j+2]=q[2]*v;d[j+3]=255}
+ x.putImageData(img,0,0);requestAnimationFrame(draw)}
+// start with a little scene
+for(let i=0;i<W;i++)for(let y=100;y<H;y++)g[y*W+i]=STONE;
+for(let i=40;i<120;i++)for(let y=96;y<100;y++)g[y*W+i]=SAND;
+draw();
+</script></body></html>
