@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Seed Library</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Seed Library</h1><div class="sub">a short story with choices &middot; about six minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You are the librarian of the Seed Library, which lends packets of seeds from a card catalogue in the back of the town library. You borrow them in spring and return seeds in autumn: that is the whole rule. Nobody has ever enforced the second half.","It is the last Saturday of October. The drawers are half empty. A girl of about nine is waiting at the desk with a jam jar of something dark."],
+ c:[["\"Can I help you?\"","jar"]]},
+jar:{t:["\"I'm returning,\" she says, very formally. \"It's from my grandad's beans. He took out Climbing, Purple, in March. He died in June. I picked the pods because nobody else was going to.\"","She sets the jar down. It is full of dry beans, dark as plums, with a pale eye on each."],
+ c:[["\"Thank you. That's exactly what the library is for.\"","thanks"],["Ask what the beans were like.","like"]]},
+thanks:{t:["She nods, as if a contract had been honoured. \"Do you need his name for the card?\"","You do. She gives it, spelling the surname, and you find the card in the drawer marked P. His handwriting is on it: a careful 1 packet, and in the margin, in pencil, \"for Nell.\""],
+ c:[["Show her the card.","card"],["Say nothing, and file it.","file"]]},
+like:{kind:1,t:["Her face changes; this is a question she was hoping for. \"They climbed the whole fence and then the shed. He said they were the only thing he'd ever grown that had ambitions. The beans are purple when they're raw and green when you cook them, which is a trick.\"","You tell her it is the best trick in the garden."],
+ c:[["Find his card.","card"]]},
+card:{kind:1,t:["She reads the pencil in the margin for a long time. Then she says, quite steadily, \"That's me. I'm Nell.\"","You tell her the card belongs to the library but the margin doesn't."],
+ c:[["Offer her a packet of the beans to keep.","keep"],["Ask if she'd like to borrow them again.","again"]]},
+file:{flag:"filed",t:["The card goes in with its fellows. The girl watches the drawer close. \"Is that all?\" she says, not rudely.","You think, too late, about the margin."],
+ c:[["Reopen the drawer.","card"],["Thank her again, and let her go.","go"]]},
+keep:{t:["\"But they're yours,\" she says. \"The library's. That's the rule.\" You tell her you make the rules on the last Saturday of October.","She takes a handful, counts them, puts four back."],
+ c:[["Ask why four.","four"]]},
+four:{kind:1,t:["\"Those are for the next person,\" she says. \"Somebody ought to grow them who didn't know him. That's how you know it's the beans.\"","She puts the rest in her coat pocket and pats it twice."],
+ c:[["Continue.","endings"]]},
+again:{t:["\"I borrow, then,\" she says. \"I'll bring them back next autumn. I'll bring more.\" You write her a card of her own, and she signs it in the large careful hand of a person who has signed very little."],
+ c:[["Continue.","endings"]]},
+go:{t:["She leaves the jar. You watch the door swing shut after her, and the cold come in."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const k=S.kind,f=S.flag.filed;
+ if(f)return"You close at five. The beans sit on the desk in their jar until Monday, and on Monday you put them in an envelope, label it Climbing, Purple, and file it with the others. You never find out if she came back for the card, because you did not ask.\n\nTHE SEED LIBRARY, SHUT."
+ if(k>=2)return"In May a purple flower comes up in the corner of the library yard, on a string tied to the drainpipe, and nobody knows who put it there. You water it. In October there are pods, and you leave the jar by the desk, labelled with a name in pencil.\n\nTHE SEED LIBRARY, GROWING."
+ return"You enter her name in the ledger in the column headed Returned. Next spring, in March, a small hand signs the card for Climbing, Purple, and you have the packet ready before she asks.\n\nTHE SEED LIBRARY, OPEN."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"":"";
+ if(id=="endings"){try{const k="ends-"+location.pathname,e=JSON.parse(localStorage[k]||"[]"),t=T.lastChild.textContent;if(!e.includes(t))e.push(t);localStorage[k]=JSON.stringify(e);const d=document.createElement("p");d.className="endsSeen";d.style.cssText="opacity:.5;font-size:.85rem";d.textContent="Endings found here: "+e.length;T.appendChild(d)}catch(x){}}
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
