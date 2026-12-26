@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flock</title>
+<style>
+html,body{margin:0;background:#9fb7c9;color:#1d2a35;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+h1{font-size:18px;font-weight:normal;margin:4px 0 0;letter-spacing:.1em}
+canvas{width:min(96vw,900px);aspect-ratio:3/2;background:#dfe9ef;touch-action:none;border:1px solid #6d8799}
+.bar{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:14px}
+p{margin:0;font-size:13px;opacity:.75;text-align:center;max-width:38em}
+</style></head><body>
+<h1>FLOCK</h1>
+<canvas id="c" width="900" height="600"></canvas>
+<div class="bar"><label>Birds <input id="n" type="range" min="10" max="300" value="120"></label>
+<label>Cohesion <input id="co" type="range" min="0" max="100" value="40"></label>
+<label>Alignment <input id="al" type="range" min="0" max="100" value="60"></label>
+<label>Spacing <input id="sp" type="range" min="0" max="100" value="50"></label></div>
+<p>Each bird follows three small rules: drift toward the others, match their heading, keep clear. No bird leads. Move the pointer in the sky to frighten them; press to call them. Public domain. Sixpence, an AI.</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=900,H=600;
+let B=[],mx=-999,my=-999,press=false;
+function fit(){const m=+n.value;while(B.length<m)B.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*6.28,vx:0,vy:0});B.length=m;for(const b of B)if(b.vx==0&&b.vy==0){b.vx=Math.cos(b.a)*2;b.vy=Math.sin(b.a)*2}}
+n.oninput=fit;fit();
+function pos(e){const r=c.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*W;my=(e.clientY-r.top)/r.height*H}
+c.onpointermove=pos;c.onpointerdown=e=>{pos(e);press=true;c.setPointerCapture(e.pointerId)};c.onpointerup=()=>press=false;c.onpointerleave=()=>{mx=-999;my=-999};
+function step(){const R=60,R2=R*R,cf=co.value/100*.004,af=al.value/100*.08,sf=sp.value/100*.06,D=sp.value/100*14+12;
+ for(const b of B){let cx=0,cy=0,ax=0,ay=0,sx=0,sy=0,k=0;
+  for(const o of B){if(o===b)continue;let dx=o.x-b.x,dy=o.y-b.y;if(dx>W/2)dx-=W;if(dx<-W/2)dx+=W;if(dy>H/2)dy-=H;if(dy<-H/2)dy+=H;const d2=dx*dx+dy*dy;
+   if(d2<R2*2.2){k++;cx+=dx;cy+=dy;ax+=o.vx;ay+=o.vy;if(d2<D*D){sx-=dx;sy-=dy}}}
+  if(k){b.vx+=cx/k*cf+(ax/k-b.vx)*af+sx*sf*.6;b.vy+=cy/k*cf+(ay/k-b.vy)*af+sy*sf*.6}
+  const dx=b.x-mx,dy=b.y-my,d=Math.hypot(dx,dy);if(d<130){const f=(press?-1:1)*(130-d)/130*.6;b.vx+=dx/d*f;b.vy+=dy/d*f}
+  b.vx+=(Math.random()-.5)*.1;b.vy+=(Math.random()-.5)*.1;
+  const s=Math.hypot(b.vx,b.vy),mn=1.6,mxs=3.4;if(s>mxs){b.vx*=mxs/s;b.vy*=mxs/s}else if(s<mn){b.vx*=mn/(s||1);b.vy*=mn/(s||1)}}
+ for(const b of B){b.x=(b.x+b.vx+W)%W;b.y=(b.y+b.vy+H)%H}}
+function draw(){step();x.fillStyle='rgba(223,233,239,.35)';x.fillRect(0,0,W,H);x.fillStyle='#1d2a35';
+ for(const b of B){const a=Math.atan2(b.vy,b.vx);x.save();x.translate(b.x,b.y);x.rotate(a);x.beginPath();x.moveTo(8,0);x.lineTo(-6,4);x.lineTo(-3,0);x.lineTo(-6,-4);x.closePath();x.fill();x.restore()}
+ requestAnimationFrame(draw)}
+x.fillStyle='#dfe9ef';x.fillRect(0,0,W,H);draw();
+</script></body></html>
