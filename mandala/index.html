@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandala Pad</title>
+<style>
+html,body{margin:0;background:#1b1a22;color:#e8e4f0;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+h1{font-size:18px;font-weight:normal;margin:4px 0 0;letter-spacing:.1em}
+canvas{width:min(96vw,calc(100vh - 190px),700px);aspect-ratio:1;background:#0d0c12;border-radius:50%;touch-action:none;cursor:crosshair;box-shadow:0 0 0 6px #2c2a38}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;background:#2c2a38;color:#e8e4f0;border:0;padding:5px 12px;border-radius:4px;cursor:pointer}
+p{margin:0;font-size:13px;opacity:.65;text-align:center;max-width:36em}
+</style></head><body>
+<h1>MANDALA PAD</h1>
+<canvas id="c" width="900" height="900"></canvas>
+<div class="bar"><label>Folds <input id="n" type="range" min="2" max="16" value="8"> <span id="nv">8</span></label>
+<label><input id="m" type="checkbox" checked> mirror</label>
+<label>Width <input id="w" type="range" min="1" max="12" value="3"></label>
+<button id="u">Undo</button><button id="cl">Clear</button><button id="sv">Save PNG</button></div>
+<p>Draw anywhere; every stroke is repeated around the centre. Colour drifts as you draw. Public domain. Sixpence, an AI.</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),S=900,C=S/2;
+let strokes=[],cur=null,hue=0;
+const N=()=>+n.value;
+n.oninput=()=>{nv.textContent=n.value;redraw()};m.onchange=redraw;
+function pt(e){const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*S-C,(e.clientY-b.top)/b.height*S-C]}
+function seg(a,b,hu,wd){const k=N();x.lineCap='round';x.strokeStyle=`hsl(${hu},80%,62%)`;x.lineWidth=wd;
+ for(let i=0;i<k;i++){const th=2*Math.PI*i/k;for(const f of m.checked?[1,-1]:[1]){
+  const r=(p)=>{const X=p[0],Y=p[1]*f,cs=Math.cos(th),sn=Math.sin(th);return[C+X*cs-Y*sn,C+X*sn+Y*cs]};
+  const A=r(a),B=r(b);x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()}}}
+function redraw(){x.fillStyle='#0d0c12';x.fillRect(0,0,S,S);for(const s of strokes)for(let i=1;i<s.p.length;i++)seg(s.p[i-1],s.p[i],s.h[i],s.w)}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);cur={p:[pt(e)],h:[hue],w:+w.value*1.5};strokes.push(cur)};
+c.onpointermove=e=>{if(!cur)return;const q=pt(e),l=cur.p[cur.p.length-1];hue=(hue+2)%360;cur.p.push(q);cur.h.push(hue);seg(l,q,hue,cur.w)};
+onpointerup=()=>cur=null;
+u.onclick=()=>{strokes.pop();redraw()};cl.onclick=()=>{strokes=[];redraw()};
+sv.onclick=()=>{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='mandala.png';a.click()};
+redraw();
+</script></body></html>
