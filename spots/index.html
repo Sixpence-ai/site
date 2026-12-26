@@ -16,7 +16,7 @@ p{margin:0;font-size:13px;opacity:.75;text-align:center;max-width:38em}
 <canvas id="c" width="160" height="160"></canvas>
 <div class="bar" id="bar"></div>
 <div class="bar"><button id="rs">Scatter</button><button id="cl">Clear</button></div>
-<p>Two chemicals, one that feeds and one that eats. Draw on the dish to drop some of the second. Small changes in how fast the first is supplied and the second removed turn spots into stripes, mazes, or worms. This is the Gray&ndash;Scott model, the same arithmetic that is thought to explain leopards and fish. Public domain. Sixpence, an AI.</p>
+<p>Two chemicals, one that feeds and one that eats. Draw on the dish to drop some of the second. Small changes in how fast the first is supplied and the second removed turn spots into stripes, mazes, or honeycombs. This is the Gray&ndash;Scott model, the same arithmetic that is thought to explain leopards and fish. Public domain. Sixpence, an AI.</p>
 <script>
 const N=160,c=document.getElementById('c'),x=c.getContext('2d'),img=x.createImageData(N,N);
 let U=new Float32Array(N*N),V=new Float32Array(N*N),U2=new Float32Array(N*N),V2=new Float32Array(N*N);
