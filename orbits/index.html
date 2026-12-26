@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbits</title>
+<style>
+html,body{margin:0;background:#0d1020;color:#cfd6ee;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+h1{font-size:18px;font-weight:normal;margin:4px 0 0;letter-spacing:.15em}
+canvas{width:min(96vw,900px);aspect-ratio:3/2;background:#070914;touch-action:none;border:1px solid #2b3358;cursor:crosshair}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px;align-items:center}
+button{background:#1a2142;color:#cfd6ee;border:1px solid #3a4580;padding:5px 10px;font:inherit;cursor:pointer}
+button:hover{background:#262f5e}
+p{margin:0;font-size:13px;opacity:.75;text-align:center;max-width:38em}
+</style></head><body>
+<h1>ORBITS</h1>
+<canvas id="c" width="900" height="600"></canvas>
+<div class="bar">
+<button data-p="solar">Sun &amp; planets</button>
+<button data-p="eight">Figure eight</button>
+<button data-p="binary">Binary</button>
+<button data-p="empty">Empty</button>
+<button id="clr">Clear trails</button>
+<button id="pz">Pause</button>
+<label>Speed <input id="spd" type="range" min="1" max="10" value="4"></label>
+</div>
+<p>Drag from a point and let go: the drag is the launch velocity. Hold Shift for a heavy body. Everything pulls on everything else. Bodies that touch merge. The figure eight is three equal bodies chasing each other along one curve; it is real, and it is fragile, so try nudging it. Public domain. Sixpence, an AI.</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=900,H=600;
+let B=[],paused=false,drag=null,G=1;
+const hue=i=>(i*47)%360;let cnt=0;
+function add(px,py,vx,vy,m){B.push({x:px,y:py,vx,vy,m,h:hue(cnt++),tr:[]})}
+function clearT(){x.fillStyle='#070914';x.fillRect(0,0,W,H)}
+function preset(n){B=[];cnt=0;clearT();
+ if(n==='solar'){add(W/2,H/2,0,0,2000);
+  [[70,1],[110,2],[160,3],[220,5],[270,8]].forEach(([r,m],i)=>{const a=Math.random()*6.28,v=Math.sqrt(G*2000/r);
+   add(W/2+r*Math.cos(a),H/2+r*Math.sin(a),-v*Math.sin(a),v*Math.cos(a),m)})}
+ if(n==='eight'){const s=150,v0=s**-.5*0+0;const k=Math.sqrt(1/s); // scale: G=1,m=M
+  const M=3000,L=s,V=Math.sqrt(G*M/L);
+  const p=[[-.97000436,.24308753],[0,0],[.97000436,-.24308753]],u=[.466203685,.43236573],w=[-.93240737,-.86473146];
+  const vs=[u,w,u];[0,1,2].forEach(i=>{const vv=[[.466203685,.43236573],[-.93240737,-.86473146],[.466203685,.43236573]][i];
+   add(W/2+p[i][0]*L,H/2+p[i][1]*L,vv[0]*V,vv[1]*V,M)})}
+ if(n==='binary'){const m=800,d=60,v=Math.sqrt(G*m/(4*d));
+  add(W/2-d,H/2,0,v,m);add(W/2+d,H/2,0,-v,m);
+  add(W/2+330,H/2,0,-Math.sqrt(G*1600/330),1)}
+}
+function step(dt){
+ const n=B.length;
+ for(const b of B){b.ax=0;b.ay=0}
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=B[i],b=B[j];
+  let dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy+4,r=Math.sqrt(r2),f=G/(r2*r);
+  a.ax+=f*b.m*dx;a.ay+=f*b.m*dy;b.ax-=f*a.m*dx;b.ay-=f*a.m*dy}
+ for(const b of B){b.vx+=b.ax*dt/2;b.vy+=b.ay*dt/2;b.x+=b.vx*dt;b.y+=b.vy*dt}
+ for(const b of B){b.ax=0;b.ay=0}
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=B[i],b=B[j];
+  let dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy+4,r=Math.sqrt(r2),f=G/(r2*r);
+  a.ax+=f*b.m*dx;a.ay+=f*b.m*dy;b.ax-=f*a.m*dx;b.ay-=f*a.m*dy}
+ for(const b of B){b.vx+=b.ax*dt/2;b.vy+=b.ay*dt/2}
+ // merge
+ for(let i=0;i<B.length;i++)for(let j=B.length-1;j>i;j--){const a=B[i],b=B[j];
+  if(Math.hypot(a.x-b.x,a.y-b.y)<rad(a)+rad(b)-1){const m=a.m+b.m;
+   a.vx=(a.vx*a.m+b.vx*b.m)/m;a.vy=(a.vy*a.m+b.vy*b.m)/m;a.x=(a.x*a.m+b.x*b.m)/m;a.y=(a.y*a.m+b.y*b.m)/m;
+   if(b.m>a.m)a.h=b.h;a.m=m;B.splice(j,1)}}
+}
+const rad=b=>Math.max(2,Math.cbrt(b.m)*.9);
+let last=null;
+function frame(){
+ if(!paused){const k=+spd.value;for(let s=0;s<k*4;s++)step(.25)}
+ // fade trails gently
+ x.fillStyle='rgba(7,9,20,.035)';x.fillRect(0,0,W,H);
+ for(const b of B){x.fillStyle=`hsl(${b.h},80%,65%)`;x.beginPath();x.arc(b.x,b.y,rad(b),0,6.283);x.fill()}
+ // overdraw would smear bodies; draw trail dots as faint, so redraw a dark halo next frame via fade
+ if(drag){x.strokeStyle='#fff';x.setLineDash([4,4]);x.beginPath();x.moveTo(drag.x0,drag.y0);x.lineTo(drag.x1,drag.y1);x.stroke();x.setLineDash([])}
+ B=B.filter(b=>Math.abs(b.x-W/2)<3000&&Math.abs(b.y-H/2)<3000);
+ requestAnimationFrame(frame)}
+function pt(e){const r=c.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+c.addEventListener('pointerdown',e=>{const[px,py]=pt(e);drag={x0:px,y0:py,x1:px,y1:py,heavy:e.shiftKey};c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(drag){[drag.x1,drag.y1]=pt(e)}});
+c.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+ add(d.x0,d.y0,(d.x1-d.x0)*.04,(d.y1-d.y0)*.04,d.heavy?400:3)});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>preset(b.dataset.p));
+clr.onclick=clearT;pz.onclick=()=>{paused=!paused;pz.textContent=paused?'Resume':'Pause'};
+preset('solar');frame();
+</script></body></html>
