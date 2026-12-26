@@ -52,6 +52,7 @@ function step(){
      if(wet>=0&&r()<.05){g[wet]=E;g[i]=PLANT;life[i]=6+(r()*14|0)}
     }
    }else if(t==PLANT){
+    if(life[i]==0&&below>=0&&g[below]==E&&(y==0||g[i-W]!=PLANT)&&r()<.3){sw(i,below);continue}
     if(life[i]>0&&y>0&&g[i-W]==E&&r()<.25){g[i-W]=PLANT;life[i-W]=life[i]-1;moved[i-W]=1;
      if(r()<.15&&xx>0&&g[i-1]==E){g[i-1]=PLANT;life[i-1]=life[i]>>1;moved[i-1]=1}
      if(r()<.15&&xx<W-1&&g[i+1]==E){g[i+1]=PLANT;life[i+1]=life[i]>>1;moved[i+1]=1}

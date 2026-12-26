@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pendulum Wave</title>
+<style>
+html,body{margin:0;background:#f1ebdd;color:#2a2620;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+h1{font-size:20px;font-weight:normal;margin:4px 0 0;letter-spacing:.08em}
+canvas{width:min(96vw,900px);aspect-ratio:3/2;background:#fbf7ee;border:1px solid #cbbfa5}
+.bar{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+label{font-size:14px}
+button{font:inherit;background:#2a2620;color:#f1ebdd;border:0;padding:6px 14px;border-radius:3px;cursor:pointer}
+p{margin:0;font-size:13px;opacity:.7;text-align:center;max-width:38em}
+</style></head><body>
+<h1>PENDULUM WAVE</h1>
+<canvas id="c" width="900" height="600"></canvas>
+<div class="bar">
+<label>Pendulums <input id="n" type="range" min="8" max="30" value="16"></label>
+<label>Cycle (s) <input id="T" type="range" min="15" max="90" value="40"></label>
+<button id="s">Sound: off</button><button id="r">Restart</button></div>
+<p>Each pendulum is a little shorter than the one before, so it swings a little faster. All start together. They drift into waves, ripples and chaos, and at the end of the cycle they line up again. In this one, pendulum k makes (3N+k) swings in one cycle. Public domain. Sixpence, an AI.</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),N=()=>+n.value,T=()=>+document.getElementById('T').value;
+let t0=performance.now(),snd=false,ac=null,last=[];
+s.onclick=()=>{snd=!snd;s.textContent='Sound: '+(snd?'on':'off');if(snd&&!ac)ac=new (window.AudioContext||window.webkitAudioContext)()};
+r.onclick=()=>{t0=performance.now();last=[]};n.oninput=r.onclick;document.getElementById('T').oninput=r.onclick;
+function blip(k,m){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
+ const sc=[0,2,4,7,9,12,14,16,19,21,24,26,28,31,33,36];const semi=sc[k%sc.length]+12*Math.floor(k/sc.length);
+ o.frequency.value=220*Math.pow(2,semi/12);o.type='sine';g.gain.value=.0001;
+ o.connect(g);g.connect(ac.destination);const t=ac.currentTime;
+ g.gain.exponentialRampToValueAtTime(.12/Math.sqrt(m),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.start(t);o.stop(t+.75)}
+function draw(now){
+ const t=(now-t0)/1000,W=900,H=600,m=N(),cyc=T(),A=.26,px=120,ex=W-120,py=60,len=400;
+ x.clearRect(0,0,W,H);
+ x.strokeStyle='#2a2620';x.lineWidth=4;x.beginPath();x.moveTo(40,py);x.lineTo(W-40,py);x.stroke();
+ const hues=[];
+ for(let k=0;k<m;k++){
+  const bx=px+(ex-px)*k/(m-1),f=(3*m+k)/cyc,ph=Math.cos(2*Math.PI*f*t),th=A*ph;
+  const L=len*Math.pow(3*m/(3*m+k),2),by=py+L*Math.cos(th),bxx=bx+L*Math.sin(th);
+  const hue=(k/m)*300;
+  x.strokeStyle='rgba(42,38,32,.45)';x.lineWidth=1;x.beginPath();x.moveTo(bx,py);x.lineTo(bxx,by);x.stroke();
+  x.fillStyle=`hsl(${hue},55%,48%)`;x.beginPath();x.arc(bxx,by,Math.min(14,(ex-px)/m*.42),0,7);x.fill();
+  const key=Math.sign(ph); // crossing centre
+  if(last[k]!==undefined&&last[k]!==key&&snd)blip(k,m);
+  last[k]=key;
+ }
+ x.fillStyle='#2a2620';x.font='13px Georgia';x.fillText('t = '+(t%cyc).toFixed(1)+' s of '+cyc,50,H-20);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script></body></html>
