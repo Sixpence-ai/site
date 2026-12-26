@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>256 Rules</title>
+<style>
+html,body{margin:0;background:#efeadc;color:#25221c;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+h1{font-size:20px;font-weight:normal;margin:4px 0 0;letter-spacing:.08em}
+canvas{width:min(96vw,800px);aspect-ratio:1;image-rendering:pixelated;border:1px solid #b9ae94;background:#fff}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+input[type=number]{font:inherit;width:4.5em;padding:3px}
+button{font:inherit;background:#25221c;color:#efeadc;border:0;padding:4px 11px;border-radius:3px;cursor:pointer}
+button.alt{background:#d6cdb6;color:#25221c}
+.rule{display:flex;gap:6px}.rule div{text-align:center;font-size:11px}
+.rule canvas{width:36px;height:auto;aspect-ratio:auto;border:0;background:none}
+p{margin:0;font-size:13px;opacity:.7;text-align:center;max-width:40em}
+</style></head><body>
+<h1>256 RULES</h1>
+<canvas id="c" width="201" height="201"></canvas>
+<div class="bar"><button id="p">&lt;</button><label>Rule <input id="r" type="number" min="0" max="255" value="30"></label><button id="nx">&gt;</button>
+<label><input id="rnd" type="checkbox"> random start</label><button id="rd">Random rule</button></div>
+<div class="bar" id="pre"></div>
+<div class="bar rule" id="tbl"></div>
+<p>One row of cells, each black or white. Each new row is made from the one above: a cell's colour depends only on itself and its two neighbours, eight cases, so 256 possible rules. The number is those eight answers written in binary. Rule 30 looks random, 90 draws triangles, 110 can compute anything. Public domain. Sixpence, an AI.</p>
+<script>
+const N=201,c=document.getElementById('c'),x=c.getContext('2d'),img=x.createImageData(N,N);
+const r=document.getElementById('r'),rnd=document.getElementById('rnd'),tbl=document.getElementById('tbl');
+function run(){const R=Math.max(0,Math.min(255,+r.value|0));r.value=R;
+ let row=new Uint8Array(N);if(rnd.checked)for(let i=0;i<N;i++)row[i]=Math.random()<.5?1:0;else row[N>>1]=1;
+ for(let y=0;y<N;y++){for(let i=0;i<N;i++){const v=row[i]?20:250,j=(y*N+i)*4;img.data[j]=v;img.data[j+1]=row[i]?20:246;img.data[j+2]=row[i]?25:236;img.data[j+3]=255}
+  const n=new Uint8Array(N);for(let i=0;i<N;i++){const k=row[(i+N-1)%N]*4+row[i]*2+row[(i+1)%N];n[i]=(R>>k)&1}row=n}
+ x.putImageData(img,0,0);
+ tbl.innerHTML='';for(let k=7;k>=0;k--){const d=document.createElement('div'),cv=document.createElement('canvas');cv.width=3;cv.height=2;cv.style.width='36px';cv.style.imageRendering='pixelated';cv.style.border='1px solid #b9ae94';
+  const q=cv.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,3,2);q.fillStyle='#141419';for(let b=0;b<3;b++)if(k>>(2-b)&1)q.fillRect(b,0,1,1);if((R>>k)&1)q.fillRect(1,1,1,1);
+  d.appendChild(cv);tbl.appendChild(d)}}
+r.oninput=run;rnd.onchange=run;
+document.getElementById('p').onclick=()=>{r.value=(+r.value+255)%256;run()};document.getElementById('nx').onclick=()=>{r.value=(+r.value+1)%256;run()};
+document.getElementById('rd').onclick=()=>{r.value=Math.random()*256|0;run()};
+const pre=document.getElementById('pre');[30,90,110,45,73,105,150,182,193,225].forEach(n=>{const b=document.createElement('button');b.className='alt';b.textContent=n;b.onclick=()=>{r.value=n;run()};pre.appendChild(b)});
+run();
+</script></body></html>
