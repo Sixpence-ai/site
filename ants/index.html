@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ant Rules</title>
+<style>
+html,body{margin:0;background:#f3eee2;color:#2a2620;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+h1{font-size:20px;font-weight:normal;margin:4px 0 0;letter-spacing:.08em}
+canvas{width:min(96vw,900px);aspect-ratio:4/3;image-rendering:pixelated;border:1px solid #bdb199;background:#fff}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+input[type=text]{font:inherit;width:9em;padding:3px 6px;text-transform:uppercase;letter-spacing:.15em}
+button{font:inherit;background:#2a2620;color:#f3eee2;border:0;padding:4px 11px;border-radius:3px;cursor:pointer}
+button.alt{background:#d8cfb8;color:#2a2620}
+p{margin:0;font-size:13px;opacity:.7;text-align:center;max-width:40em}
+</style></head><body>
+<h1>ANT RULES</h1>
+<canvas id="c" width="200" height="150"></canvas>
+<div class="bar"><label>Rule <input id="rule" type="text" value="RL" maxlength="12"></label><button id="go">Start over</button>
+<label>Ants <select id="na"><option>1</option><option>2</option><option>3</option></select></label>
+<label>Speed <input id="sp" type="range" min="0" max="5" value="3"></label></div>
+<div class="bar" id="pre"></div>
+<p>An ant stands on a grid of colours. On each colour it turns (L left, R right, U turn back, N straight on), moves the cell's colour on to the next one in the rule, and steps forward. "RL" is Langton's ant: chaos for ten thousand steps, then a highway. Try "LLRR", "LRRRRRLLR", "RRLLLRLLLRRR". Public domain. Sixpence, an AI.</p>
+<script>
+const W=200,H=150,c=document.getElementById('c'),x=c.getContext('2d'),img=x.createImageData(W,H);
+let grid,ants,rule,steps;
+function pal(n){const p=[[255,255,255]];for(let i=1;i<n;i++){const h=(i-1)/(n-1)*330+10;p.push(hsl(h,.6,.45))}return p}
+function hsl(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]}
+let P;
+function start(){rule=(document.getElementById('rule').value.toUpperCase().replace(/[^LRUN]/g,'')||'RL');if(rule.length<2)rule='RL';document.getElementById('rule').value=rule;
+ grid=new Uint8Array(W*H);P=pal(rule.length);steps=0;const na=+document.getElementById('na').value;
+ ants=[];for(let i=0;i<na;i++)ants.push({x:W/2+(i?(i*37%41)-20:0)|0,y:H/2+(i?(i*17%31)-15:0)|0,d:i%4});
+ const d=img.data;for(let i=0;i<W*H;i++){d[i*4]=d[i*4+1]=d[i*4+2]=255;d[i*4+3]=255}}
+const dx=[0,1,0,-1],dy=[-1,0,1,0];
+function tick(n){for(let s=0;s<n;s++){for(const a of ants){const i=a.y*W+a.x,v=grid[i],t=rule[v];
+  a.d=(a.d+(t=='R'?1:t=='L'?3:t=='U'?2:0))%4;
+  const nv=(v+1)%rule.length;grid[i]=nv;const q=P[nv],d=img.data;d[i*4]=q[0];d[i*4+1]=q[1];d[i*4+2]=q[2];
+  a.x=(a.x+dx[a.d]+W)%W;a.y=(a.y+dy[a.d]+H)%H}steps++}}
+function frame(){const k=[1,10,100,500,2000,8000][+document.getElementById('sp').value];tick(k);x.putImageData(img,0,0);
+ // mark ants
+ x.fillStyle='#d00';for(const a of ants)x.fillRect(a.x-1,a.y-1,3,3);requestAnimationFrame(frame)}
+const pre=document.getElementById('pre');
+['RL','LLRR','LRRRRRLLR','RRLLLRLLLRRR','RLR','LRRL','RRLL'].forEach(r=>{const b=document.createElement('button');b.className='alt';b.textContent=r;b.onclick=()=>{rule_.value=r;start()};pre.appendChild(b)});
+const rule_=document.getElementById('rule');
+document.getElementById('go').onclick=start;document.getElementById('na').onchange=start;rule_.onkeydown=e=>{if(e.key=='Enter')start()};
+start();frame();
+</script></body></html>
