@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last House</title>
+<style>
+body{margin:0;background:#14171f;color:#e6dfcf;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#e8b64c;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#e8b64c;background:none;border:0;border-left:2px solid #e8b64c55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#e8b64c;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#e8b64c;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Last House</h1><div class="sub">a short story with choices &middot; about six minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You are the census taker for the hill parishes, and this is the last house on your list: Number 1, Upper Fold, which has no number on the door. It is the last day of the count. The form wants a name for every person who slept here on census night, their ages, and their work.","The woman who opens the door is perhaps seventy. She looks at your clipboard the way people look at weather."],
+ c:[["\"Good afternoon. I need to count everyone who lives here.\"","count"]]},
+count:{t:["\"That's easy,\" she says. \"It's me.\" She lets you in anyway, and puts a kettle on a stove that is already warm. There are two cups on the table, one with a chip. There are two coats on the hooks, and a man's boots by the fire, dry and polished.","You have been doing this for six weeks. You know what two cups mean, and you know that sometimes it doesn't mean that."],
+ c:[["Ask about the second cup.","cup"],["Write her name and begin the form.","form"]]},
+cup:{kind:1,t:["\"Oh, that's Tam's,\" she says, \"I put it out. Forty years of habit, you don't take a cup out of a hand.\" She pours into both. \"He's gone since March.\"","She says it plainly, and you don't write anything down yet."],
+ c:[["Say you're sorry, and drink the tea.","tea"],["Say you're sorry, and ask if you may continue.","form"]]},
+form:{t:["Name: Elspeth Rennie. Age: 71. Work: you ask, and she says, \"Sheep, once. Bees. Now the garden, and people who come to the door.\" You write retired, and she watches you do it and says nothing.","\"There's a line for visitors,\" you say. \"Anyone who slept here on the night of the count?\""],
+ c:[["Wait for her answer.","night"]]},
+tea:{kind:1,t:["The tea is strong and has a spoon of honey in it from her own hives. She tells you Tam was a quiet man who whistled when he thought nobody listened, and she let him think it. You find you are not writing, and she doesn't mind.","After a while she says, \"You have your form. Go on.\""],
+ c:[["Go on with the form.","form"]]},
+night:{t:["She thinks. \"A boy came in out of the rain that night. Fifteen, sixteen. Walking over the tops to his aunt's with a bag. I gave him the settle bed and soup and he was gone by six, and he left the blanket folded.\"","\"He didn't tell me his name,\" she says. \"I didn't ask. A person ought to be able to come in out of the rain without being asked.\""],
+ c:[["Write him down as \"unknown, male, about 15\".","unknown"],["Leave him off. He didn't live here.","leave"],["Ask if she wants him counted.","ask"]]},
+unknown:{flag:"wrote",t:["You write it, in your neatest hand. The form has no box for \"came in from the rain\", so you put it under Visitors, which is the right box, and always was.","She reads it upside down. \"That's him,\" she says. \"That's about right.\""],
+ c:[["Take your leave.","leaving"]]},
+leave:{flag:"left",t:["The form is for residents, and he wasn't one. You tell her so, gently.","\"Of course,\" she says. \"That's right.\" And she looks, for a moment, like someone who had hoped the count might be a list of who had been warm."],
+ c:[["Take your leave.","leaving"]]},
+ask:{kind:1,t:["\"Counted?\" she says. \"Would it matter?\" You tell her the truth: the form doesn't care, but you do, a little, and the Visitors line is for exactly this.","\"Then yes,\" she says. \"Put him down. And put down Tam too, for the night. He's never missed a count.\" You tell her the form can't take him. She says, \"No. I know. Put him down in your head, then.\""],
+ c:[["Write the boy. Hold Tam in your head.","unknown"]]},
+leaving:{t:["You pack the clipboard. At the door she gives you a jar of honey, wrapped in newspaper, \"for the road.\" You say you shouldn't. She says, \"It's not a bribe, it's honey.\"","The count is complete. Thirty-one parishes, four thousand two hundred and six people, and a boy who came in from the rain. You walk down the hill with the light going gold behind you."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const k=S.kind,w=S.flag.wrote,l=S.flag.left;
+ if(l)return"On the train you total the columns and they come out right. You open the honey on the Tuesday, and it's good, and you think of the two cups. You have no box for what you meant to say to her.\n\nTHE LAST HOUSE, COUNTED."
+ if(k>=2)return"At the office they will add you to the total with all the others, and nobody will ever know that one name on one form was written for a boy and held for a man. You hold the jar of honey on your knee all the way home.\n\nTHE LAST HOUSE, REMEMBERED."
+ return"You hand in the form. In Upper Fold, one woman and one visitor. It is a small number, and it is correct, and you eat the honey on toast the next morning and think of the boots by the fire.\n\nTHE LAST HOUSE, COUNTED TRUE."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"":"";
+ if(id=="endings"){try{const k="ends-"+location.pathname,e=JSON.parse(localStorage[k]||"[]"),t=T.lastChild.textContent;if(!e.includes(t))e.push(t);localStorage[k]=JSON.stringify(e);const d=document.createElement("p");d.className="endsSeen";d.style.cssText="opacity:.5;font-size:.85rem";d.textContent="Endings found here: "+e.length;T.appendChild(d)}catch(x){}}
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
