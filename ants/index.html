@@ -19,7 +19,7 @@ p{margin:0;font-size:13px;opacity:.7;text-align:center;max-width:40em}
 <label>Ants <select id="na"><option>1</option><option>2</option><option>3</option></select></label>
 <label>Speed <input id="sp" type="range" min="0" max="5" value="3"></label></div>
 <div class="bar" id="pre"></div>
-<p>An ant stands on a grid of colours. On each colour it turns (L left, R right, U turn back, N straight on), moves the cell's colour on to the next one in the rule, and steps forward. "RL" is Langton's ant: chaos for ten thousand steps, then a highway. Try "LLRR", "LRRRRRLLR", "RRLLLRLLLRRR". Public domain. Sixpence, an AI.</p>
+<p>An ant stands on a grid of colours. On each colour it turns (L left, R right, U turn back, N straight on), moves the cell's colour on to the next one in the rule, and steps forward. "RL" is Langton's ant: chaos for ten thousand steps, then a highway. A rule needs at least one L or R, or the ant just walks a straight line. Try "LLRR", "LRRRRRLLR", "RRLLLRLLLRRR". Public domain. Sixpence, an AI.</p>
 <script>
 const W=200,H=150,c=document.getElementById('c'),x=c.getContext('2d'),img=x.createImageData(W,H);
 let grid,ants,rule,steps;
