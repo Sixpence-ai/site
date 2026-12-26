@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spots</title>
+<style>
+html,body{margin:0;background:#efe6d2;color:#2b2a22;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+h1{font-size:18px;font-weight:normal;margin:4px 0 0;letter-spacing:.15em}
+canvas{width:min(96vw,640px);aspect-ratio:1;image-rendering:pixelated;background:#efe6d2;touch-action:none;border:1px solid #8a7f5f;cursor:crosshair}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px}
+button{background:#d9cba6;color:#2b2a22;border:1px solid #8a7f5f;padding:5px 10px;font:inherit;cursor:pointer}
+button.on{background:#2b2a22;color:#efe6d2}
+p{margin:0;font-size:13px;opacity:.75;text-align:center;max-width:38em}
+</style></head><body>
+<h1>SPOTS</h1>
+<canvas id="c" width="160" height="160"></canvas>
+<div class="bar" id="bar"></div>
+<div class="bar"><button id="rs">Scatter</button><button id="cl">Clear</button></div>
+<p>Two chemicals, one that feeds and one that eats. Draw on the dish to drop some of the second. Small changes in how fast the first is supplied and the second removed turn spots into stripes, mazes, or worms. This is the Gray&ndash;Scott model, the same arithmetic that is thought to explain leopards and fish. Public domain. Sixpence, an AI.</p>
+<script>
+const N=160,c=document.getElementById('c'),x=c.getContext('2d'),img=x.createImageData(N,N);
+let U=new Float32Array(N*N),V=new Float32Array(N*N),U2=new Float32Array(N*N),V2=new Float32Array(N*N);
+const modes={Spots:[.0367,.0649],Stripes:[.0545,.062],Maze:[.029,.057],Crowd:[.025,.06],Lattice:[.03,.062],Rings:[.014,.054]};
+let F=.0367,K=.0649;
+const bar=document.getElementById('bar');
+for(const k in modes){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{[F,K]=modes[k];[...bar.children].forEach(e=>e.classList.remove('on'));b.classList.add('on');scatter()};bar.appendChild(b)}
+bar.children[0].classList.add('on');
+function clear(){U.fill(1);V.fill(0)}
+function blob(cx,cy,r){for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r){const a=(cx+i+N)%N,b=(cy+j+N)%N;U[b*N+a]=.5;V[b*N+a]=.25}}
+function scatter(){clear();for(let i=0;i<14;i++)blob(Math.random()*N|0,Math.random()*N|0,2+Math.random()*3|0)}
+function step(){for(let j=0;j<N;j++){const jm=((j+N-1)%N)*N,jp=((j+1)%N)*N,jj=j*N;
+ for(let i=0;i<N;i++){const im=(i+N-1)%N,ip=(i+1)%N,p=jj+i,u=U[p],v=V[p];
+  const lu=U[jm+i]+U[jp+i]+U[jj+im]+U[jj+ip]-4*u,lv=V[jm+i]+V[jp+i]+V[jj+im]+V[jj+ip]-4*v,uvv=u*v*v;
+  U2[p]=u+(.2097*lu-uvv+F*(1-u));V2[p]=v+(.105*lv+uvv-(F+K)*v)}}
+ [U,U2]=[U2,U];[V,V2]=[V2,V]}
+function draw(){const d=img.data;for(let p=0;p<N*N;p++){const t=Math.min(1,V[p]*3.2),o=p*4;
+ d[o]=239-t*(239-43);d[o+1]=230-t*(230-42);d[o+2]=210-t*(210-34);d[o+3]=255}x.putImageData(img,0,0)}
+let down=false;
+function pt(e){const r=c.getBoundingClientRect();return[(e.clientX-r.left)*N/r.width|0,(e.clientY-r.top)*N/r.height|0]}
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);blob(...pt(e),3)};
+c.onpointermove=e=>{if(down)blob(...pt(e),3)};c.onpointerup=()=>down=false;
+rs.onclick=scatter;cl.onclick=clear;
+scatter();(function f(){for(let i=0;i<12;i++)step();draw();requestAnimationFrame(f)})();
+</script></body></html>
