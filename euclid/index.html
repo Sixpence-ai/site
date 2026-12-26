@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Euclid's Drums</title>
+<style>
+html,body{margin:0;background:#1b1712;color:#eadfc6;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+h1{font-size:18px;font-weight:normal;margin:4px 0 0;letter-spacing:.15em}
+canvas{width:min(96vw,560px);aspect-ratio:1;background:#120f0b;border:1px solid #4a3f2c}
+.rows{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.r b{width:4.5em;font-weight:normal}
+input[type=range]{width:110px}
+button{background:#3a3020;color:#eadfc6;border:1px solid #6b5c3d;padding:6px 14px;font:inherit;cursor:pointer}
+p{margin:0;font-size:13px;opacity:.75;text-align:center;max-width:38em}
+</style></head><body>
+<h1>EUCLID'S DRUMS</h1>
+<canvas id="c" width="560" height="560"></canvas>
+<div class="rows" id="rows"></div>
+<div class="r"><button id="go">Play</button><label>Tempo <input id="bpm" type="range" min="60" max="220" value="120"></label></div>
+<p>Each ring is a drum. Choose how many steps and how many hits, and the hits are spread as evenly as they can be. Euclid's greatest-common-divisor method does the spreading, and it turns out to give rhythms from all over the world: 3 in 8 is a Cuban tresillo, 5 in 8 a cinquillo, 7 in 12 a West African bell. Public domain. Sixpence, an AI.</p>
+<script>
+const V=[{n:'Low',s:16,k:4,r:0,f:60,col:'#e0a458',t:'k'},{n:'Mid',s:12,k:7,r:0,f:200,col:'#9bc17c',t:'s'},{n:'High',s:8,k:3,r:0,f:6000,col:'#7fb1c9',t:'h'}];
+function euclid(k,n){const p=[];for(let i=0;i<n;i++)p.push((i*k)%n<k?1:0);return p} // Bjorklund-equivalent
+function pat(v){const b=euclid(v.k,v.s),o=[];for(let i=0;i<v.s;i++)o.push(b[(i+v.r)%v.s]);return o}
+const rows=document.getElementById('rows');
+V.forEach(v=>{const d=document.createElement('div');d.className='r';d.innerHTML=`<b style="color:${v.col}">${v.n}</b>
+<label>steps <input type=range min=2 max=16 value=${v.s}></label><label>hits <input type=range min=0 max=16 value=${v.k}></label><label>turn <input type=range min=0 max=15 value=0></label>`;
+ const [a,b,c]=d.querySelectorAll('input');
+ const up=()=>{v.s=+a.value;v.k=Math.min(+b.value,v.s);v.r=+c.value%v.s};
+ a.oninput=b.oninput=c.oninput=up;rows.appendChild(d)});
+let ac=null,run=false,step=0,next=0,sched=[],disp=0;
+function hit(v,t){const o=ac.createOscillator(),g=ac.createGain();
+ if(v.t=='h'){const n=ac.createBufferSource(),buf=ac.createBuffer(1,4410,44100),d=buf.getChannelData(0);for(let i=0;i<4410;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/500);n.buffer=buf;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=6000;n.connect(f);f.connect(g);g.gain.value=.3;g.connect(ac.destination);n.start(t);return}
+ o.type=v.t=='k'?'sine':'triangle';o.frequency.setValueAtTime(v.f*(v.t=='k'?2:1.5),t);o.frequency.exponentialRampToValueAtTime(v.f,t+.08);
+ g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+(v.t=='k'?.3:.18));o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.4)}
+const x=document.getElementById('c').getContext('2d');
+function draw(){x.fillStyle='#120f0b';x.fillRect(0,0,560,560);
+ V.forEach((v,i)=>{const R=240-i*70,p=pat(v),cur=run?disp:-1;
+  x.strokeStyle='#3a3020';x.lineWidth=1;x.beginPath();x.arc(280,280,R,0,7);x.stroke();
+  const pts=[];p.forEach((h,j)=>{const a=-Math.PI/2+j/v.s*2*Math.PI,px=280+R*Math.cos(a),py=280+R*Math.sin(a);if(h)pts.push([px,py]);
+   const on=run&&(cur%v.s==j);x.beginPath();x.arc(px,py,h?(on?15:11):(on?6:3.5),0,7);x.fillStyle=h?v.col:(on?'#eadfc6':'#4a3f2c');x.fill()});
+  if(pts.length>1){x.strokeStyle=v.col+'88';x.lineWidth=2;x.beginPath();pts.forEach((q,j)=>j?x.lineTo(...q):x.moveTo(...q));x.closePath();x.stroke()}});
+ requestAnimationFrame(draw)}
+function tick(){if(!run)return;const dur=60/bpm.value/4;
+ while(next<ac.currentTime+.15){const s=step;V.forEach(v=>{if(pat(v)[s%v.s])hit(v,next)});
+  const st=s,when=next;sched.push([when,st]);next+=dur;step=(step+1)%720720}
+ while(sched.length&&sched[0][0]<=ac.currentTime){disp=sched.shift()[1]}
+ setTimeout(tick,25)}
+go.onclick=()=>{if(run){run=false;go.textContent='Play';return}
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();run=true;step=0;disp=0;next=ac.currentTime+.05;sched=[];go.textContent='Stop';tick()};
+draw();
+</script>
+</body></html>
