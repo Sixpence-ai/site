@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rain on Something</title>
+<style>
+html,body{margin:0;background:#1b2226;color:#cfd8d6;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:34em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(96vw,520px);height:240px;background:#10171a;border:1px solid #384349}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+button{font:inherit;padding:7px 14px;background:#2f3b40;color:#cfd8d6;border:1px solid #5a6a70;cursor:pointer}
+button.on{background:#cfd8d6;color:#1b2226}
+label{font-size:13px;display:flex;gap:6px;align-items:center}
+</style></head><body>
+<h1>RAIN ON SOMETHING</h1>
+<p>Rain made from noise, falling on a roof of your choice. Turn it up, thin it out, add distant thunder. It makes sound, so keep your volume low to start. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="1040" height="480"></canvas>
+<div class="row"><button id="go">start the rain</button></div>
+<div class="row" id="surf"></div>
+<div class="row"><label>rain <input type="range" id="amt" min="0" max="100" value="60"></label><label>wind <input type="range" id="wind" min="0" max="100" value="20"></label><label>thunder <input type="range" id="thu" min="0" max="100" value="15"></label></div>
+<script>
+const $=id=>document.getElementById(id);
+const S={tin:{n:'tin roof',lp:7000,hp:900,q:1.5,tick:2400,tv:.9,body:.3},leaves:{n:'leaves',lp:5000,hp:2500,q:.7,tick:3800,tv:.35,body:.9},window:{n:'window',lp:4200,hp:600,q:3,tick:1500,tv:.7,body:.5},puddle:{n:'puddle',lp:2600,hp:200,q:.9,tick:600,tv:.6,body:1},tent:{n:'tent',lp:3000,hp:350,q:1.2,tick:1100,tv:.55,body:.7}};
+let cur='tin',A=null,N={},drops=[],run=false;
+function noise(c,s){const b=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=c.createBufferSource();n.buffer=b;n.loop=true;return n}
+function build(){A=new AudioContext();const m=A.createGain();m.gain.value=.5;m.connect(A.destination);N.master=m;
+ // body: filtered noise
+ N.body=noise(A);N.hp=A.createBiquadFilter();N.hp.type='highpass';N.lp=A.createBiquadFilter();N.lp.type='lowpass';N.bg=A.createGain();
+ N.body.connect(N.hp);N.hp.connect(N.lp);N.lp.connect(N.bg);N.bg.connect(m);N.body.start();
+ // wind
+ N.w=noise(A);N.wf=A.createBiquadFilter();N.wf.type='bandpass';N.wf.frequency.value=400;N.wf.Q.value=.8;N.wg=A.createGain();N.w.connect(N.wf);N.wf.connect(N.wg);N.wg.connect(m);N.w.start();
+ N.lfo=A.createOscillator();N.lfo.frequency.value=.13;N.lg=A.createGain();N.lfo.connect(N.lg);N.lg.connect(N.wf.frequency);N.lfo.start();
+ // drops
+ N.nb=noise(A).buffer;
+ apply();tick()}
+function apply(){if(!A)return;const s=S[cur],a=$('amt').value/100,t=A.currentTime;
+ N.hp.frequency.setTargetAtTime(s.hp,t,.1);N.lp.frequency.setTargetAtTime(s.lp,t,.1);N.bg.gain.setTargetAtTime(a*a*.35*(.4+s.body*.6),t,.1);
+ N.wg.gain.setTargetAtTime($('wind').value/100*.18,t,.2);N.lg.gain.value=200}
+function drop(){if(!A)return;const s=S[cur],a=$('amt').value/100;const src=A.createBufferSource();src.buffer=N.nb;
+ const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=s.tick*(.6+Math.random()*1.2);f.Q.value=s.q*4;const g=A.createGain(),t=A.currentTime;
+ const v=(.05+Math.random()*.25)*s.tv*(.3+a);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03+Math.random()*.05);
+ const p=A.createStereoPanner();p.pan.value=Math.random()*2-1;src.connect(f);f.connect(g);g.connect(p);p.connect(N.master);src.start(t,Math.random()*2,.12);
+ drops.push({x:Math.random(),y:0,v:.5+Math.random()*.5})}
+function tick(){if(!run)return;const a=$('amt').value/100;const rate=a*a*40+1;drop();setTimeout(tick,Math.random()*1000/rate*1.6)}
+function thunder(){if(!A)return;const t=A.currentTime,s=A.createBufferSource();s.buffer=N.nb;s.loop=true;const f=A.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(260,t);f.frequency.exponentialRampToValueAtTime(50,t+6);
+ const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.4);for(let i=1;i<6;i++)g.gain.linearRampToValueAtTime(.2+Math.random()*.5,t+.4+i*.9);g.gain.exponentialRampToValueAtTime(.001,t+7);
+ s.connect(f);f.connect(g);g.connect(N.master);s.start(t);s.stop(t+7.5);flash=1}
+let flash=0;
+setInterval(()=>{if(run&&Math.random()<$('thu').value/100*.05)thunder()},1000);
+// picture
+const cv=$('c'),x=cv.getContext('2d');
+function frame(){x.fillStyle=`rgb(${16+flash*60},${23+flash*70},${26+flash*80})`;x.fillRect(0,0,1040,480);flash*=.9;
+ const a=$('amt').value/100,w=$('wind').value/100;
+ for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.y+=d.v*.05;if(d.y>1){drops.splice(i,1);continue}x.strokeStyle='#9fb6bd';x.globalAlpha=.5;x.beginPath();const X=d.x*1040+d.y*w*200,Y=d.y*440;x.moveTo(X,Y);x.lineTo(X+w*12,Y+28);x.stroke()}
+ x.globalAlpha=1;x.fillStyle=cur=='puddle'?'#243238':'#2b373c';x.fillRect(0,440,1040,40);
+ if(cur=='tin'){x.fillStyle='#4a5a60';for(let i=0;i<1040;i+=40)x.fillRect(i,436,20,6)}
+ if(cur=='window'){x.strokeStyle='#58707a';x.lineWidth=6;x.strokeRect(80,30,880,400);x.beginPath();x.moveTo(520,30);x.lineTo(520,430);x.moveTo(80,230);x.lineTo(960,230);x.stroke();x.lineWidth=1}
+ if(cur=='tent'){x.fillStyle='#3a4b3f';x.beginPath();x.moveTo(0,440);x.lineTo(520,300);x.lineTo(1040,440);x.fill()}
+ requestAnimationFrame(frame)}
+frame();
+for(const k in S){const b=document.createElement('button');b.textContent=S[k].n;b.id='s'+k;b.onclick=()=>{cur=k;mark();apply()};$('surf').append(b)}
+function mark(){document.querySelectorAll('#surf button').forEach(b=>b.classList.toggle('on',b.id=='s'+cur))}
+['amt','wind','thu'].forEach(i=>$(i).oninput=apply);
+$('go').onclick=()=>{if(!A)build();if(run){run=false;A.suspend();$('go').textContent='start the rain'}else{run=true;A.resume();tick();$('go').textContent='stop the rain'}};
+mark();
+</script></body></html>
