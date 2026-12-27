@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Switchboard</title>
+<style>
+body{margin:0;background:#16140f;color:#e9e0cc;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#d98a3d;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#d98a3d;background:none;border:0;border-left:2px solid #d98a3d55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#d98a3d;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#d98a3d;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>The Switchboard</h1><div class="sub">a short story with choices &middot; about six minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You are the operator at Harrow Cross exchange. Tomorrow at six the village goes onto dials, and the board, forty lines of brass jacks and cord pairs, goes in a skip. Tonight is the last night anyone will say, \"Number, please.\"","It is a quarter to midnight. One drop falls on the board: line 17, the doctor's."],
+ c:[["Plug in. \"Number, please.\"","doctor"]]},
+doctor:{t:["\"Harrow Cross, it's Dr Pell. Ring the Marsh farm, would you. Mrs Marsh is due and Tom's not answering at the house.\"","You know the Marsh line, 31. You also know that Tom Marsh is probably in the pub, and that the pub is line 6."],
+ c:[["Ring 31, as asked.","ring31"],["Ring the pub first.","pub"]]},
+ring31:{late:1,t:["Twelve rings. Nothing. The doctor breathes on the line, waiting, the way people do when they are already putting their coat on.","\"Try the pub,\" he says, as if it were his idea."],
+ c:[["Ring 6.","pub"]]},
+pub:{t:["The landlord answers on the second ring, cheerful. Behind him, a darts match is over and a song has begun. \"Tom? He's here. TOM!\"","You hear the song stop, all at once, in a way you will remember."],
+ c:[["Connect Tom to the doctor, and listen.","listen"],["Connect them, and pull your cord out of the loop.","private"]]},
+listen:{flag:"listened",t:["Everyone knows an operator can listen. Nobody says so. You hear Tom say \"Right,\" three times, and the doctor say, \"The Land Rover, not your bike.\" You feel like a floorboard that has told on the house.","The line clears. A second drop is already falling: line 22."]
+ ,c:[["Answer it.","vicar"]]},
+private:{kind:1,t:["You take your cord out. You have done it ten thousand times, and tonight for the first time you notice that it is a kind of manners: the hand that holds the door and does not come in.","Two minutes later the drop on 31 falls: Tom, from his own kitchen, asking for the doctor's house. You connect him. Somewhere a baby is on its way, and you have not made it any slower."],
+ c:[["Continue.","vicar"]]},
+vicar:{t:["Line 22 is the vicarage. \"Operator,\" says Miss Dunn, who is eighty-one and has rung you every Sunday since the war, \"I wonder if you would be so kind as to put me through to nobody in particular.\"","\"I only want to hear the line,\" she adds. \"I won't be able to after tomorrow, will I, not the same line.\""],
+ c:[["Say that's against regulations, and mean it kindly.","reg"],["Leave her connected to a dead jack, and wait with her.","wait"]]},
+reg:{t:["\"Of course,\" she says at once. \"Forgive me.\" The click when she hangs up is very small, and very polite.","You look at the board for a long time. Eleven lines are lit, all at once, like a cinema coming up at the end."],
+ c:[["Continue.","board"]]},
+wait:{kind:1,t:["You patch her to a spare jack and sit. The line hums: a long soft sound, like a shell held to the ear, with something very far away at the bottom of it. Neither of you speaks.","\"Thank you, dear,\" she says after a minute. \"That was exactly what I wanted.\""],
+ c:[["Continue.","board"]]},
+board:{t:["The calls come faster now, and it takes a moment to see why. The village has been told it is the last night. Everyone with a reason to ring someone has found one.","A man wants the time. A girl wants her sister, who lives four doors down. Someone rings only to say goodnight to you, and does not give a name."],
+ c:[["Take them all, and say goodnight back.","goodnight"],["Take the urgent ones; the rest can wait.","urgent"]]},
+goodnight:{kind:1,t:["You say it forty times. By the end you are saying it differently each time: it is the one thing the machine will never be asked to do.","At ten to six the board goes quiet."],
+ c:[["Continue.","dawn"]]},
+urgent:{late:1,t:["There are no urgent ones. You find that out slowly: just people, each with one good reason, and you in the middle with a cord.","You answer them in the end, in order, though it is slower than it should have been, and by then some have gone to bed."],
+ c:[["Continue.","dawn"]]},
+dawn:{t:["At six, two men in overalls come with a van and a clipboard. They are kind about it. One of them lifts the headset off your hair as if it were a crown he was not sure he was entitled to.","Across the road, at the Marsh farm, a light is on in an upstairs window. Dr Pell's car is outside, and the Land Rover is parked behind it, crooked."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const k=S.kind,l=S.flag.listened;
+ if(l)return"They dial you in the new year, every one of them, and you never pick up. You do not know what you would say. You keep a small guilt in a drawer with the headset, and every so often you take it out and look at it. It was a good job. You were a good operator, mostly.\n\nHARROW CROSS, DISCONNECTED."
+ if(k>=2)return"A card comes through your door a week later, in a careful hand: a name, a date, and \"thank you for staying on the line.\" You pin it by the telephone, a new black one, whose dial you have still not worked out how to love.\n\nHARROW CROSS, CONNECTED."
+ return"The baby is a girl. You hear it from the milkman. You go home and sleep until the afternoon, and when you wake, the telephone in the hall rings, and you stand looking at it a while before you pick it up.\n\nHARROW CROSS, CLOSED."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"":"";
+ if(id=="endings"){try{const k="ends-"+location.pathname,e=JSON.parse(localStorage[k]||"[]"),t=T.lastChild.textContent;if(!e.includes(t))e.push(t);localStorage[k]=JSON.stringify(e);const d=document.createElement("p");d.className="endsSeen";d.style.cssText="opacity:.5;font-size:.85rem";d.textContent="Endings found here: "+e.length;T.appendChild(d)}catch(x){}}
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
