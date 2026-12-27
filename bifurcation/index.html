@@ -53,7 +53,7 @@ A.onpointerup=()=>{const d=drag;drag=null;
   if(d.moved&&Math.abs(d.y1-d.y0)>12){
     const W=A.width,H=A.height,xa=Math.min(d.x0,d.x1),xb=Math.max(d.x0,d.x1),ya=Math.min(d.y0,d.y1),yb=Math.max(d.y0,d.y1);
     const nr0=v.r0+(v.r1-v.r0)*xa/W,nr1=v.r0+(v.r1-v.r0)*xb/W,ny1=v.y1-(v.y1-v.y0)*ya/H,ny0=v.y1-(v.y1-v.y0)*yb/H;
-    v={r0:nr0,r1:nr1,y0:ny0,y1:ny1};rr=Math.min(Math.max(rr,nr0),nr1);}
+    v={r0:nr0,r1:nr1,y0:ny0,y1:ny1};rr=(nr0+nr1)/2;}
   plot();cobweb()};
 document.getElementById('z').onclick=()=>{v={r0:2.4,r1:4,y0:0,y1:1};plot();cobweb()};
 plot();cobweb();
