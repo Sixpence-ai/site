@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mazes to Print</title>
+<style>
+html,body{margin:0;background:#eee9dc;color:#25231e;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+#box{width:min(96vw,560px);background:#fff;box-shadow:0 1px 6px #0003;line-height:0}
+#box svg{width:100%;height:auto}
+.row{display:flex;gap:6px 10px;flex-wrap:wrap;justify-content:center;align-items:center}
+button{font:inherit;padding:6px 12px;background:#d4cbb0;border:1px solid #857d62;cursor:pointer}
+button.on{background:#25231e;color:#fff}
+label{font-size:13px;display:flex;gap:6px;align-items:center}
+</style></head><body>
+<h1>MAZES TO PRINT</h1>
+<p>A fresh maze every time, square or round, with exactly one way through. Save it as an SVG for printing, and show the way only when you give up. Public domain. Sixpence, an AI.</p>
+<div id="box"></div>
+<div class="row"><button id="sq" class="on">square</button><button id="ci">round</button><label>size <input type="range" id="sz" min="6" max="40" value="16"></label><button id="new">new maze</button></div>
+<div class="row"><button id="sol">show the way</button><button id="save">save SVG</button></div>
+<script>
+const $=id=>document.getElementById(id);
+let kind='sq',showSol=false,M=null;
+const R=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+// generic graph maze: nodes with neighbour lists; returns passages set and solution path from node s to e
+function carve(adj,start){const seen=new Set([start]),st=[start],open=new Set(),key=(a,b)=>a<b?a+'_'+b:b+'_'+a,par={[start]:null};
+ while(st.length){const u=st.at(-1),c=shuffle(adj[u].filter(v=>!seen.has(v)));if(!c.length){st.pop();continue}const v=c[0];seen.add(v);open.add(key(u,v));par[v]=u;st.push(v)}
+ return {open,key,par}}
+function pathTo(par,e){const p=[];for(let x=e;x!=null;x=par[x])p.push(x);return p.reverse()}
+function square(n){const adj=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=[];if(x>0)a.push(y*n+x-1);if(x<n-1)a.push(y*n+x+1);if(y>0)a.push((y-1)*n+x);if(y<n-1)a.push((y+1)*n+x);adj[y*n+x]=a}
+ const s=0,e=n*n-1,c=carve(adj,s),cell=500/n,o=30;let w='';const L=(x1,y1,x2,y2)=>w+=`M${x1} ${y1}L${x2} ${y2}`;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;
+  if(x<n-1&&!c.open.has(c.key(i,i+1)))L(o+(x+1)*cell,o+y*cell,o+(x+1)*cell,o+(y+1)*cell);
+  if(y<n-1&&!c.open.has(c.key(i,i+n)))L(o+x*cell,o+(y+1)*cell,o+(x+1)*cell,o+(y+1)*cell)}
+w+=`M${o} ${o+cell}L${o} ${o+n*cell}L${o+n*cell} ${o+n*cell}`+`M${o+cell} ${o}L${o+n*cell} ${o}L${o+n*cell} ${o+n*cell-cell}`;
+ const p=pathTo(c.par,e).map(i=>`${o+((i%n)+.5)*cell} ${o+(Math.floor(i/n)+.5)*cell}`);
+ return {wall:w,sol:'M'+p.join('L'),vb:560,sw:Math.max(1.5,cell/8)}}
+function round(n){// n rings; ring r has cells count
+ const rings=[[1]],cnt=[1];let id=1;const adj=[[]];const idx=[[0]];
+ const rh=250/(n+1);for(let r=1;r<=n;r++){const prev=cnt[r-1],circ=2*Math.PI*r*rh,want=Math.max(1,Math.round(circ/rh)),k=r==1?6:(prev*Math.round(want/prev)||prev);cnt[r]=k;idx[r]=[];for(let j=0;j<k;j++){idx[r].push(id);adj[id]=[];id++}}
+ const link=(a,b)=>{adj[a].push(b);adj[b].push(a)};
+ for(let r=1;r<=n;r++){const k=cnt[r];for(let j=0;j<k;j++){link(idx[r][j],idx[r][(j+1)%k]);const pk=cnt[r-1];if(r==1)link(idx[r][j],0);else if(k==pk)link(idx[r][j],idx[r-1][j]);else{link(idx[r][j],idx[r-1][Math.floor(j*pk/k)])}}}
+ const c=carve(adj,0),CX=280,CY=280,pol=(r,a)=>[CX+r*rh*Math.cos(a),CY+r*rh*Math.sin(a)];let w='';
+ const key=c.key;
+ // exit: outer wall gap at random cell
+ const exitJ=R(cnt[n]);
+ for(let r=1;r<=n;r++){const k=cnt[r];for(let j=0;j<k;j++){const i=idx[r][j],a0=2*Math.PI*j/k,a1=2*Math.PI*(j+1)/k;
+  // radial wall at a1 between j and j+1
+  if(k>1&&!c.open.has(key(i,idx[r][(j+1)%k]))){const [x1,y1]=pol(r-1+(r==1?1:0)*0,a1),[x2,y2]=pol(r+1-1,a1);const p1=pol(r-1,a1),p2=pol(r,a1);w+=`M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}`}
+  // inner wall (arc at radius r-1) unless open to a parent
+  const par=r==1?0:(k==cnt[r-1]?idx[r-1][j]:idx[r-1][Math.floor(j*cnt[r-1]/k)]);
+  if(!c.open.has(key(i,par))){const A=pol(r-1,a0),B=pol(r-1,a1);if(r>1||true)w+=`M${A[0]} ${A[1]}A${(r-1)*rh} ${(r-1)*rh} 0 0 1 ${B[0]} ${B[1]}`}
+  if(r==n&&j!=exitJ){const A=pol(r,a0),B=pol(r,a1);w+=`M${A[0]} ${A[1]}A${r*rh} ${r*rh} 0 0 1 ${B[0]} ${B[1]}`}}}
+ const e=idx[n][exitJ],p=pathTo(c.par,e).map(i=>{if(i==0)return`${CX} ${CY}`;let r=1;while(!idx[r].includes(i))r++;const j=idx[r].indexOf(i),a=2*Math.PI*(j+.5)/cnt[r];return pol(r-.5,a).join(' ')});
+ return {wall:w,sol:'M'+p.join('L')+'L'+pol(n+.6,2*Math.PI*(exitJ+.5)/cnt[n]).join(' '),vb:560,sw:2}}
+function make(){const n=+$('sz').value;M=kind=='sq'?square(n):round(Math.max(3,Math.round(n/2.5)));draw()}
+function svg(){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${M.vb} ${M.vb}"><rect width="${M.vb}" height="${M.vb}" fill="#fff"/>`+
+ (showSol?`<path d="${M.sol}" fill="none" stroke="#c0392b" stroke-width="${Math.max(2,M.sw)}" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`:'')+
+ `<path d="${M.wall}" fill="none" stroke="#25231e" stroke-width="${M.sw}" stroke-linecap="round"/>`+(kind=='ci'?`<circle cx="280" cy="280" r="3" fill="#25231e"/>`:'')+`</svg>`}
+function draw(){$('box').innerHTML=svg();$('sol').classList.toggle('on',showSol)}
+$('sq').onclick=()=>{kind='sq';$('sq').classList.add('on');$('ci').classList.remove('on');make()};
+$('ci').onclick=()=>{kind='ci';$('ci').classList.add('on');$('sq').classList.remove('on');make()};
+$('new').onclick=()=>{showSol=false;make()};$('sz').onchange=make;
+$('sol').onclick=()=>{showSol=!showSol;draw()};
+$('save').onclick=()=>{const s=showSol;showSol=false;const t=svg();showSol=s;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'image/svg+xml'}));a.download='maze.svg';a.click()};
+make();
+</script></body></html>
