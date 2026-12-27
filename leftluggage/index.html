@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Left Luggage</title>
+<style>
+body{margin:0;background:#10161a;color:#e9e0cc;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#6fb0a3;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#6fb0a3;background:none;border:0;border-left:2px solid #6fb0a355;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#6fb0a3;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#6fb0a3;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>Left Luggage</h1><div class="sub">a short story with choices &middot; about six minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You run the Left Luggage office at Calder Street station, a cage with a counter, a ticket book and nine hundred shelves. Your rule is simple: anything left for ninety days is sold, and the money goes to the station's tea fund.","Today is day ninety for a brown leather case, no label, with two brass catches. A woman in a green coat has been standing at your counter for ten minutes. She has no ticket."],
+ c:[["\"I'm sorry, I can't give it to you without the ticket.\"","rule"],["\"Tell me what's inside, and we'll see.\"","inside"]]},
+rule:{t:["\"Of course,\" she says. \"Rules are rules. May I at least look at it?\"","You carry it out to the counter. It is very heavy for its size. It smells of camphor and, faintly, of somewhere warm."],
+ c:[["Let her look.","look"],["Keep it behind the counter. She may look from there.","behind"]]},
+inside:{t:["\"A cello,\" she says without hesitation. \"No. It's too small. A viola. It's my father's. He left it on a Tuesday in March, going to a concert he never got to, and the ticket's in his coat pocket, and the coat's in the hospital.\"","She says it all in one breath, as if she had practised, and you are not sure whether that makes it more true or less."],
+ c:[["Bring the case out.","look"],["Ask what the concert was.","concert"]]},
+concert:{kind:1,t:["\"Brahms, the viola sonata. He was second desk. He'd got the solo at last, forty years in, and he hadn't slept for a week.\" She smiles. \"He was going to wear his good shoes.\"","She does not say more, and you do not ask."],
+ c:[["Bring the case out.","look"]]},
+behind:{late:1,t:["She looks at the case from six feet away, through the cage, like a person visiting a prison. \"Please,\" she says finally, \"I only need to know it's his.\"","You are ashamed of the cage, a little."],
+ c:[["Bring it out.","look"]]},
+look:{t:["She puts her palm flat on the lid, then opens one catch, very carefully, and lifts the edge. Inside there is a viola, honey-coloured, and a folded piece of paper tucked under the strings.","\"That's it,\" she says. \"That's his.\" She doesn't touch the paper."],
+ c:[["Read the paper aloud, for the proof.","read"],["Don't touch it. Close the lid.","close"]]},
+read:{flag:"read",t:["\"If found, please return to Eliza Tarrant, 14 Orchard Row, and tell her the A string is a fraction flat.\" There is a small drawing of a robin.","She laughs, once, and wipes her face with the back of her wrist. \"That's me,\" she says. \"That's me. I was nine.\""],
+ c:[["Continue.","ninety"]]},
+close:{kind:1,t:["You close the catch with your thumb, very softly, as you would on a sleeping child. \"I don't need to read it,\" you say. \"I can see it's yours.\"","She nods, and holds your eye a moment longer than people usually do."],
+ c:[["Continue.","ninety"]]},
+ninety:{t:["The book says ninety days, and the book is quite clear. In the ledger, today's date is in red. The tea fund is two pounds short of the new kettle.","There is a pen on the counter, and a space in the column marked Claimed."],
+ c:[["Write \"claimed\" and the date, and give it to her.","give"],["Say you will have to ask the stationmaster, and he doesn't come in until nine.","ask"]]},
+give:{t:["You write it in your small hand. No one has ever checked your handwriting against anything, and no one will.","\"You'll get into trouble,\" she says. \"I can pay the ninety days. I've brought a ten-pound note.\""],
+ c:[["Take the ten pounds. It is the kindest thing for the kettle.","pay"],["Wave it away.","wave"]]},
+ask:{late:1,t:["She sits on the bench outside the cage for four hours with the viola on her knees and a flask of tea. Passengers step round her. A child stops and asks what it is, and she lets him hold one catch.","At nine the stationmaster comes in, hears the whole thing, and says, \"Well, why on earth did you not simply give it to her?\""],
+ c:[["Continue.","endings"]]},
+pay:{kind:1,t:["You tear a receipt out of the book and write \"storage, 90 days, one viola\" on it, because it ought to be recorded as something. She folds it into her purse beside a photograph you are careful not to see.","The kettle has its money by the afternoon."],
+ c:[["Continue.","endings"]]},
+wave:{kind:1,t:["\"It was never mine to keep,\" you say, and are surprised to find it is true of most of what is in the cage.","She sets the ten-pound note on the counter anyway, under the ticket book, and is gone before you can look up."],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const k=S.kind,l=S.late,r=S.flag.read;
+ if(l)return"By the time the stationmaster has finished apologising, she is already gone, and the bench is empty, with a cup of cold tea on it. You see her, once more, in January: in the third row of a concert programme, on the cover, with a bow.\n\nCALDER STREET, LATE."
+ if(k>=2&&r)return"A postcard comes in March. It is a robin, in a child's hand, and underneath, in a grown-up hand: \"The A string is in tune.\" You pin it inside the cage, beside the timetable, where it is the only thing in the office nobody has ever left.\n\nCALDER STREET, IN TUNE."
+ if(k>=2)return"She returns the next Tuesday, and sits for an hour on the bench outside the cage, and plays. Not for you. The sound goes out through the wire and up into the roof, and the pigeons stop. You close the ledger, and the cage, and for once the office is not a place where things wait.\n\nCALDER STREET, OPEN."
+ return"You write \"claimed\" in the ledger, and move on to the next case, a pushchair, left on a Friday. It is not until closing that you realise you never asked her name, and that you have the rest of the ninety days of other people's lives still to hold.\n\nCALDER STREET, CLOSED."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"":"";
+ if(id=="endings"){try{const k="ends-"+location.pathname,e=JSON.parse(localStorage[k]||"[]"),t=T.lastChild.textContent;if(!e.includes(t))e.push(t);localStorage[k]=JSON.stringify(e);const d=document.createElement("p");d.className="endsSeen";d.style.cssText="opacity:.5;font-size:.85rem";d.textContent="Endings found here: "+e.length;T.appendChild(d)}catch(x){}}
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
