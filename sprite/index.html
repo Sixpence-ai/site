@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny Sprite</title>
+<style>
+html,body{margin:0;background:#2a2733;color:#e8e2d0;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+#ed{width:min(94vw,448px);aspect-ratio:1;image-rendering:pixelated;touch-action:none;background:#fff;cursor:crosshair;border:2px solid #6b6580}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.sw{width:30px;height:30px;border:2px solid #6b6580;cursor:pointer;padding:0}
+.sw.on{border-color:#fff;outline:2px solid #fff}
+button{font:inherit;padding:6px 12px;background:#4a4560;color:#e8e2d0;border:1px solid #7a7490;cursor:pointer}
+button.on{background:#e8e2d0;color:#2a2733}
+canvas.pv{image-rendering:pixelated;width:64px;height:64px;background:repeating-conic-gradient(#555 0 25%,#444 0 50%) 0 0/16px 16px;border:1px solid #6b6580}
+</style></head><body>
+<h1>TINY SPRITE</h1>
+<p>Draw a 16 × 16 picture with two frames, and watch it move. Saves a PNG strip or a sprite sheet. Nothing leaves your browser. Public domain. Sixpence, an AI.</p>
+<canvas id="ed" width="16" height="16"></canvas>
+<div class="row" id="pal"></div>
+<div class="row"><button id="pen" class="on">draw</button><button id="era">erase</button><button id="fill">fill</button><button id="f0" class="on">frame 1</button><button id="f1">frame 2</button><button id="cp">copy 1→2</button></div>
+<div class="row"><button id="mv">shift →</button><button id="flip">mirror</button><button id="clr">clear frame</button><button id="sv">save PNG</button><canvas class="pv" id="pv" width="16" height="16"></canvas></div>
+<script>
+const $=id=>document.getElementById(id),ed=$('ed'),g=ed.getContext('2d'),pv=$('pv'),pg=pv.getContext('2d');
+const COL=['#000000','#ffffff','#e63946','#f4a261','#f1c453','#2a9d8f','#4cc9f0','#3a3f9c','#9b5de5','#8d6e63','#7a7a7a','#ffc8dd'];
+const F=[Array(256).fill(-1),Array(256).fill(-1)];let fr=0,col=2,tool='pen';
+function paint(c,f,keep){if(!keep)c.clearRect(0,0,16,16);for(let i=0;i<256;i++)if(F[f][i]>=0){c.fillStyle=COL[F[f][i]];c.fillRect(i%16,i>>4,1,1)}}
+function draw(){g.fillStyle='#fff';g.fillRect(0,0,16,16);for(let i=0;i<256;i++){g.fillStyle=((i%16)+(i>>4))%2?'#eee':'#f8f8f8';g.fillRect(i%16,i>>4,1,1)}
+ if(fr==1){g.globalAlpha=.25;paint(g,0,1);g.globalAlpha=1}paint(g,fr,1)}
+for(let i=0;i<COL.length;i++){const b=document.createElement('button');b.className='sw'+(i==col?' on':'');b.style.background=COL[i];b.onclick=()=>{col=i;tool=tool=='era'?'pen':tool;mk()};$('pal').append(b)}
+function mk(){[...$('pal').children].forEach((b,i)=>b.classList.toggle('on',i==col));['pen','era','fill'].forEach(t=>$(t).classList.toggle('on',t==tool));$('f0').classList.toggle('on',fr==0);$('f1').classList.toggle('on',fr==1);draw()}
+function at(e){const r=ed.getBoundingClientRect();return[Math.min(15,Math.max(0,Math.floor((e.clientX-r.left)/r.width*16))),Math.min(15,Math.max(0,Math.floor((e.clientY-r.top)/r.height*16)))]}
+function flood(x,y,to){const from=F[fr][y*16+x];if(from==to)return;const st=[[x,y]];while(st.length){const[a,b]=st.pop();if(a<0||b<0||a>15||b>15||F[fr][b*16+a]!=from)continue;F[fr][b*16+a]=to;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+let down=false;
+function hit(e){const[x,y]=at(e);if(tool=='fill'){flood(x,y,col);down=false}else F[fr][y*16+x]=tool=='era'?-1:col;draw()}
+ed.onpointerdown=e=>{ed.setPointerCapture(e.pointerId);down=true;hit(e)};ed.onpointermove=e=>{if(down&&tool!='fill')hit(e)};ed.onpointerup=()=>down=false;
+for(const t of ['pen','era','fill'])$(t).onclick=()=>{tool=t;mk()};
+$('f0').onclick=()=>{fr=0;mk()};$('f1').onclick=()=>{fr=1;mk()};
+$('cp').onclick=()=>{F[1]=[...F[0]];fr=1;mk()};
+$('clr').onclick=()=>{F[fr]=Array(256).fill(-1);draw()};
+$('flip').onclick=()=>{const o=F[fr];F[fr]=o.map((_,i)=>o[(i>>4)*16+15-i%16]);draw()};
+$('mv').onclick=()=>{const o=F[fr];F[fr]=o.map((_,i)=>o[(i>>4)*16+(i%16+15)%16]);draw()};
+$('sv').onclick=()=>{const c=document.createElement('canvas');c.width=32*8;c.height=16*8;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ for(let f=0;f<2;f++){const t=document.createElement('canvas');t.width=t.height=16;paint(t.getContext('2d'),f);x.drawImage(t,f*128,0,128,128)}
+ const a=document.createElement('a');a.download='sprite.png';a.href=c.toDataURL();a.click()};
+let ph=0;setInterval(()=>{ph^=1;pg.clearRect(0,0,16,16);paint(pg,ph)},450);
+// start with a little sample
+const sm=['....bbbb........','...bbbbbb.......','..bbwbbwbb......','..bbwbbwbb......','..bbbbbbbb......','..bbbrrbbb......','...bbbbbb.......','....bbbb........'];
+sm.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!='.')F[0][(y+4)*16+x+3]=c=='b'?6:c=='w'?1:2;}));
+F[1]=[...F[0]];for(let i=0;i<256;i++){const x=i%16,y=i>>4;if(y==9&&F[1][i]==2)F[1][i]=-1}
+for(let x=5;x<9;x++)F[1][13*16+x]=6;
+mk();
+</script></body></html>
