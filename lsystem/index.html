@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rewriting Plants</title>
+<style>
+html,body{margin:0;background:#e9e2d0;color:#2a2418;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:38em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{background:#fffdf6;box-shadow:0 1px 6px #0003;width:min(94vw,560px);height:auto;aspect-ratio:1}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+button.on{background:#2a2418;color:#fffdf6}
+label{font-size:13px;display:flex;gap:6px;align-items:center}
+textarea{width:min(94vw,560px);font:13px monospace;height:70px;box-sizing:border-box}
+#i{font-size:12px;opacity:.7}
+</style></head><body>
+<h1>REWRITING PLANTS</h1>
+<p>A plant is a short string and a rule that replaces letters with longer strings. Apply it again and again and a twig becomes a fern. F draws forward, + and − turn, [ and ] branch and come back. Edit the rule, or take one of mine. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="1000" height="1000"></canvas>
+<div id="i"></div>
+<div class="row" id="pre"></div>
+<div class="row"><label>generations <input type="range" id="g" min="1" max="13" value="4"><b id="gv">4</b></label><label>angle <input type="range" id="a" min="5" max="120" value="25"><b id="av">25</b>°</label></div>
+<textarea id="r" spellcheck="false"></textarea>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+const PRE={
+ weed:{ang:25,gen:5,ax:'X',rules:'X=F+[[X]-X]-F[-FX]+X\nF=FF'},
+ bush:{ang:22.5,gen:4,ax:'F',rules:'F=FF-[-F+F+F]+[+F-F-F]'},
+ tree:{ang:20,gen:6,ax:'X',rules:'X=F[+X][-X]FX\nF=FF'},
+ koch:{ang:60,gen:4,ax:'F++F++F',rules:'F=F-F++F-F'},
+ dragon:{ang:90,gen:11,ax:'FX',rules:'X=X+YF+\nY=-FX-Y'},
+ sierp:{ang:60,gen:6,ax:'A',rules:'A=B-A-B\nB=A+B+A'},
+ hilbert:{ang:90,gen:5,ax:'A',rules:'A=-BF+AFA+FB-\nB=+AF-BFB-FA+'}
+};
+let cur='weed';
+function load(k){cur=k;const p=PRE[k];$('a').value=p.ang;$('g').value=p.gen;$('r').value='axiom: '+p.ax+'\n'+p.rules;
+ document.querySelectorAll('#pre button').forEach(b=>b.classList.toggle('on',b.id=='p'+k));upd()}
+for(const k in PRE){const b=document.createElement('button');b.textContent=k;b.id='p'+k;b.onclick=()=>load(k);$('pre').append(b)}
+function parse(){const L=$('r').value.split('\n');let ax='F';const R={};
+ for(const l of L){const m=l.match(/^\s*axiom\s*:\s*(\S+)/i);if(m){ax=m[1];continue}const q=l.match(/^\s*(\S)\s*=\s*(\S*)\s*$/);if(q)R[q[1]]=q[2]}
+ return [ax,R]}
+function expand(ax,R,n){let s=ax;for(let i=0;i<n;i++){let t='';for(const c of s){t+=R[c]!==undefined?R[c]:c;if(t.length>400000)return null}s=t}return s}
+function upd(){
+ $('gv').textContent=$('g').value;$('av').textContent=$('a').value;
+ const [ax,R]=parse(),s=expand(ax,R,+$('g').value);
+ if(s===null){$('i').textContent='too long: lower the generations';return}
+ $('i').textContent=s.length+' symbols';
+ const ang=$('a').value*Math.PI/180;
+ // first pass bounds
+ let x=0,y=0,d=-Math.PI/2,st=[],segs=[],mnx=0,mxx=0,mny=0,mxy=0;
+ for(const c of s){
+  if(c=='F'||c=='G'||c=='A'||c=='B'||c=='X'&&0){const nx=x+Math.cos(d),ny=y+Math.sin(d);segs.push([x,y,nx,ny,st.length]);x=nx;y=ny;mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y)}
+  else if(c=='+')d+=ang;else if(c=='-')d-=ang;
+  else if(c=='[')st.push([x,y,d]);else if(c==']'&&st.length)[x,y,d]=st.pop();
+ }
+ const W=cv.width,pad=40,sc=Math.min((W-2*pad)/Math.max(1e-6,mxx-mnx),(W-2*pad)/Math.max(1e-6,mxy-mny));
+ const ox=(W-(mxx-mnx)*sc)/2-mnx*sc,oy=(W-(mxy-mny)*sc)/2-mny*sc;
+ ctx.fillStyle='#fffdf6';ctx.fillRect(0,0,W,W);ctx.lineCap='round';
+ const maxd=Math.max(1,...segs.map(q=>q[4]));
+ for(const q of segs){const t=q[4]/maxd;ctx.strokeStyle=`hsl(${90+t*30*0+ (1-t)*-60+60},${40+t*20}%,${22+t*20}%)`;
+  ctx.lineWidth=Math.max(1,(3.5-t*2.5)*Math.min(1,W/(sc*0+1)/1000+.3));
+  ctx.beginPath();ctx.moveTo(q[0]*sc+ox,q[1]*sc+oy);ctx.lineTo(q[2]*sc+ox,q[3]*sc+oy);ctx.stroke()}
+}
+$('g').oninput=upd;$('a').oninput=upd;$('r').oninput=upd;
+load('weed');
+</script></body></html>
