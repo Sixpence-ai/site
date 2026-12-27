@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strange Attractors</title>
+<style>
+html,body{margin:0;background:#0d0f14;color:#d8d2c0;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(96vw,620px);height:auto;aspect-ratio:1;background:#000;box-shadow:0 0 0 1px #333}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+button{font:inherit;padding:6px 12px;background:#2a2d38;color:#d8d2c0;border:1px solid #555;cursor:pointer}
+button.on{background:#d8d2c0;color:#0d0f14}
+#i{font:12px monospace;opacity:.6}
+</style></head><body>
+<h1>STRANGE ATTRACTORS</h1>
+<p>One point, moved by the same two formulas over and over, a few million times. Four numbers decide the picture; most sets of four give a dull knot or fly off, so this one only shows you the ones that work. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="1200" height="1200"></canvas>
+<div id="i"></div>
+<div class="row"><button id="new">another</button><button id="again">same, redrawn</button><button id="save">save picture</button></div>
+<div class="row" id="pal"></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),N=1200;
+const PAL={ember:[[0,0,0],[90,10,10],[230,90,20],[255,220,140],[255,255,240]],ice:[[0,0,6],[10,30,90],[40,140,200],[190,235,255],[255,255,255]],moss:[[0,2,0],[10,50,20],[90,150,40],[230,230,120],[255,255,230]],ink:[[255,252,240],[230,220,200],[150,120,100],[60,40,50],[8,6,14]]};
+let pal='ember',par=null,kind='clifford';
+function rand(){return Math.random()*8-4}
+function step(k,p,x,y){ // clifford / de jong
+ return k=='clifford'?[Math.sin(p[0]*y)+p[2]*Math.cos(p[0]*x),Math.sin(p[1]*x)+p[3]*Math.cos(p[1]*y)]
+  :[Math.sin(p[0]*y)-Math.cos(p[1]*x),Math.sin(p[2]*x)-Math.cos(p[3]*y)]}
+function lyap(k,p){let x=.1,y=.1,dx=.1001,dy=.1,s=0,n=0;
+ for(let i=0;i<3000;i++){[x,y]=step(k,p,x,y);let[a,b]=step(k,p,dx,dy);
+  const d=Math.hypot(a-x,b-y);if(!isFinite(d)||d==0)return -1;
+  if(i>300){s+=Math.log(d/1e-4);n++}dx=x+(a-x)*1e-4/d;dy=y+(b-y)*1e-4/d}
+ return s/n}
+function good(k,p){// positive lyapunov, and wide spread
+ if(lyap(k,p)<0.08)return false;let x=.1,y=.1,mnx=9,mxx=-9,mny=9,mxy=-9;
+ const cells=new Set();for(let i=0;i<20000;i++){[x,y]=step(k,p,x,y);if(i>100){mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y);cells.add((x*20|0)+','+(y*20|0))}}
+ return cells.size>350&&mxx-mnx>1.2&&mxy-mny>1.2}
+function pick(){for(let t=0;t<4000;t++){kind=Math.random()<.6?'clifford':'dejong';const p=[rand(),rand(),kind=='clifford'?Math.random()*2-1:rand(),kind=='clifford'?Math.random()*2-1:rand()].map(v=>+v.toFixed(3));
+ if(good(kind,p)){par=p;return}}par=[-1.4,1.6,1,.7];kind='clifford'}
+function draw(){
+ const grid=new Float32Array(N*N);let x=.1,y=.1;const p=par,k=kind;
+ let mnx=9,mxx=-9,mny=9,mxy=-9;
+ for(let i=0;i<20000;i++){[x,y]=step(k,p,x,y);if(i>50){mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y)}}
+ const sc=(N-60)/Math.max(mxx-mnx,mxy-mny),ox=(N-(mxx-mnx)*sc)/2-mnx*sc,oy=(N-(mxy-mny)*sc)/2-mny*sc;
+ const M=6e6;let mx=0;
+ for(let i=0;i<M;i++){const a=step(k,p,x,y);x=a[0];y=a[1];const px=x*sc+ox|0,py=y*sc+oy|0;if(px>=0&&px<N&&py>=0&&py<N){const v=++grid[py*N+px];if(v>mx)mx=v}}
+ const img=ctx.createImageData(N,N),C=PAL[pal],lm=Math.log(1+mx)*0.9;
+ for(let i=0;i<N*N;i++){let t=Math.log(1+grid[i])/lm;t=Math.min(1,t)**0.8*(C.length-1);const j=Math.min(C.length-2,t|0),f=t-j;
+  for(let c=0;c<3;c++)img.data[i*4+c]=C[j][c]+(C[j+1][c]-C[j][c])*f;img.data[i*4+3]=255}
+ ctx.putImageData(img,0,0);
+ $('i').textContent=(k=='clifford'?'Clifford: ':'de Jong: ')+p.join(', ');}
+for(const k in PAL){const b=document.createElement('button');b.textContent=k;b.id='p'+k;b.onclick=()=>{pal=k;mark();draw()};$('pal').append(b)}
+function mark(){document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.id=='p'+pal))}
+$('new').onclick=()=>{$('i').textContent='looking…';setTimeout(()=>{pick();draw()},20)};
+$('again').onclick=draw;
+$('save').onclick=()=>{const a=document.createElement('a');a.download='attractor.png';a.href=cv.toDataURL();a.click()};
+mark();pick();draw();
+</script></body></html>
