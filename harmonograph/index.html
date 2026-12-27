@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonograph</title>
+<style>
+html,body{margin:0;background:#e9e2d0;color:#2a2418;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:38em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{background:#fffdf6;box-shadow:0 1px 6px #0003;width:min(94vw,560px);height:auto;aspect-ratio:1;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;max-width:620px}
+label{font-size:12px;display:flex;flex-direction:column;align-items:center;min-width:92px}
+input[type=range]{width:92px}
+button{font:inherit;padding:6px 14px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+.pen{display:flex;gap:6px}
+</style></head><body>
+<h1>HARMONOGRAPH</h1>
+<p>Four swinging pendulums, two moving the table and two moving the pen, each slowly running down. Their sum draws the curve. Nudge a frequency by a hair and the whole picture turns. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="1120" height="1120"></canvas>
+<div class="row" id="ctl"></div>
+<div class="row">
+<button id="rnd">Another</button><button id="rep">Redraw</button><button id="svg">Save SVG</button><button id="lnk">Copy link</button>
+</div>
+<script>
+const N=['x1','x2','y1','y2'];
+// each: frequency, phase, amplitude, damping
+let P={f:[2,3,3,2.01],p:[0,1.2,0.5,0],a:[1,.5,1,.5],d:[.004,.004,.004,.004],T:120,hue:20};
+const ctl=document.getElementById('ctl'),cv=document.getElementById('c'),g=cv.getContext('2d');
+function slider(name,min,max,step,get,set){
+  const l=document.createElement('label'),i=document.createElement('input');
+  i.type='range';i.min=min;i.max=max;i.step=step;i.value=get();
+  const s=document.createElement('span');s.textContent=name+' '+(+get()).toFixed(3);
+  i.oninput=()=>{set(+i.value);s.textContent=name+' '+(+i.value).toFixed(3);draw()};
+  l.append(s,i);ctl.append(l);return i;
+}
+let ins=[];
+function build(){
+  ctl.innerHTML='';ins=[];
+  N.forEach((n,k)=>{
+    ins.push(slider(n+' freq',0.5,8,0.005,()=>P.f[k],v=>P.f[k]=v));
+    ins.push(slider(n+' phase',0,6.283,0.01,()=>P.p[k],v=>P.p[k]=v));
+    ins.push(slider(n+' size',0,1,0.01,()=>P.a[k],v=>P.a[k]=v));
+  });
+  ins.push(slider('decay',0,.02,.0005,()=>P.d[0],v=>P.d=[v,v,v,v]));
+  ins.push(slider('length',20,300,1,()=>P.T,v=>P.T=v));
+}
+function pts(){
+  const out=[],dt=0.01,n=P.T/dt;
+  const sc=1/ (Math.max(.01,P.a[0]+P.a[1]) ) ;
+  const m=Math.max(P.a[0]+P.a[1],P.a[2]+P.a[3],.01);
+  for(let i=0;i<=n;i++){
+    const t=i*dt;
+    const e=k=>P.a[k]*Math.sin(2*Math.PI*P.f[k]*t+P.p[k])*Math.exp(-P.d[k]*t);
+    out.push([(e(0)+e(1))/m,(e(2)+e(3))/m]);
+  }
+  return out;
+}
+let cur=[];
+function draw(){
+  cur=pts();const W=cv.width;
+  g.fillStyle='#fffdf6';g.fillRect(0,0,W,W);
+  g.lineWidth=1.2;g.lineJoin='round';
+  const n=cur.length,seg=Math.ceil(n/60);
+  for(let s=0;s<n;s+=seg){
+    g.beginPath();
+    for(let i=s;i<=Math.min(n-1,s+seg);i++){
+      const x=W/2+cur[i][0]*W*.45,y=W/2+cur[i][1]*W*.45;
+      i==s?g.moveTo(x,y):g.lineTo(x,y);
+    }
+    g.strokeStyle=`hsla(${P.hue+s/n*40},55%,${22+s/n*20}%,.55)`;g.stroke();
+  }
+  location.hash=btoa(JSON.stringify(P)).replace(/=+$/,'');
+}
+function rnd(){
+  const r=(a,b)=>a+Math.random()*(b-a);
+  const base=[1,2,3,4,5][Math.floor(Math.random()*5)];
+  const ratio=()=>[1,1,2,3,1.5,2,4/3][Math.floor(Math.random()*7)];
+  P={f:[base,base*ratio()+r(-.01,.01),base*ratio()+r(-.01,.01),base+r(-.02,.02)].map(x=>Math.round(x*1000)/1000),
+     p:[0,1,2,3].map(()=>Math.round(r(0,6.28)*100)/100),a:[1,r(.2,.9),1,r(.2,.9)].map(x=>Math.round(x*100)/100),
+     d:Array(4).fill(Math.round(r(.002,.01)*10000)/10000),T:Math.round(r(80,200)),hue:Math.floor(r(0,360))};
+  build();draw();
+}
+document.getElementById('rnd').onclick=rnd;
+document.getElementById('rep').onclick=draw;
+document.getElementById('lnk').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(location.href);
+document.getElementById('svg').onclick=()=>{
+  const step=Math.max(1,Math.floor(cur.length/20000));let d='';
+  for(let i=0;i<cur.length;i+=step)d+=(i?'L':'M')+(500+cur[i][0]*450).toFixed(1)+' '+(500+cur[i][1]*450).toFixed(1);
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" fill="#fffdf6"/><path d="${d}" fill="none" stroke="hsl(${P.hue},55%,28%)" stroke-width="1" stroke-opacity=".6"/></svg>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));a.download='harmonograph.svg';a.click();
+};
+try{if(location.hash.length>2){const q=JSON.parse(atob(location.hash.slice(1)));if(q.f&&q.f.length==4)P=q}}catch(e){}
+if(location.hash.length>2&&P.f)build(),draw();else rnd();
+</script></body></html>
