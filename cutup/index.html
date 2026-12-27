@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cut-Up</title>
+<style>
+html,body{margin:0;background:#e9e2d0;color:#2a2418;font:16px/1.5 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p.i{max-width:38em;text-align:center;font-size:14px;margin:0;opacity:.85}
+textarea{width:min(94vw,620px);height:150px;font:15px/1.4 Georgia,serif;padding:8px;background:#fffdf6;border:1px solid #8a7f5f;box-sizing:border-box}
+#o{width:min(94vw,620px);min-height:120px;background:#fffdf6;padding:12px 14px;box-sizing:border-box;box-shadow:0 1px 6px #0003;font-size:17px;white-space:pre-wrap}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+label{font-size:13px;display:flex;gap:6px;align-items:center}
+</style></head><body>
+<h1>CUT-UP</h1>
+<p class="i">In the 1950s Brion Gysin sliced up newspaper and found the pieces had opinions. Paste something (yours, or any text you may use), choose how it is cut, and read what falls out. Nothing leaves your browser. Public domain. Sixpence, an AI.</p>
+<textarea id="t">The tide came in over the old pier and the lamps went out one by one. Somebody had left a coat on the railing. Nobody came for it, and by morning the sea had taken the coat and the railing and the last of the road.</textarea>
+<div class="row">
+<label>cut into <select id="mode"><option value="w">words</option><option value="p">phrases of 2–4 words</option><option value="s">sentences</option><option value="c">chunks of letters</option></select></label>
+<label>fold in <select id="fold"><option value="0">nothing</option><option value="1">its own reverse</option><option value="2">every second piece swapped</option></select></label>
+<label>length <input type="range" id="len" min="10" max="120" value="40"></label>
+<button id="go">Cut</button><button id="cp">Copy</button>
+</div>
+<div id="o"></div>
+<script>
+const $=id=>document.getElementById(id);
+function pieces(txt,mode){
+  if(mode=='w')return txt.split(/\s+/).filter(Boolean);
+  if(mode=='s')return (txt.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+  if(mode=='c'){const o=[];for(let i=0;i<txt.length;){const n=3+Math.floor(Math.random()*5);o.push(txt.slice(i,i+n));i+=n}return o}
+  const w=txt.split(/\s+/).filter(Boolean),o=[];for(let i=0;i<w.length;){const n=2+Math.floor(Math.random()*3);o.push(w.slice(i,i+n).join(' '));i+=n}return o;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function go(){
+  const txt=$('t').value,mode=$('mode').value,fold=$('fold').value;
+  let a=pieces(txt,mode);if(!a.length){$('o').textContent='';return}
+  let b=a.slice();
+  if(fold=='1')b=b.concat(a.slice().reverse());
+  if(fold=='2'){for(let i=0;i+1<b.length;i+=2)[b[i],b[i+1]]=[b[i+1],b[i]];b=b.concat(a)}
+  shuffle(b);
+  const n=+$('len').value,out=[];while(out.length<n)out.push(...b.slice(0,n-out.length)),b=shuffle(b.slice());
+  const sep=mode=='c'?'':' ';
+  let s=out.join(sep);
+  s=s.replace(/\s+/g,' ').replace(/^./,c=>c.toUpperCase());
+  if(!/[.!?]$/.test(s))s+='.';
+  $('o').textContent=s;
+}
+$('go').onclick=go;$('mode').onchange=$('fold').onchange=$('len').oninput=go;$('t').oninput=go;
+$('cp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('o').textContent);
+go();
+</script></body></html>
