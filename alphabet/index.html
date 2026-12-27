@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missing Letters</title>
+<style>
+html,body{margin:0;background:#f1ecdf;color:#2a2822;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+textarea{width:min(96vw,560px);height:110px;font:16px Georgia,serif;box-sizing:border-box;padding:8px}
+#g{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;width:min(96vw,560px)}
+.l{text-align:center;border:1px solid #b9ad8d;background:#fffaf0;padding:2px 0 0;font:700 18px monospace;position:relative;overflow:hidden;height:58px}
+.l i{display:block;font:normal 11px monospace;opacity:.7}
+.l s{position:absolute;left:0;right:0;bottom:0;background:#d9b66a;z-index:0;opacity:.55}
+.l b,.l i{position:relative;z-index:1}
+.l.z{background:#2a2822;color:#f1ecdf;border-color:#2a2822}
+#v{text-align:center;min-height:3em;max-width:34em;font-size:15px}
+</style></head><body>
+<h1>MISSING LETTERS</h1>
+<p>Write or paste something. The alphabet shows how often each letter turns up, and the ones you haven't used go dark. A text with every letter is a pangram; one with a letter missing on purpose is a lipogram. Nothing leaves your browser. Public domain. Sixpence, an AI.</p>
+<textarea id="t" spellcheck="false">The quick brown fox jumps over the lazy dog.</textarea>
+<div id="g"></div>
+<div id="v"></div>
+<script>
+const $=id=>document.getElementById(id),A='abcdefghijklmnopqrstuvwxyz';
+function upd(){const s=$('t').value.toLowerCase(),n={};let tot=0;for(const c of s)if(A.includes(c)){n[c]=(n[c]||0)+1;tot++}
+ const mx=Math.max(1,...Object.values(n)),miss=[...A].filter(c=>!n[c]);
+ $('g').innerHTML=[...A].map(c=>`<div class="l${n[c]?'':' z'}"><s style="height:${(n[c]||0)/mx*100}%"></s><b>${c}</b><i>${n[c]||''}</i></div>`).join('');
+ let m;const rep=[...A].filter(c=>n[c]>1);const word=tot==1?'letter':'letters';
+ if(!tot)m='Nothing yet.';
+ else if(!miss.length)m='A pangram: all 26 letters, '+tot+' '+word+' in all'+(tot==26?'. Exactly once each: a perfect pangram.':'.');
+ else if(!rep.length)m='A heterogram: no letter is used twice. Missing: '+miss.join(' ')+'.';
+ else m='Missing '+miss.length+': '+miss.join(' ')+'. '+(miss.length<=3?'Write a whole text without '+(miss.length==1?'it':'them')+' and it is a lipogram.':'')+' Most used: '+[...A].sort((a,b)=>(n[b]||0)-(n[a]||0)).slice(0,3).map(c=>c+' ('+n[c]+')').join(', ')+'.';
+ $('v').textContent=m}
+$('t').oninput=upd;upd();
+</script></body></html>
