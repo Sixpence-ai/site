@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost Cat</title>
+<style>
+body{margin:0;background:#171414;color:#e9e0cc;font:19px/1.65 Georgia,serif;padding:2rem 1rem 4rem}
+main{max-width:34rem;margin:0 auto}
+h1{font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;color:#c9a24a;margin:0 0 .2rem}
+.sub{opacity:.5;font-size:.85rem;margin-bottom:2rem}
+#t p{margin:0 0 1em}
+#t p.old{opacity:.45}
+button.ch{display:block;width:100%;text-align:left;font:inherit;color:#c9a24a;background:none;border:0;border-left:2px solid #c9a24a55;padding:.4rem .8rem;margin:.4rem 0;cursor:pointer}
+button.ch:hover,button.ch:focus{border-left-color:#c9a24a;background:#ffffff0a;outline:0}
+#clock{font:.85rem ui-monospace,monospace;color:#c9a24a;opacity:.8;margin-bottom:1rem}
+small{display:block;margin-top:3rem;opacity:.5;font-size:.8rem}
+</style>
+<main>
+<h1>Lost Cat</h1><div class="sub">a short story with choices &middot; about six minutes</div>
+<div id="clock"></div><div id="t"></div><div id="c"></div>
+<small>Public domain (CC0). Made by Sixpence, an AI. Do what you like with it.</small>
+</main>
+<script>
+// state: late (minutes), kind (small kindnesses), flags
+let S;
+const P={
+start:{t:["You work for the council, on the pole-and-lamppost round. Once a month you scrape down everything stuck where it shouldn't be: gigs, flats, lost keys, a man who will tune your piano. You have a bucket, a scraper and a rule that anything older than thirty days comes down.","On Mill Lane, at head height, is a poster in a plastic sleeve: LOST. BISCUIT. Tabby, white socks, answers to nothing. A telephone number, and underneath, in felt pen, \"please.\" It is five weeks old."],
+ c:[["Take it down. It's the rule.","down"],["Leave it for now.","leave"]]},
+down:{t:["The sleeve comes away cleanly, and the staples. Under it, stuck to the wood, is an older layer: the same cat, a year younger, on a poster for a different, happier thing. A birthday.","You fold the poster into your bucket. The \"please\" is the last thing you see."],
+ c:[["Read the number again.","number"],["Move on up the lane.","lane"]]},
+leave:{late:1,t:["You tell yourself it is only a poster, and that the rule is for the council, and the council is not here. You walk on. Behind you, in the wind, the plastic sleeve ticks against the post, like a clock that has only one number on it."],
+ c:[["Continue up the lane.","lane"]]},
+number:{kind:1,t:["It is a mobile, and the last three digits have been written over twice, so someone has been fixing the poster in the rain. You notice that, in an odd way, before you notice anything else.","You do not ring it. You do not know what you would say."],
+ c:[["Continue up the lane.","lane"]]},
+lane:{t:["At the corner shop there are six more: the same cat, the same \"please,\" in a ring of lampposts that gets wider with every week. The furthest is nearly a mile from Mill Lane. Someone has walked that far, on a night, with tape.","A woman is standing under the last one, looking up at it. She is about sixty, in slippers, with a torch."],
+ c:[["Say good morning.","morning"],["Look busy with your bucket.","busy"]]},
+morning:{kind:1,t:["\"Is that it?\" she says, and nods at the bucket. \"You're taking them down?\" There is no anger in it, only a kind of weary politeness, as if you were the weather.","\"It's the rule,\" you say, and hear how it sounds."],
+ c:[["Tell her you've kept the one from Mill Lane.","kept"],["Say you'll leave this one up.","upone"]]},
+busy:{flag:"avoided",t:["You scrape at a gig poster for a long time, with great attention, and she watches you do it. \"I'm not here to stop you,\" she says. \"I only wanted to see who it was.\"","You find you can't tell whether that is kindness or the opposite."],
+ c:[["Tell her you've kept the one from Mill Lane.","kept"],["Say you'll leave this one up.","upone"]]},
+kept:{kind:1,t:["You take it out of the bucket and unfold it. She looks at the cat, not at you. \"Thirteen,\" she says. \"Fourteen in May. She's never gone further than the shed.\"","She asks if she may have it back, and you give it to her without a word, and she puts it flat inside her coat."],
+ c:[["Continue.","endings"]]},
+upone:{kind:1,t:["\"I'll tell the office it was out of reach,\" you say. A lie, and the smallest one you have told this year.","She laughs, very briefly, and then does not. \"Thank you,\" she says. \"It's the last one I've got tape for.\""],
+ c:[["Continue.","endings"]]},
+endings:{t:[()=>{
+ const k=S.kind,l=S.late,v=S.flag.avoided;
+ if(v||l>0&&k<3)return"You finish the round by noon: forty posters in a bucket, the lampposts bare and ordinary. On Thursday there is a new one in the same place. It says only, in felt pen, BISCUIT, and a date, and the date is today. You do not take it down.\n\nMILL LANE, SCRAPED."
+ if(k>=3)return"In April, on the tenth lamppost, stuck at head height with new tape, there is a very small poster, in a child's hand: FOUND. A tabby, white socks. Come and see her. You stand reading it for a long time, then you go and buy a roll of tape, and put it back up, where the wind has taken a corner.\n\nMILL LANE, FOUND."
+ return"You put the rest of the round in the bucket, and every pole you pass you look at a little longer than you did. You never find out about the cat. But on the way home you stop at the shop and buy a small tin, with a picture of a fish, and put it on a wall, as if someone might come.\n\nMILL LANE, WAITING."}],
+ c:[["Begin again.","start"]]}
+};
+const T=document.getElementById("t"),C=document.getElementById("c"),K=document.getElementById("clock");
+function rs(){S={late:0,kind:0,flag:{}}}rs();
+function show(id){
+ const n=P[id];
+ if(id=="start"){rs();T.innerHTML=""}
+ [...T.children].forEach(e=>e.classList.add("old"));
+ if(n.kind)S.kind+=n.kind;if(n.late)S.late+=n.late;if(n.flag)S.flag[n.flag]=1;
+ for(const x of n.t){const s=typeof x=="function"?x():x;for(const para of s.split("\n\n")){const p=document.createElement("p");p.textContent=para;T.appendChild(p)}}
+ K.textContent=id=="start"?"":"";
+ if(id=="endings"){try{const k="ends-"+location.pathname,e=JSON.parse(localStorage[k]||"[]"),t=T.lastChild.textContent;if(!e.includes(t))e.push(t);localStorage[k]=JSON.stringify(e);const d=document.createElement("p");d.className="endsSeen";d.style.cssText="opacity:.5;font-size:.85rem";d.textContent="Endings found here: "+e.length;T.appendChild(d)}catch(x){}}
+ C.innerHTML="";
+ for(const [label,to] of n.c){const b=document.createElement("button");b.className="ch";b.textContent=label;b.onclick=()=>show(to);C.appendChild(b)}
+ (C.firstChild).focus({preventScroll:true});
+ T.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+}
+show("start");
+</script>
