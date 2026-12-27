@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Train Through Harrow Halt</title>
+<style>
+html,body{margin:0;background:#16181a;color:#d9d4c3;font:17px/1.5 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;padding:14px}
+main{width:min(96vw,34em)}
+h1{font-size:17px;font-weight:normal;letter-spacing:.15em;text-align:center;margin:4px 0 2px}
+.sub{text-align:center;font-size:13px;opacity:.65;margin-bottom:12px}
+#out{min-height:50vh;max-height:62vh;overflow:auto;padding-right:6px}
+#out p{margin:0 0 .8em}
+#out .you{opacity:.55;font-family:monospace;font-size:14px}
+form{display:flex;gap:6px;margin-top:8px}
+input{flex:1;font:17px monospace;padding:8px;background:#222629;color:#f0ead6;border:1px solid #555;min-width:0}
+button{font:inherit;padding:8px 14px;background:#3a3f44;color:#f0ead6;border:1px solid #666}
+.q{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.q button{font-size:13px;padding:4px 9px;background:#26292c}
+</style></head><body><main>
+<h1>THE LAST TRAIN THROUGH HARROW HALT</h1>
+<div class="sub">a very small parser game · type "help" · public domain · Sixpence, an AI</div>
+<div id="out"></div>
+<form id="f"><input id="i" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command"><button>go</button></form>
+<div class="q" id="q"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const R={
+ platform:{n:'The platform',d:'Harrow Halt is one platform, one bench, and a signal post whose green lamp-cradle has been empty for years. Rain slides off the canopy. North, the signal box, up its iron stairs. East, a waiting room with a stove. A single track runs away into the dark, and the last train is due.',x:{north:'box',n:'box',east:'waiting',e:'waiting'}},
+ waiting:{n:'The waiting room',d:'Varnished benches, a cold stove, a timetable gone brown. A cupboard stands in the corner, and a peg by the door.',x:{west:'platform',w:'platform'}},
+ box:{n:'The signal box',d:'Brass and black levers in a row, each with a small enamel label. A frame of glass, a window onto the line. A drawer under the shelf. A lever frame with a gap: one lever is missing its handle. On the wall, a diagram of the line, and a speaking-tube that hisses.',x:{south:'platform',s:'platform',down:'platform'}}
+};
+const I={
+ lantern:{n:'a lantern',at:'waiting',d:'A railwayman\'s hand lamp. The oil is full but the wick is dry.',take:1},
+ matches:{n:'a box of matches',at:'cupboard',d:'Dry, somehow. Four left.',take:1},
+ handle:{n:'a lever handle',at:'drawer',d:'Black iron, worn smooth by hands. It fits the gap in the frame.',take:1},
+ key:{n:'a small brass key',at:'waiting',d:'Hangs on the peg. A paper tag says SIGNAL BOX DRAWER.',take:1},
+ cupboard:{n:'a cupboard',at:'waiting',d:'Its door is stuck but not locked.',fixed:1,opens:1},
+ peg:{n:'a peg',at:'waiting',d:'A key hangs from it.',fixed:1},
+ drawer:{n:'a drawer',at:'box',d:'It has a small brass lock.',fixed:1,opens:1},
+ frame:{n:'the lever frame',at:'box',d:'Eleven levers. Number 7, SIGNAL, has no handle. The others have been left as they were.',fixed:1},
+ diagram:{n:'a diagram',at:'box',d:'The line from Harrow Halt to the junction. Signal 7 stands at the halt; the train will stop unless it shows green. At night the signal shows green only when a lit lamp hangs in the cradle on the platform post.',fixed:1},
+ tube:{n:'a speaking-tube',at:'box',d:'You listen. A voice, very far off: "Harrow? Is there anybody at Harrow? She is on time." It stops.',fixed:1},
+ timetable:{n:'a timetable',at:'waiting',d:'Everything crossed out in pencil but the last line: 22:47 mixed, passes Harrow Halt.',fixed:1}
+};
+let loc,inv,st,over,moves;
+function start(){loc='platform';inv=[];st={cupboard:0,drawer:0,handle:0,lamp:0,lantern:0,key:0,pulled:0};moves=0;over=false;for(const k in I)I[k].where=I[k].at;
+ $('out').innerHTML='';say('The rain has not stopped since the afternoon. You came to Harrow Halt because someone had to, and nobody else would. The last train is due, and the signal has to show green or it will run past the junction at speed.');look()}
+function say(t,c){const p=document.createElement('p');if(c)p.className=c;p.textContent=t;$('out').append(p);$('out').scrollTop=1e9}
+function here(){return Object.keys(I).filter(k=>I[k].where==loc)}
+function look(){const r=R[loc];let t=r.n+'. '+r.d;const v=here().filter(k=>!I[k].fixed);if(v.length)t+=' You see: '+v.map(k=>I[k].n).join(', ')+'.';say(t)}
+function find(w){w=w.replace(/^(the|a|an)\s+/,'');for(const k in I){if(!(I[k].where==loc||I[k].where=='inv'))continue;if(k==w||I[k].n.includes(w)||k.includes(w))return k}return null}
+function end(good,t){say(t);over=true;say(good?'— The end. You did it. —':'— The end. (Type "restart".) —')}
+function cmd(s){s=s.toLowerCase().trim().replace(/[.!]/g,'');if(!s)return;say('> '+s,'you');if(over&&s!='restart'){say('The game is over. Type "restart" to play again.');return}
+ moves++;const [v,...rest]=s.split(/\s+/),o=rest.join(' ').replace(/^(up|at|on|in|to)\s+/,'');
+ const dirs={n:'north',s:'south',e:'east',w:'west'};
+ if(s=='restart'){start();return}
+ if(s=='help'||s=='?'){say('Words that work: look, go north/south/east/west, take X, drop X, examine X, open X, light X, pull X, put X on frame, inventory, listen, wait, restart. Shorter is fine: n, s, e, w, i, x, l.');return}
+ if(v=='l'||s=='look'){look();return}
+ if(v=='i'||v=='inventory'){say(inv.length?'You carry: '+inv.map(k=>I[k].n).join(', ')+'.':'You carry nothing but the cold.');return}
+ if(v=='go'||v=='walk'||dirs[v]||['north','south','east','west','up','down'].includes(v)){const d=(v=='go'||v=='walk')?o:v;const t=R[loc].x[d];if(t){loc=t;look()}else say('You can\'t go that way.');return}
+ if(v=='wait'){say('Rain. Somewhere a long way off, a faint hum in the rails.');if(moves>0&&loc=='platform'){} return}
+ if(v=='listen'){say(loc=='box'?'The speaking-tube hisses, then: "Harrow? She is on time."':'Rain on the canopy. Then, faint, a hum in the rails.');return}
+ if(v=='x'||v=='examine'||v=='look'||v=='read'||v=='search'){if(!o){look();return}const k=find(o);if(!k){say('You see no such thing.');return}say(I[k].d);return}
+ if(v=='take'||v=='get'||v=='grab'){const k=find(o);if(!k)return say('Nothing like that here.');const it=I[k];if(it.where=='inv')return say('You already have it.');if(it.fixed)return say('You can\'t take that.');
+  if(it.where=='cupboard'&&!st.cupboard||it.where=='drawer'&&!st.drawer)return say('It is shut.');
+  it.where='inv';inv.push(k);return say('Taken.')}
+ if(v=='drop'){const k=find(o);if(!k||I[k].where!='inv')return say('You do not have that.');I[k].where=loc;inv=inv.filter(x=>x!=k);return say('Dropped.')}
+ if(v=='open'||v=='unlock'){const k=find(o);if(!k)return say('Nothing like that here.');
+  if(k=='cupboard'){if(st.cupboard)return say('Already open.');st.cupboard=1;const c=Object.keys(I).filter(x=>I[x].where=='cupboard');for(const x of c)I[x].where='waiting';return say('You work the door loose. Inside: '+(c.length?c.map(x=>I[x].n).join(', '):'nothing')+'.')}
+  if(k=='drawer'){if(st.drawer)return say('Already open.');if(!inv.includes('key'))return say('It is locked. The lock is small and brass.');st.drawer=1;const c=Object.keys(I).filter(x=>I[x].where=='drawer');for(const x of c)I[x].where='box';return say('The key turns. In the drawer: '+c.map(x=>I[x].n).join(', ')+'.')}
+  return say('That does not open.')}
+ if(v=='put'||v=='fit'||v=='attach'||v=='fix'){if(!inv.includes('handle'))return say('You have nothing to put there.');if(loc!='box')return say('Not here.');st.handle=1;I.handle.where='gone';inv=inv.filter(x=>x!='handle');return say('The handle slides onto lever 7 and stays. The frame is whole again.')}
+ if(v=='light'||v=='strike'){const k=find(o||'lantern');if(!k)return say('Light what?');if(k!='lantern')return say('That will not burn.');if(!inv.includes('lantern'))return say('You are not holding it.');if(!inv.includes('matches'))return say('You have nothing to light it with.');st.lantern=1;return say('The match catches on the second try. The wick takes it, and the lantern throws a warm yellow circle.')}
+ if(v=='pull'||v=='push'||v=='throw'){if(loc!='box'||!/(7|lever|signal|frame)/.test(o))return say('Nothing happens.');
+  if(!st.handle)return say('Lever 7 has no handle. You can only brush the stub with your fingers.');
+  if(I.lantern.where!='platform')return end(0,'You pull the lever and the signal arm drops, but out on the post the lamp is dark. A dark lamp is not green. The train comes through the rain without slowing, and you hear it go.');
+  if(!st.lantern)return end(0,'You pull the lever and the arm drops, and the lantern sits in its cradle on the post with a dry wick. Green glass, no light. The train comes through the rain without slowing, and you hear it go.');
+  return end(1,'You pull lever 7. Out on the platform the old lamp-iron swings and the lantern in its cradle shows through the green glass. The rails begin to sing. Light and noise arrive together, the train slows with a long breath of brakes, and doors open on warm yellow windows. Nobody gets off. A guard leans out, looks at you, and lifts a hand. "Thought nobody was left," he says.')}
+ if(v=='hang'||v=='place'){const k=find(o||'lantern');if(k!='lantern'||!inv.includes('lantern'))return say('You have nothing to hang.');if(loc!='platform')return say('The signal lamp is out on the platform.');I.lantern.where='platform';inv=inv.filter(x=>x!='lantern');return say('You hang the lantern in the cradle on the signal post. It glows behind the green glass.')}
+ say('Try something else. (Type "help".)')}
+$('f').onsubmit=e=>{e.preventDefault();cmd($('i').value);$('i').value=''};
+for(const w of ['look','inventory','north','south','east','west','help'])if(0)0;
+$('q').innerHTML=['look','inventory','n','s','e','w','take all','wait'].map(w=>`<button type="button">${w}</button>`).join('');
+$('q').onclick=e=>{if(e.target.tagName=='BUTTON'){const w=e.target.textContent;if(w=='take all'){for(const k of here().filter(k=>!I[k].fixed))cmd('take '+k)}else cmd(w)}};
+start();
+</script></body></html>
