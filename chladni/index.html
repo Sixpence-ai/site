@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chladni Plate</title>
+<style>
+html,body{margin:0;background:#e9e2d0;color:#2a2418;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:38em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{background:#1d1a14;box-shadow:0 1px 6px #0003;width:min(94vw,520px);height:auto;aspect-ratio:1}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+label{font-size:13px;display:flex;gap:8px;align-items:center}
+</style></head><body>
+<h1>CHLADNI PLATE</h1>
+<p>Sand on a vibrating square plate runs away from the parts that move and gathers on the lines that stay still. Pick two whole numbers and the grains find the pattern. Slide the pitch up and the pattern grows finer. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="800" height="800"></canvas>
+<div class="row"><label>n <input id="n" type="range" min="1" max="12" value="3"><b id="nv">3</b></label>
+<label>m <input id="m" type="range" min="1" max="12" value="5"><b id="mv">5</b></label>
+<button id="sh">Shake</button><button id="rn">Another</button><label><input type="checkbox" id="mix"> blend with last</label></div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=800,PI=Math.PI;
+let n=3,m=5,pn=1,pm=2,blend=0;
+const pts=new Float32Array(2*30000);
+function shake(){for(let i=0;i<pts.length;i++)pts[i]=Math.random()}
+function f(x,y){
+  const a=Math.cos(n*PI*x)*Math.cos(m*PI*y)-Math.cos(m*PI*x)*Math.cos(n*PI*y);
+  if(!blend)return a;
+  const b=Math.cos(pn*PI*x)*Math.cos(pm*PI*y)-Math.cos(pm*PI*x)*Math.cos(pn*PI*y);
+  return a+b;
+}
+function step(){
+  const e=.0007;
+  for(let i=0;i<pts.length;i+=2){
+    let x=pts[i],y=pts[i+1];
+    const v=f(x,y),gx=(f(x+e,y)-f(x-e,y))/(2*e),gy=(f(x,y+e)-f(x,y-e))/(2*e);
+    // descend |v|: move along -v*grad, plus jitter proportional to |v|
+    const s=.0009,j=.0016*Math.min(1,Math.abs(v));
+    x+=-v*gx*s*0.02*40+(Math.random()-.5)*j;y+=-v*gy*s*0.02*40+(Math.random()-.5)*j;
+    x=x<0?-x:x>1?2-x:x;y=y<0?-y:y>1?2-y:y;
+    pts[i]=x;pts[i+1]=y;
+  }
+}
+function draw(){
+  g.fillStyle='#1d1a14';g.fillRect(0,0,W,W);g.fillStyle='#eadfc0';
+  for(let i=0;i<pts.length;i+=2)g.fillRect(pts[i]*W,pts[i+1]*W,2,2);
+}
+function setN(a,b){if(a>b)[a,b]=[b,a];if(a==b)b=a+1;if(b>12){b=12;a=Math.min(a,11)}
+  if(blend){pn=n;pm=m}n=a;m=b;document.getElementById('n').value=n;document.getElementById('m').value=m;
+  document.getElementById('nv').textContent=n;document.getElementById('mv').textContent=m}
+document.getElementById('n').oninput=e=>{pn=n;pm=m;setN(+e.target.value,m)};
+document.getElementById('m').oninput=e=>{pn=n;pm=m;setN(n,+e.target.value)};
+document.getElementById('sh').onclick=shake;
+document.getElementById('mix').onchange=e=>{blend=e.target.checked?1:0;pn=n;pm=m};
+document.getElementById('rn').onclick=()=>{const a=1+Math.floor(Math.random()*8);pn=n;pm=m;setN(a,a+1+Math.floor(Math.random()*4));shake()};
+shake();
+(function loop(){for(let k=0;k<6;k++)step();draw();requestAnimationFrame(loop)})();
+</script></body></html>
