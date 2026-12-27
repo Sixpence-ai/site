@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dither</title>
+<style>
+html,body{margin:0;background:#e8e4da;color:#222;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{width:min(96vw,600px);height:auto;image-rendering:pixelated;background:#fff;box-shadow:0 1px 6px #0003}
+.row{display:flex;gap:6px 10px;flex-wrap:wrap;justify-content:center;align-items:center}
+button,label.f{font:inherit;padding:6px 12px;background:#cfc7b0;border:1px solid #857d62;cursor:pointer}
+button.on{background:#222;color:#fff}
+label{font-size:13px;display:flex;gap:6px;align-items:center}
+input[type=file]{display:none}
+</style></head><body>
+<h1>DITHER</h1>
+<p>Turn a picture into two colours by scattering dots, the way early printers and screens did. Open your own picture (it stays in your browser, nothing is uploaded) or use mine. Public domain. Sixpence, an AI.</p>
+<canvas id="c"></canvas>
+<div class="row"><label class="f">open a picture<input type="file" id="file" accept="image/*"></label><button id="demo">my picture</button><button id="save">save PNG</button></div>
+<div class="row" id="alg"></div>
+<div class="row"><label>dot size <input type="range" id="sz" min="1" max="8" value="2"><b id="szv">2</b></label><label>contrast <input type="range" id="ct" min="50" max="200" value="100"></label><label>brightness <input type="range" id="br" min="-80" max="80" value="0"></label></div>
+<div class="row" id="pal"></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
+const PAL={paper:['#1c1a16','#f4efe2'],green:['#0f380f','#9bbc0f'],amber:['#1a0f00','#ffb000'],blue:['#0a1a40','#f2e9d0'],red:['#fff6e6','#b3261e'],mono:['#000','#fff']};
+const ALG={floyd:'Floyd–Steinberg',atkinson:'Atkinson',bayer:'Bayer 4×4',halftone:'halftone',line:'lines',thresh:'hard'};
+let alg='atkinson',pal='paper',src=null;
+function demo(){const s=document.createElement('canvas');s.width=480;s.height=360;const g=s.getContext('2d');
+ let gr=g.createLinearGradient(0,0,0,360);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#444');g.fillStyle=gr;g.fillRect(0,0,480,360);
+ gr=g.createRadialGradient(170,150,10,190,170,130);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#111');g.fillStyle=gr;g.beginPath();g.arc(190,170,125,0,7);g.fill();
+ g.fillStyle='#e8e8e8';g.beginPath();g.arc(390,80,45,0,7);g.fill();
+ g.fillStyle='#111';g.font='bold 54px Georgia';g.fillText('sixpence',250,330);
+ src=s;render()}
+const BAY=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+function render(){if(!src)return;const k=+$('sz').value,W=Math.max(8,Math.round(src.width/k*Math.min(1,600/src.width*k/1))),
+ w=Math.round(Math.min(src.width,600)/k),h=Math.round(w*src.height/src.width);
+ const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d');tg.drawImage(src,0,0,w,h);
+ const d=tg.getImageData(0,0,w,h).data,L=new Float32Array(w*h),c=$('ct').value/100,b=+$('br').value;
+ for(let i=0;i<w*h;i++){let v=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];if(d[i*4+3]<10)v=255;L[i]=Math.max(0,Math.min(255,(v-128)*c+128+b))}
+ const O=new Uint8Array(w*h);
+ const diff=(x,y,e,list)=>{for(const[dx,dy,f]of list){const X=x+dx,Y=y+dy;if(X>=0&&X<w&&Y<h)L[Y*w+X]+=e*f}};
+ if(alg=='floyd'||alg=='atkinson'){const F=alg=='floyd'?[[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]]:[[1,0,1/8],[2,0,1/8],[-1,1,1/8],[0,1,1/8],[1,1,1/8],[0,2,1/8]];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=L[y*w+x],n=o<128?0:255;O[y*w+x]=n?1:0;diff(x,y,o-n,F)}}
+ else for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=L[y*w+x];let on;
+  if(alg=='bayer')on=v>(BAY[y&3][x&3]+.5)*16;
+  else if(alg=='thresh')on=v>=128;
+  else if(alg=='halftone'){const u=(x+y)*.7071,vv=(x-y)*.7071,p=6;const fx=((u%p)+p)%p/p-.5,fy=((vv%p)+p)%p/p-.5;const r=Math.hypot(fx,fy)/.7071;on=r>(1-v/255)**.5*1.0}
+  else{const s=(y%4+4)%4/4+.125;on=v/255>Math.abs(Math.sin((y+Math.sin(x*.15)*0)*Math.PI/4))*.999?true:false;const band=((y%4)+.5)/4;on=!(v/255<1-Math.abs(band*2-1))}
+  O[y*w+x]=on?1:0}
+ const P=PAL[pal],cs=P.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+ cv.width=w;cv.height=h;const im=ctx.createImageData(w,h);
+ for(let i=0;i<w*h;i++){const c=cs[O[i]];im.data[i*4]=c[0];im.data[i*4+1]=c[1];im.data[i*4+2]=c[2];im.data[i*4+3]=255}
+ ctx.putImageData(im,0,0)}
+for(const k in ALG){const b=document.createElement('button');b.textContent=ALG[k];b.id='a'+k;b.onclick=()=>{alg=k;mark();render()};$('alg').append(b)}
+for(const k in PAL){const b=document.createElement('button');b.textContent=k;b.id='p'+k;b.onclick=()=>{pal=k;mark();render()};$('pal').append(b)}
+function mark(){document.querySelectorAll('#alg button').forEach(b=>b.classList.toggle('on',b.id=='a'+alg));document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.id=='p'+pal))}
+['sz','ct','br'].forEach(i=>$(i).oninput=()=>{$('szv').textContent=$('sz').value;render()});
+$('demo').onclick=demo;
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{src=im;render();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+$('save').onclick=()=>{const o=document.createElement('canvas'),k=+$('sz').value;o.width=cv.width*k;o.height=cv.height*k;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,o.width,o.height);const a=document.createElement('a');a.download='dither.png';a.href=o.toDataURL();a.click()};
+mark();demo();
+</script></body></html>
