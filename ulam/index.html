@@ -51,7 +51,7 @@ function draw(){
   g.putImageData(img,0,0);
 }
 cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*size),y=Math.floor((e.clientY-r.top)/r.height*size),n=grid[y*size+x];
-  if(n)document.getElementById('i').textContent=n+(isP(n)?' is prime':' = '+fac(n))};
+  if(n)document.getElementById('i').textContent=n==1?'1 is neither prime nor composite':n+(isP(n)?' is prime':' = '+fac(n))};
 function fac(n){const f=[];let m=n;for(let p=2;p*p<=m;p++)while(m%p==0){f.push(p);m/=p}if(m>1)f.push(m);return f.join(' × ')}
 for(const k in R){const b=document.createElement('button');b.textContent=R[k].name;b.id='b'+k;b.onclick=()=>{rule=k;document.querySelectorAll('#rules button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw()};document.getElementById('rules').append(b)}
 document.getElementById('bprimes').classList.add('on');
