@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorting, Heard</title>
+<style>
+html,body{margin:0;background:#e9e2d0;color:#2a2418;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:38em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{background:#fffdf6;box-shadow:0 1px 6px #0003;width:min(94vw,640px);height:auto;aspect-ratio:2/1}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+button.on{background:#2a2418;color:#fffdf6}
+label{font-size:13px;display:flex;gap:6px;align-items:center}
+#st{font-size:13px}
+</style></head><body>
+<h1>SORTING, HEARD</h1>
+<p>Each bar is a note, taller is higher. Six ways to put them in order, played as they go. Bubble sort mutters, merge sort folds, heap sort scatters. Needs sound for the full effect. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="960" height="480"></canvas>
+<div id="st">&nbsp;</div>
+<div class="row" id="al"></div>
+<div class="row"><label>bars <input type="range" id="n" min="8" max="200" value="64"></label>
+<label>speed <input type="range" id="sp" min="1" max="100" value="40"></label>
+<label><input type="checkbox" id="snd" checked> sound</label>
+<button id="sh">Shuffle</button><button id="go">Sort</button></div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getElementById(id);
+let a=[],hi={},alg='bubble',run=0,cmp=0,wr=0,ac;
+function shuffle(){run++;const n=+$('n').value;a=Array.from({length:n},(_,i)=>i+1);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}hi={};cmp=wr=0;draw()}
+function draw(){
+  const W=cv.width,H=cv.height,n=a.length,w=W/n;g.fillStyle='#fffdf6';g.fillRect(0,0,W,H);
+  for(let i=0;i<n;i++){g.fillStyle=hi[i]||'#2a2418';const h=a[i]/n*(H-10);g.fillRect(i*w+(w>4?1:0),H-h,Math.max(1,w-(w>4?2:0)),h)}
+  $('st').textContent=`${alg}: ${cmp} comparisons, ${wr} writes`;
+}
+function tone(v){
+  if(!$('snd').checked)return;
+  if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.value=180*Math.pow(2,v/a.length*3);
+  gn.gain.setValueAtTime(.05,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.08);
+  o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+.09);
+}
+let tick=0;
+async function step(i,j,col){ // visual+audio tick
+  hi={};if(i!=null)hi[i]='#b0402a';if(j!=null)hi[j]='#3a6ea5';
+  const v=a[i??j];tone(v);
+  const delay=Math.max(0,(101-$('sp').value)/3);
+  if(++tick%Math.max(1,Math.floor($('sp').value/20))==0){draw();await new Promise(r=>setTimeout(r,delay))}
+}
+const cmpf=async(i,j,id)=>{cmp++;await step(i,j);return id==run};
+const algs={
+ async bubble(id){for(let i=a.length;i>1;i--)for(let j=0;j<i-1;j++){if(!await cmpf(j,j+1,id))return;if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];wr+=2}}},
+ async insertion(id){for(let i=1;i<a.length;i++){let j=i;while(j>0){if(!await cmpf(j-1,j,id))return;if(a[j-1]>a[j]){[a[j-1],a[j]]=[a[j],a[j-1]];wr+=2;j--}else break}}},
+ async selection(id){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j++){if(!await cmpf(m,j,id))return;if(a[j]<a[m])m=j}[a[i],a[m]]=[a[m],a[i]];wr+=2}},
+ async quick(id){
+   const q=async(l,h)=>{if(l>=h)return true;const p=a[h];let i=l;
+     for(let j=l;j<h;j++){if(!await cmpf(j,h,id))return false;if(a[j]<p){[a[i],a[j]]=[a[j],a[i]];wr+=2;i++}}
+     [a[i],a[h]]=[a[h],a[i]];wr+=2;return await q(l,i-1)&&await q(i+1,h)};
+   await q(0,a.length-1)},
+ async merge(id){
+   const m=async(l,h)=>{if(h-l<1)return true;const mid=(l+h)>>1;if(!await m(l,mid)||!await m(mid+1,h))return false;
+     const L=a.slice(l,mid+1),R=a.slice(mid+1,h+1);let i=0,j=0,k=l;
+     while(i<L.length||j<R.length){if(i<L.length&&(j>=R.length||L[i]<=R[j]))a[k]=L[i++];else a[k]=R[j++];wr++;if(!await cmpf(k,null,id))return false;k++}
+     return true};
+   await m(0,a.length-1)},
+ async heap(id){
+   const n=a.length;
+   const sift=async(s,e)=>{let r=s;while(2*r+1<=e){let c=2*r+1,sw=r;if(!await cmpf(sw,c,id))return false;if(a[sw]<a[c])sw=c;if(c+1<=e){if(!await cmpf(sw,c+1,id))return false;if(a[sw]<a[c+1])sw=c+1}if(sw==r)return true;[a[r],a[sw]]=[a[sw],a[r]];wr+=2;r=sw}return true};
+   for(let s=(n-2)>>1;s>=0;s--)if(!await sift(s,n-1))return;
+   for(let e=n-1;e>0;e--){[a[0],a[e]]=[a[e],a[0]];wr+=2;if(!await sift(0,e-1))return}}
+};
+for(const k in algs){const b=document.createElement('button');b.textContent=k;b.id='b'+k;b.onclick=()=>{alg=k;document.querySelectorAll('#al button').forEach(x=>x.classList.remove('on'));b.classList.add('on');shuffle()};$('al').append(b)}
+$('bbubble').classList.add('on');
+$('n').oninput=shuffle;$('sh').onclick=shuffle;
+$('go').onclick=async()=>{const id=++run;cmp=wr=0;tick=0;await algs[alg](id);if(id!=run)return;
+  for(let i=0;i<a.length;i++){hi={};hi[i]='#4a8a4a';tone(a[i]);draw();await new Promise(r=>setTimeout(r,Math.max(2,600/a.length)));if(id!=run)return}
+  hi={};draw()};
+shuffle();
+</script></body></html>
