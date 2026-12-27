@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Number Spirals</title>
+<style>
+html,body{margin:0;background:#e9e2d0;color:#2a2418;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:38em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{background:#fffdf6;box-shadow:0 1px 6px #0003;width:min(94vw,560px);height:auto;aspect-ratio:1;image-rendering:pixelated}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+button.on{background:#2a2418;color:#fffdf6}
+label{font-size:13px;display:flex;gap:8px;align-items:center}
+#i{font-size:13px;min-height:1.4em}
+</style></head><body>
+<h1>NUMBER SPIRALS</h1>
+<p>Write 1, 2, 3, ... in a square spiral and mark what you like. Primes line up in diagonals that nobody fully explains. Try the other rules, and tap the picture to find out which number you touched. Public domain. Sixpence, an AI.</p>
+<canvas id="c"></canvas>
+<div id="i">&nbsp;</div>
+<div class="row" id="rules"></div>
+<div class="row"><label>size <input id="s" type="range" min="21" max="401" step="2" value="121"><b id="sv">121</b></label>
+<label>start at <input id="st" type="number" value="1" min="1" style="width:5em"></label></div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let rule='primes',size=121,start=1,grid=[];
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i==0)return false;return true};
+const nd=n=>{let c=0;for(let i=1;i*i<=n;i++)if(n%i==0)c+=i*i==n?1:2;return c};
+const col=n=>{let c=0;while(n>1&&c<400){n=n%2?3*n+1:n/2;c++}return c};
+const R={
+ primes:{name:'primes',f:n=>isP(n)?1:0},
+ twins:{name:'twin primes',f:n=>isP(n)&&(isP(n-2)||isP(n+2))?1:0},
+ squares:{name:'divisors',f:n=>Math.min(1,nd(n)/24),grad:1},
+ collatz:{name:'Collatz steps',f:n=>Math.min(1,col(n)/200),grad:1},
+ digits:{name:'digit sum',f:n=>{let s=0;for(const c of String(n))s+=+c;return s/ (9*String(n).length)},grad:1},
+ mod:{name:'n mod 6 = 1 or 5',f:n=>n%6==1||n%6==5?1:0}
+};
+let SP=[];
+function buildSpiral(n){SP=[[0,0]];let x=0,y=0,dx=1,dy=0,len=1,leg=0;
+  while(SP.length<n){x+=dx;y+=dy;SP.push([x,y]);leg++;if(leg==len){leg=0;[dx,dy]=[-dy,dx];if(dy==0)len++}}}
+function spiralPos(i){return SP[i]}
+function draw(){
+  const S=size;if(SP.length<S*S)buildSpiral(S*S);cv.width=cv.height=S;
+  const img=g.createImageData(S,S),c=(S-1)/2;grid=new Array(S*S);
+  for(let i=0;i<S*S;i++){const [dx,dy]=spiralPos(i);const x=c+dx,y=c-dy;if(x<0||y<0||x>=S||y>=S)continue;
+    const n=start+i,v=R[rule].f(n),p=(y*S+x)*4;grid[y*S+x]=n;
+    let r,gg,b;
+    if(R[rule].grad){const u=Math.max(0,Math.min(1,v));r=255-u*215;gg=253-u*190;b=246-u*160}
+    else if(v){r=176;gg=64;b=42}else{r=255;gg=253;b=246}
+    img.data[p]=r;img.data[p+1]=gg;img.data[p+2]=b;img.data[p+3]=255}
+  g.putImageData(img,0,0);
+}
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*size),y=Math.floor((e.clientY-r.top)/r.height*size),n=grid[y*size+x];
+  if(n)document.getElementById('i').textContent=n+(isP(n)?' is prime':' = '+fac(n))};
+function fac(n){const f=[];let m=n;for(let p=2;p*p<=m;p++)while(m%p==0){f.push(p);m/=p}if(m>1)f.push(m);return f.join(' × ')}
+for(const k in R){const b=document.createElement('button');b.textContent=R[k].name;b.id='b'+k;b.onclick=()=>{rule=k;document.querySelectorAll('#rules button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw()};document.getElementById('rules').append(b)}
+document.getElementById('bprimes').classList.add('on');
+document.getElementById('s').oninput=e=>{size=+e.target.value;document.getElementById('sv').textContent=size;draw()};
+document.getElementById('st').onchange=e=>{start=Math.max(1,Math.floor(+e.target.value)||1);draw()};
+draw();
+</script></body></html>
