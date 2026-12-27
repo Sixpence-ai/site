@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stained Glass</title>
+<style>
+html,body{margin:0;background:#e9e2d0;color:#2a2418;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:38em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{background:#111;box-shadow:0 1px 6px #0003;width:min(94vw,560px);height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+button.on{background:#2a2418;color:#fffdf6}
+</style></head><body>
+<h1>STAINED GLASS</h1>
+<p>Tap to set a piece of glass; the window cuts itself so every point belongs to its nearest piece. Drag a piece to move it, double-tap to remove it. Light comes from behind. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="560" height="560"></canvas>
+<div class="row" id="pal"></div>
+<div class="row"><button id="rnd">Scatter</button><button id="lead">Lead: on</button><button id="png">Save PNG</button></div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=560;
+const PALS={church:[[200,40,40],[40,70,170],[230,180,40],[50,140,80],[120,50,140]],sea:[[20,90,120],[40,150,160],[90,190,170],[200,220,200],[15,50,90]],ember:[[170,30,20],[230,100,20],[250,170,40],[90,20,30],[250,220,120]]};
+let pal='church',pts=[],drag=-1,lead=true,last=0;
+function seed(n){pts=[];for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*W,c:Math.floor(Math.random()*5),s:.75+Math.random()*.25})}
+function draw(){
+  const img=g.createImageData(W,W),P=PALS[pal],d=img.data;
+  const own=new Int16Array(W*W);
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){
+    let b=1e9,bi=-1,b2=1e9;
+    for(let i=0;i<pts.length;i++){const dx=x-pts[i].x,dy=y-pts[i].y,q=dx*dx+dy*dy;if(q<b){b2=b;b=q;bi=i}else if(q<b2)b2=q}
+    own[y*W+x]=bi;
+    const k=(y*W+x)*4;
+    if(bi<0){d[k]=d[k+1]=d[k+2]=20;d[k+3]=255;continue}
+    const p=pts[bi],c=P[p.c%P.length],gl=1-Math.min(1,Math.sqrt(b)/180)*.45; // glow towards the centre
+    const edge=Math.sqrt(b2)-Math.sqrt(b);
+    let m=p.s*(.7+gl*.5);
+    if(lead&&edge<2.2){d[k]=d[k+1]=d[k+2]=22;d[k+3]=255;continue}
+    if(edge<6)m*=.8+.2*(edge/6);
+    d[k]=Math.min(255,c[0]*m);d[k+1]=Math.min(255,c[1]*m);d[k+2]=Math.min(255,c[2]*m);d[k+3]=255;
+  }
+  g.putImageData(img,0,0);
+}
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*W]}
+function near(x,y){let b=18*18,bi=-1;pts.forEach((p,i)=>{const q=(p.x-x)**2+(p.y-y)**2;if(q<b){b=q;bi=i}});return bi}
+let pending=false;function redraw(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}
+cv.onpointerdown=e=>{const[x,y]=pos(e),i=near(x,y),now=Date.now();
+  if(i>=0){if(now-last<350){pts.splice(i,1);drag=-1}else drag=i;last=now;cv.setPointerCapture(e.pointerId)}
+  else{pts.push({x,y,c:Math.floor(Math.random()*5),s:.75+Math.random()*.25});drag=pts.length-1;cv.setPointerCapture(e.pointerId);last=now}
+  redraw()};
+cv.onpointermove=e=>{if(drag>=0&&pts[drag]){[pts[drag].x,pts[drag].y]=pos(e);redraw()}};
+cv.onpointerup=()=>{drag=-1};
+for(const k in PALS){const b=document.createElement('button');b.textContent=k;b.id='p'+k;b.onclick=()=>{pal=k;document.querySelectorAll('#pal button').forEach(x=>x.classList.toggle('on',x==b));redraw()};document.getElementById('pal').append(b)}
+document.getElementById('pchurch').classList.add('on');
+document.getElementById('rnd').onclick=()=>{seed(14+Math.floor(Math.random()*20));redraw()};
+document.getElementById('lead').onclick=e=>{lead=!lead;e.target.textContent='Lead: '+(lead?'on':'off');redraw()};
+document.getElementById('png').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL();a.download='glass.png';a.click()};
+seed(22);draw();
+</script></body></html>
