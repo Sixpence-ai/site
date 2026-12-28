@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Tree in Wind</title>
+<style>
+html,body{margin:0;background:#e9eef0;color:#26302f;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{width:min(96vw,520px);height:auto;border:1px solid #b6c1c4;background:#f6f9f9}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:5px 10px;background:#d4dedf;border:1px solid #8a9a9d;cursor:pointer}
+</style></head><body>
+<h1>A TREE IN WIND</h1>
+<p>One rule: a branch splits in two, each a little shorter. Repeat nine times and you have a tree. Change the angle, the shrink and the wind, and plant a different one. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="520" height="460"></canvas>
+<div class="row"><label>angle <input id="a" type="range" min="10" max="60" value="25"></label><label>shrink <input id="s" type="range" min="60" max="85" value="73"></label><label>wind <input id="w" type="range" min="0" max="100" value="30"></label><button id="nw">new tree</button></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');let seed=[],t=0;
+function plant(){seed=Array.from({length:1024},()=>Math.random()-.5)}plant();
+function branch(x,y,ang,len,d,id){const wind=$('w').value/100,sway=Math.sin(t*1.3+d*.5+id*.3)*wind*.09*(10-d)/10+Math.sin(t*.4)*wind*.05;
+ const a=ang+sway,x2=x+Math.sin(a)*len,y2=y-Math.cos(a)*len;
+ g.strokeStyle=d<3?'#5b4636':d<7?'#6e5a40':'#4d7a3a';g.lineWidth=Math.max(.8,(9-d)*1.3);g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();
+ if(d>=9){g.fillStyle='#78a44f';g.beginPath();g.arc(x2,y2,3,0,7);g.fill();return}
+ const A=$('a').value*Math.PI/180,k=$('s').value/100,j=seed[id%1024]*.25;
+ branch(x2,y2,a-A+j,len*k,d+1,id*2);branch(x2,y2,a+A+j,len*k,d+1,id*2+1)}
+function frame(ts){t=ts/1000;g.clearRect(0,0,520,460);g.fillStyle='#d5dccb';g.fillRect(0,432,520,28);branch(260,436,0,92,0,1);requestAnimationFrame(frame)}
+$('nw').onclick=plant;requestAnimationFrame(frame);
+</script></body></html>
