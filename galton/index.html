@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bean Machine</title>
+<style>
+html,body{margin:0;background:#efe8d8;color:#2b2a26;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{width:min(94vw,420px);aspect-ratio:7/9;background:#fffaf0;border:1px solid #b5a98a}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+</style></head><body>
+<h1>BEAN MACHINE</h1>
+<p>Each bean meets a peg and goes left or right, a coin toss, twelve times. No bean is predictable, yet the heap always ends up the same bell shape. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="420" height="540"></canvas>
+<div class="row"><button id="slow">drop 1</button><button id="fast">pour 500</button><button id="bias">fair pegs</button><button id="rs">empty</button><span id="n"></span></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=420,H=540,ROWS=12,SP=30,TOP=60,BINS=ROWS+1,BASE=505;
+let bins=new Array(BINS).fill(0),beans=[],total=0,p=.5;
+const cx=W/2;
+function pegX(r,k){return cx+(k-r/2)*SP}
+function pegY(r){return TOP+r*(SP*.8)}
+function drop(){beans.push({r:0,k:0,t:0,x:cx,y:20,path:[]});}
+function addInstant(){let k=0;for(let r=0;r<ROWS;r++)if(Math.random()<p)k++;bins[k]++;total++}
+document.getElementById('slow').onclick=drop;
+document.getElementById('fast').onclick=()=>{for(let i=0;i<500;i++)addInstant()};
+document.getElementById('bias').onclick=function(){p=p==.5?.65:p==.65?.35:.5;this.textContent=p==.5?'fair pegs':p>.5?'pegs lean right':'pegs lean left'};
+document.getElementById('rs').onclick=()=>{bins.fill(0);beans=[];total=0};
+setInterval(()=>{if(beans.length<40&&Math.random()<.0)drop()},500);
+function frame(){x.clearRect(0,0,W,H);
+ x.fillStyle='#8a7f5f';for(let r=0;r<ROWS;r++)for(let k=0;k<=r;k++){x.beginPath();x.arc(pegX(r,k),pegY(r),3,0,7);x.fill()}
+ // bins
+ const bw=SP,max=Math.max(8,...bins);x.strokeStyle='#b5a98a';
+ for(let b=0;b<BINS;b++){const bx=cx+(b-ROWS/2)*SP-bw/2;x.strokeRect(bx,BASE-170,bw,170);
+  const h=bins[b]/max*165;x.fillStyle='#b3411f';x.fillRect(bx+2,BASE-h,bw-4,h)}
+ // bell overlay
+ if(total>20){x.strokeStyle='#2b6a8a';x.lineWidth=2;x.beginPath();const sd=Math.sqrt(ROWS*p*(1-p)),mu=ROWS*p;
+  for(let i=0;i<=(BINS-1)*10;i++){const b=i/10;const u=(b-mu)/sd;const v=Math.exp(-u*u/2)/(sd*Math.sqrt(2*Math.PI))*total;const px=cx+(b-ROWS/2)*SP+0-SP/2+SP/2,py=BASE-v/max*165;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();x.lineWidth=1}
+ // beans
+ for(const b of beans){b.t+=.12;
+  if(b.r<ROWS){const x0=b.r==0?cx:pegX(b.r-1,b.k0??0),y0=b.r==0?20:pegY(b.r-1);
+   // move toward the peg row r
+   const tx=pegX(b.r,b.k),ty=pegY(b.r)-6;b.x+=(tx-b.x)*.25;b.y+=(ty-b.y)*.25;
+   if(Math.abs(b.x-tx)<1.5&&Math.abs(b.y-ty)<1.5){if(Math.random()<p)b.k++;b.r++;b.k0=b.k}}
+  else{const tx=cx+(b.k-ROWS/2)*SP,ty=BASE-bins[b.k]/Math.max(8,...bins)*165-5;b.x+=(tx-b.x)*.25;b.y+=(ty-b.y)*.25;
+   if(Math.abs(b.y-ty)<2){bins[b.k]++;total++;b.done=1}}
+  x.fillStyle='#3a3528';x.beginPath();x.arc(b.x,b.y,4.5,0,7);x.fill()}
+ beans=beans.filter(b=>!b.done);
+ document.getElementById('n').textContent=total+' beans';
+ requestAnimationFrame(frame)}
+frame();
+</script></body></html>
