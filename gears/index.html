@@ -23,12 +23,12 @@ function ui(){const d=$('in');d.innerHTML='teeth: ';T.forEach((n,i)=>{const e=do
  const a=document.createElement('button');a.textContent='+ gear';a.onclick=()=>{if(T.length<6){T.push(10+Math.floor(Math.random()*10));ui();layout()}};d.append(a);
  const r=document.createElement('button');r.textContent='− gear';r.onclick=()=>{if(T.length>2){T.pop();ui();layout()}};d.append(r)}
 let pos=[],sc=1;function layout(){const P=16,R=T.map(n=>n*P/(2*Math.PI));let cx=R[0];pos=[[cx,0]];for(let i=1;i<T.length;i++){cx+=R[i-1]+R[i];pos.push([cx,0])}
- const total=cx+R[T.length-1]+R[0];sc=Math.min(1.4,(560-30)/total);pos.R=R;
+ const total=cx+R[T.length-1]+R[0];sc=Math.min(2.4,(560-30)/total);pos.R=R;pos.off=(560-total*sc)/2;
  $('t').textContent='ratio of last to first: '+(T[0]/T[T.length-1]).toFixed(3)+' turns per turn'}
 function gear(x,y,n,r,rot,col){const P=16,h=P*.32,N=n*4;g.fillStyle=col;g.strokeStyle='#3a3426';g.lineWidth=1.2;g.beginPath();
  for(let i=0;i<=N;i++){const a=rot+i/N*2*Math.PI,ph=i%4,rad=(ph==1||ph==2)?r+h:r-h;g.lineTo(x+rad*Math.cos(a),y+rad*Math.sin(a))}g.closePath();g.fill();g.stroke();
  g.fillStyle='#faf6ea';g.beginPath();g.arc(x,y,r*.18,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x+(r-h*2)*Math.cos(rot),y+(r-h*2)*Math.sin(rot));g.stroke()}
-function frame(now){const time=(now-t0)/1000,R=pos.R;g.clearRect(0,0,560,300);g.save();g.translate(15,150);g.scale(sc,sc);
+function frame(now){const time=(now-t0)/1000,R=pos.R;g.clearRect(0,0,560,300);g.save();g.translate(pos.off,150);g.scale(sc,sc);
  T.forEach((n,i)=>{const rot=(i%2?-1:1)*time*2*Math.PI*T[0]/n+(i%2?Math.PI/n:0);gear(pos[i][0],0,n,R[i],rot,`hsl(${i*55+20},45%,70%)`)});g.restore();requestAnimationFrame(frame)}
 $('rv').onclick=()=>{const k=2+Math.floor(Math.random()*3);T=Array.from({length:k},()=>8+Math.floor(Math.random()*20));t0=performance.now();ui();layout()};
 ui();layout();requestAnimationFrame(frame);
