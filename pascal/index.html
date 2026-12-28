@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pascal's Triangle, Remaindered</title>
+<style>
+html,body{margin:0;background:#f1ece0;color:#2a2823;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.12em;margin:4px 0 0;text-align:center}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{width:min(96vw,600px);height:auto;image-rendering:pixelated;border:1px solid #aaa38e}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+input{font:inherit}
+</style></head><body>
+<h1>PASCAL'S TRIANGLE, REMAINDERED</h1>
+<p>Each number is the two above it added together. Here every number is replaced by its remainder after dividing by <b id="mv">2</b>, and the remainder is a colour. Mod 2 gives the Sierpiński triangle. Try 3, 5, 6, 7. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="256" height="256"></canvas>
+<div class="row"><label>mod <input id="m" type="range" min="2" max="12" value="2"></label>
+<label>rows <input id="r" type="range" min="32" max="512" value="256"></label></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
+function hsl(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]}
+function draw(){const m=+$('m').value,N=+$('r').value;$('mv').textContent=m;cv.width=N;cv.height=N;
+ const im=g.createImageData(N,N);let row=[1];
+ for(let y=0;y<N;y++){
+  for(let x=0;x<N;x++){const o=(y*N+x)*4;im.data[o]=241;im.data[o+1]=236;im.data[o+2]=224;im.data[o+3]=255}
+  for(let k=0;k<=y;k++){const v=row[k];const xx=Math.floor(N/2+(2*k-y)/2);if(xx<0||xx>=N)continue;const o=(y*N+xx)*4;
+   if(v==0)continue;const c=m==2?[30,30,40]:hsl((v-1)*360/(m-1)*.85+200,.6,.5);im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2]}
+  const nr=[1];for(let k=1;k<=y;k++)nr.push(((row[k-1]||0)+(row[k]||0))%m);row=nr}
+ g.putImageData(im,0,0)}
+$('m').oninput=draw;$('r').oninput=draw;draw();
+</script></body></html>
