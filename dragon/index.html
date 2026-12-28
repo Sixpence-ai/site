@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fold a Strip</title>
+<style>
+html,body{margin:0;background:#efe8d8;color:#2b2a26;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{width:min(94vw,560px);aspect-ratio:1;background:#fffaf0;border:1px solid #b5a98a}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+</style></head><body>
+<h1>FOLD A STRIP</h1>
+<p>Fold a strip of paper in half, then in half again, always the same way, then open it so every crease is a right angle. The pattern of left and right turns is the paper-folding sequence, and the shape it draws is the dragon curve. Each press folds once more. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="560" height="560"></canvas>
+<div class="row"><button id="f">fold again</button><button id="u">unfold once</button><button id="m">colour by fold</button><span id="i"></span></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i);
+let n=1,col=true;
+function turns(n){let t=[];for(let k=0;k<n;k++){const r=t.slice().reverse().map(v=>-v);t=[...t,1,...r]}return t}
+function draw(){const t=turns(n);let px=0,py=0,a=0;const P=[[0,0]];px=1;P.push([1,0]);
+ const fold=[];
+ for(let i=0;i<t.length;i++){a+=t[i]*Math.PI/2;px+=Math.round(Math.cos(a));py+=Math.round(Math.sin(a));P.push([px,py])}
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
+ const s=Math.min(500/(x1-x0||1),500/(y1-y0||1)),ox=280-(x0+x1)/2*s,oy=280-(y0+y1)/2*s;
+ x.fillStyle='#fffaf0';x.fillRect(0,0,560,560);x.lineWidth=Math.max(1,Math.min(4,s/3));x.lineCap='round';x.lineJoin='round';
+ // which fold made this crease: crease index j (1-based) belongs to level = trailing zeros of j, +1 from the last fold backwards
+ for(let i=0;i<P.length-1;i++){let lvl=0;if(i>0){let j=i;while(j%2==0){j/=2;lvl++}}
+  x.strokeStyle=col?`hsl(${(lvl*47)%360},65%,42%)`:'#3a3528';
+  x.beginPath();x.moveTo(P[i][0]*s+ox,P[i][1]*s+oy);x.lineTo(P[i+1][0]*s+ox,P[i+1][1]*s+oy);x.stroke()}
+ $('i').textContent=n+' fold'+(n>1?'s':'')+' · '+(Math.pow(2,n)-1)+' creases'}
+$('f').onclick=()=>{if(n<16)n++;draw()};$('u').onclick=()=>{if(n>1)n--;draw()};$('m').onclick=()=>{col=!col;draw()};
+n=8;draw();
+</script></body></html>
