@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slime Mould</title>
+<style>
+html,body{margin:0;background:#101410;color:#e2e6d4;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(92vw,512px);aspect-ratio:1;border:1px solid #485444;touch-action:none;image-rendering:pixelated;background:#000}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:6px 12px;background:#2a3228;color:#e2e6d4;border:1px solid #6a7864;cursor:pointer}
+</style></head><body>
+<h1>SLIME MOULD</h1>
+<p>Six thousand tiny agents each leave a trail and steer toward the strongest trail ahead of them. Nobody plans anything, and yet they build networks. Touch the dish to lay food; they like it. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="160" height="160"></canvas>
+<div class="row"><button id="rs">restart</button><button id="pp">pause</button><button id="cf">clear food</button></div>
+<script>
+const N=160,M=6000,c=document.getElementById('c'),x=c.getContext('2d');
+let T,T2,food,px,py,pa,run=true;
+function reset(){T=new Float32Array(N*N);T2=new Float32Array(N*N);food=new Float32Array(N*N);px=new Float32Array(M);py=new Float32Array(M);pa=new Float32Array(M);
+ for(let i=0;i<M;i++){const r=Math.random()*N*.3,t=Math.random()*6.283;px[i]=N/2+Math.cos(t)*r;py[i]=N/2+Math.sin(t)*r;pa[i]=t+3.14}}
+const S=3.5,TURN=.45,SPEED=1;
+function sense(i,da){const a=pa[i]+da,u=(Math.floor(px[i]+Math.cos(a)*S)+N)%N,v=(Math.floor(py[i]+Math.sin(a)*S)+N)%N;return T[v*N+u]+food[v*N+u]*3}
+function step(){
+ for(let i=0;i<M;i++){const l=sense(i,-.6),f=sense(i,0),r=sense(i,.6);
+  if(f<l&&f<r)pa[i]+=(Math.random()<.5?-1:1)*TURN;else if(l>r)pa[i]-=TURN;else if(r>l)pa[i]+=TURN;
+  px[i]=(px[i]+Math.cos(pa[i])*SPEED+N)%N;py[i]=(py[i]+Math.sin(pa[i])*SPEED+N)%N;
+  const k=(Math.floor(py[i])%N)*N+Math.floor(px[i])%N;T[k]=Math.min(T[k]+.9,4)}
+ for(let j=0;j<N;j++){const jm=((j+N-1)%N)*N,jp=((j+1)%N)*N,jj=j*N;for(let i=0;i<N;i++){const im=(i+N-1)%N,ip=(i+1)%N;
+  T2[jj+i]=(T[jj+i]*4+T[jm+i]+T[jp+i]+T[jj+im]+T[jj+ip])/8*.93}}
+ [T,T2]=[T2,T]}
+const im=x.createImageData(N,N);
+function draw(){for(let p=0;p<N*N;p++){const t=Math.min(1,T[p]*.5),f=Math.min(1,food[p]),o=p*4;
+ im.data[o]=16+t*220+f*60;im.data[o+1]=20+t*235+f*30;im.data[o+2]=16+t*120;im.data[o+3]=255}x.putImageData(im,0,0)}
+function loop(){if(run)step();draw();requestAnimationFrame(loop)}
+let down=false;function at(e){const r=c.getBoundingClientRect(),cx=(e.clientX-r.left)/r.width*N,cy=(e.clientY-r.top)/r.height*N;
+ for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(i*i+j*j<=9){const u=((Math.round(cx)+i)+N)%N,v=((Math.round(cy)+j)+N)%N;food[v*N+u]=1}}
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);at(e)};c.onpointermove=e=>down&&at(e);c.onpointerup=()=>down=false;
+rs.onclick=reset;cf.onclick=()=>food.fill(0);pp.onclick=()=>{run=!run;pp.textContent=run?'pause':'play'};
+reset();loop();
+</script></body></html>
