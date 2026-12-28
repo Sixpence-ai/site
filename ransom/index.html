@@ -27,7 +27,7 @@ function draw(){seed=+$('rs').dataset.s||1;const text=$('t').value.slice(0,200),
  // wrap by word
  const lines=[[]];let cur=lines[0];const toks=text.split(/(\s+)/);
  for(const tk of toks){if(/^\s+$/.test(tk)){for(const ch of tk){if(ch=='\n'){cur=[];lines.push(cur)}else cur.push(' ')}continue}
-  if(cur.length+tk.length>per&&cur.length){cur=[];lines.push(cur)}for(const ch of tk)cur.push(ch)}
+  if(cur.length+tk.length>per&&cur.length){cur=[];lines.push(cur)}for(const ch of tk){if(cur.length>=per){cur=[];lines.push(cur)}cur.push(ch)}}
  const H=Math.max(1,lines.length)*(S+14)+24;c.width=W;c.height=H;c.style.aspectRatio=W+'/'+H;
  x.fillStyle='#d8ccae';x.fillRect(0,0,W,H);
  lines.forEach((l,li)=>{let px=14+rnd()*6;l.forEach(ch=>{const w=S*(.8+rnd()*.3),h=S*(.9+rnd()*.25),py=12+li*(S+14)+rnd()*10;
