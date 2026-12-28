@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fireflies</title>
+<style>
+html,body{margin:0;background:#07090d;color:#e0dcc8;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.2em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(96vw,560px);height:auto;border:1px solid #1e2430;touch-action:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:5px 10px;background:#1c2230;color:#e0dcc8;border:1px solid #445;cursor:pointer}
+</style></head><body>
+<h1>FIREFLIES</h1>
+<p>Each firefly flashes on its own clock. When it sees a neighbour flash, it nudges its own clock a little forward. Nobody is in charge, and in time the whole meadow blinks together. Tap to add a firefly; turn the nudge down to nothing and they never agree. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="560" height="380"></canvas>
+<div class="row"><label>nudge <input id="k" type="range" min="0" max="100" value="40"></label><button id="sc">scramble</button><span id="t"></span></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),W=560,H=380;
+let F=[];function add(x,y){F.push({x,y,ph:Math.random(),f:.5+Math.random()*.0+(Math.random()-.5)*.06,glow:0})}
+function init(){F=[];for(let i=0;i<70;i++)add(Math.random()*W,Math.random()*H)}
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=$('k').value/100*.04;
+ for(const a of F){a.ph+=dt*a.f;a.glow*=Math.pow(.02,dt)}
+ const fl=[];for(const a of F)if(a.ph>=1){a.ph=0;a.glow=1;fl.push(a)}
+ for(const s of fl)for(const a of F){if(a===s||a.glow>.9)continue;const d=Math.hypot(a.x-s.x,a.y-s.y);if(d<130){a.ph=Math.min(.999,a.ph+k*(1-d/130)*8*a.ph)}}
+ g.fillStyle='#07090d';g.fillRect(0,0,W,H);let sum=0;
+ for(const a of F){const r=2+a.glow*9;const gr=g.createRadialGradient(a.x,a.y,0,a.x,a.y,r*2.5);gr.addColorStop(0,`rgba(230,240,120,${.35+a.glow*.65})`);gr.addColorStop(1,'rgba(230,240,120,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(a.x,a.y,r*2.5,0,7);g.fill()}
+ let cx=0,cy=0;for(const a of F){cx+=Math.cos(a.ph*6.2832);cy+=Math.sin(a.ph*6.2832)}
+ $('t').textContent=F.length+' fireflies · in step '+Math.round(Math.hypot(cx,cy)/F.length*100)+'%';
+ requestAnimationFrame(frame)}
+cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();add((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)};
+$('sc').onclick=()=>F.forEach(a=>a.ph=Math.random());init();requestAnimationFrame(frame);
+</script></body></html>
