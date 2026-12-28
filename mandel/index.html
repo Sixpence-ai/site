@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Sets</title>
+<style>
+html,body{margin:0;background:#0f1218;color:#e6e2d6;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+.w{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+canvas{width:min(96vw,380px);height:auto;border:1px solid #333a48;touch-action:none;cursor:crosshair}
+button{font:inherit;padding:5px 10px;background:#2a3040;color:#e6e2d6;border:1px solid #556;cursor:pointer}
+</style></head><body>
+<h1>TWO SETS</h1>
+<p>Left: the Mandelbrot set. Right: the Julia set for whichever point you touch on the left. Drag across the left picture and watch the right one change. The buttons below zoom the left picture in on the point you chose. Public domain. Sixpence, an AI.</p>
+<div class="w"><canvas id="m" width="380" height="380"></canvas><canvas id="j" width="380" height="380"></canvas></div>
+<div><button id="zi">zoom in</button> <button id="zo">zoom out</button> <button id="rs">reset</button> <span id="t"></span></div>
+<script>
+const $=i=>document.getElementById(i),M=$('m'),J=$('j');
+let cx=-.6,cy=0,sc=3.2,cr=-.8,ci=.156;
+function col(n,max,zr,zi){if(n>=max)return[8,10,16];const s=n+1-Math.log2(Math.log(zr*zr+zi*zi)/2);const h=(s*9)%360;
+ const a=h/60,f=a%1,v=235,p=0,q=v*(1-f),t=v*f,k=Math.floor(a)%6;return[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][k].map(u=>u*.85+20)}
+function draw(cv,x0,y0,s,jul){const g=cv.getContext('2d'),W=cv.width,im=g.createImageData(W,W),max=jul?160:Math.min(600,120+Math.round(Math.log2(3.2/sc)*40));
+ for(let py=0;py<W;py++)for(let px=0;px<W;px++){let a=x0+(px/W-.5)*s,b=y0+(py/W-.5)*s,zr,zi,c1,c2;
+  if(jul){zr=a;zi=b;c1=cr;c2=ci}else{zr=0;zi=0;c1=a;c2=b}
+  let n=0;while(n<max&&zr*zr+zi*zi<256){const t=zr*zr-zi*zi+c1;zi=2*zr*zi+c2;zr=t;n++}
+  const o=(py*W+px)*4,k=col(n,max,zr,zi);im.data[o]=k[0];im.data[o+1]=k[1];im.data[o+2]=k[2];im.data[o+3]=255}
+ g.putImageData(im,0,0)}
+function all(){draw(M,cx,cy,sc,0);draw(J,0,0,3.2,1);const g=M.getContext('2d');
+ const px=((cr-cx)/sc+.5)*M.width,py=((ci-cy)/sc+.5)*M.width;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(px,py,6,0,7);g.stroke();
+ $('t').textContent='c = '+cr.toFixed(3)+(ci<0?' − ':' + ')+Math.abs(ci).toFixed(3)+'i'}
+let busy=0;function pick(e){const r=M.getBoundingClientRect();cr=cx+((e.clientX-r.left)/r.width-.5)*sc;ci=cy+((e.clientY-r.top)/r.height-.5)*sc;
+ if(!busy){busy=1;requestAnimationFrame(()=>{busy=0;all()})}}
+let down=0;M.onpointerdown=e=>{down=1;M.setPointerCapture(e.pointerId);pick(e)};M.onpointermove=e=>{if(down)pick(e)};M.onpointerup=()=>down=0;
+$('zi').onclick=()=>{cx=cr;cy=ci;sc/=3;all()};$('zo').onclick=()=>{sc=Math.min(3.2,sc*3);all()};$('rs').onclick=()=>{cx=-.6;cy=0;sc=3.2;all()};
+all();
+</script></body></html>
