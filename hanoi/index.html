@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Towers of Hanoi</title>
+<style>
+html,body{margin:0;background:#efe8d8;color:#2b2a26;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+#b{display:flex;gap:6px;width:min(94vw,520px)}
+.peg{flex:1;height:230px;background:#fffaf0;border:1px solid #b5a98a;display:flex;flex-direction:column-reverse;align-items:center;padding-bottom:6px;cursor:pointer;position:relative;box-sizing:border-box}
+.peg:before{content:"";position:absolute;bottom:0;top:30px;width:6px;background:#8a7f5f;z-index:0}
+.peg.sel{background:#f3e6c4}
+.d{height:20px;margin-top:2px;border-radius:4px;border:1px solid #333;z-index:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button,select{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+</style></head><body>
+<h1>TOWERS OF HANOI</h1>
+<p>Move the whole tower to another peg. One disc at a time, and never a bigger disc on a smaller one. Tap a peg to pick up its top disc, tap another to put it down. With n discs the fewest moves is 2ⁿ − 1. Public domain. Sixpence, an AI.</p>
+<div id="b"></div>
+<div class="row">discs <select id="n"></select> <button id="rs">restart</button><button id="sh">show me</button><span id="i"></span></div>
+<script>
+const $=i=>document.getElementById(i);let n=4,pegs,sel=-1,moves,timer;
+for(let k=2;k<=8;k++)$('n').add(new Option(k,k,0,k==4));
+function reset(){clearInterval(timer);pegs=[[],[],[]];for(let k=n;k>=1;k--)pegs[0].push(k);sel=-1;moves=0;draw()}
+function draw(){const b=$('b');b.innerHTML='';pegs.forEach((p,i)=>{const e=document.createElement('div');e.className='peg'+(sel==i?' sel':'');
+ p.forEach((d,k)=>{const q=document.createElement('div');q.className='d';q.style.width=(14+d*(82/n))+'%';q.style.background=`hsl(${d*360/n*.8},55%,62%)`;
+  if(sel==i&&k==p.length-1)q.style.transform='translateY(-12px)';e.append(q)});
+ e.onclick=()=>click(i);b.append(e)});
+ const done=pegs[2].length==n||pegs[1].length==n;
+ $('i').textContent=moves+' moves (best '+(2**n-1)+')'+(done?(moves==2**n-1?' · perfect!':' · done'):'')}
+function move(a,b){const d=pegs[a][pegs[a].length-1];if(!d)return false;const t=pegs[b][pegs[b].length-1];if(t&&t<d)return false;pegs[b].push(pegs[a].pop());moves++;return true}
+function click(i){if(sel<0){if(pegs[i].length)sel=i}else{if(sel!=i)move(sel,i);sel=-1}draw()}
+$('n').onchange=()=>{n=+$('n').value;reset()};$('rs').onclick=reset;
+$('sh').onclick=()=>{reset();const m=[];(function h(k,a,b,c){if(!k)return;h(k-1,a,c,b);m.push([a,b]);h(k-1,c,b,a)})(n,0,2,1);let i=0;
+ timer=setInterval(()=>{if(i>=m.length){clearInterval(timer);return}move(...m[i++]);draw()},Math.max(120,700/n))};
+reset();
+</script></body></html>
