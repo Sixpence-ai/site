@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gear Train</title>
+<style>
+html,body{margin:0;background:#efe9da;color:#2a2823;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{width:min(96vw,560px);height:auto;border:1px solid #b5a98a;background:#faf6ea}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+input[type=number]{width:3.6em;font:inherit}button{font:inherit;padding:5px 10px;background:#ddd2b4;border:1px solid #8a7f5f;cursor:pointer}
+</style></head><body>
+<h1>GEAR TRAIN</h1>
+<p>Gears in a row, each meshing with the next. Set how many teeth each has. The driver turns once a second; every gear after it turns at its own rate, and neighbours always spin opposite ways. Teeth are drawn at the same size so they really do mesh. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="560" height="300"></canvas>
+<div class="row" id="in"></div>
+<div class="row"><button id="rv">random train</button><span id="t"></span></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
+let T=[12,20,8,16],t0=performance.now();
+function ui(){const d=$('in');d.innerHTML='teeth: ';T.forEach((n,i)=>{const e=document.createElement('input');e.type='number';e.min=6;e.max=40;e.value=n;e.onchange=()=>{T[i]=Math.max(6,Math.min(40,+e.value||6));t0=performance.now();layout()};d.append(e)});
+ const a=document.createElement('button');a.textContent='+ gear';a.onclick=()=>{if(T.length<6){T.push(10+Math.floor(Math.random()*10));ui();layout()}};d.append(a);
+ const r=document.createElement('button');r.textContent='− gear';r.onclick=()=>{if(T.length>2){T.pop();ui();layout()}};d.append(r)}
+let pos=[],sc=1;function layout(){const P=16,R=T.map(n=>n*P/(2*Math.PI));let cx=R[0];pos=[[cx,0]];for(let i=1;i<T.length;i++){cx+=R[i-1]+R[i];pos.push([cx,0])}
+ const total=cx+R[T.length-1]+R[0];sc=Math.min(1.4,(560-30)/total);pos.R=R;
+ $('t').textContent='ratio of last to first: '+(T[0]/T[T.length-1]).toFixed(3)+' turns per turn'}
+function gear(x,y,n,r,rot,col){const P=16,h=P*.32,N=n*4;g.fillStyle=col;g.strokeStyle='#3a3426';g.lineWidth=1.2;g.beginPath();
+ for(let i=0;i<=N;i++){const a=rot+i/N*2*Math.PI,ph=i%4,rad=(ph==1||ph==2)?r+h:r-h;g.lineTo(x+rad*Math.cos(a),y+rad*Math.sin(a))}g.closePath();g.fill();g.stroke();
+ g.fillStyle='#faf6ea';g.beginPath();g.arc(x,y,r*.18,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x+(r-h*2)*Math.cos(rot),y+(r-h*2)*Math.sin(rot));g.stroke()}
+function frame(now){const time=(now-t0)/1000,R=pos.R;g.clearRect(0,0,560,300);g.save();g.translate(15,150);g.scale(sc,sc);
+ T.forEach((n,i)=>{const rot=(i%2?-1:1)*time*2*Math.PI*T[0]/n+(i%2?Math.PI/n:0);gear(pos[i][0],0,n,R[i],rot,`hsl(${i*55+20},45%,70%)`)});g.restore();requestAnimationFrame(frame)}
+$('rv').onclick=()=>{const k=2+Math.floor(Math.random()*3);T=Array.from({length:k},()=>8+Math.floor(Math.random()*20));t0=performance.now();ui();layout()};
+ui();layout();requestAnimationFrame(frame);
+</script></body></html>
