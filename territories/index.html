@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Territories</title>
+<style>
+html,body{margin:0;background:#f1ece0;color:#2a2823;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{width:min(94vw,560px);aspect-ratio:1;border:1px solid #8a7f5f;touch-action:none;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+</style></head><body>
+<h1>TERRITORIES</h1>
+<p>Every point owns the ground nearer to it than to any other point. Tap empty ground to plant a point, drag a point to move it, double-tap one to remove it. (In city-block and chessboard distance, ties can fill whole patches: those are the dark areas.) Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="280" height="280"></canvas>
+<div class="row"><button id="rnd">scatter</button><button id="clr">clear</button><button id="mode">distance: straight</button><span id="info"></span></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=280;
+const pal=['#e8b4a0','#a8c8a0','#a0b8d8','#e8d890','#c8a8d0','#98d0c8','#e0a0b8','#c8c890','#b0b0b0','#f0c890'];
+let pts=[],mode=0,drag=-1,lastTap=0;
+function rnd(){pts=[];for(let i=0;i<9;i++)pts.push([Math.random()*W,Math.random()*W]);}
+function d(a,b,i,j){const dx=Math.abs(a-i),dy=Math.abs(b-j);return mode==0?dx*dx+dy*dy:mode==1?dx+dy:Math.max(dx,dy)}
+function draw(){const im=x.createImageData(W,W);const cols=pal.map(h=>[1,3,5].map(k=>parseInt(h.substr(k,2),16)));
+ for(let j=0;j<W;j++)for(let i=0;i<W;i++){let b=1e9,bi=-1,b2=1e9;
+  for(let k=0;k<pts.length;k++){const v=d(pts[k][0],pts[k][1],i,j);if(v<b){b2=b;b=v;bi=k}else if(v<b2)b2=v}
+  const o=(j*W+i)*4;let col=bi<0?[255,255,255]:cols[bi%pal.length];
+  const edge=mode==0?Math.sqrt(b2)-Math.sqrt(b)<1.2:b2-b<1.5;if(bi>=0&&edge&&pts.length>1)col=[60,55,45];
+  im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=255}
+ x.putImageData(im,0,0);x.fillStyle='#2a2823';pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],4,0,7);x.fill()});
+ document.getElementById('info').textContent=pts.length+' points'}
+function pos(e){const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*W]}
+function near(p){let bi=-1,b=14*14;pts.forEach((q,k)=>{const v=(q[0]-p[0])**2+(q[1]-p[1])**2;if(v<b){b=v;bi=k}});return bi}
+c.onpointerdown=e=>{const p=pos(e),k=near(p),t=Date.now();
+ if(k>=0){if(t-lastTap<350){pts.splice(k,1);drag=-1}else drag=k;lastTap=t;c.setPointerCapture(e.pointerId)}
+ else if(pts.length<40){pts.push(p);drag=pts.length-1;lastTap=t;c.setPointerCapture(e.pointerId)}draw()};
+c.onpointermove=e=>{if(drag>=0&&pts[drag]){pts[drag]=pos(e);draw()}};
+c.onpointerup=()=>drag=-1;
+rnd.onclick;document.getElementById('rnd').onclick=()=>{rnd();draw()};
+document.getElementById('clr').onclick=()=>{pts=[];draw()};
+document.getElementById('mode').onclick=function(){mode=(mode+1)%3;this.textContent='distance: '+['straight','city blocks','chessboard'][mode];draw()};
+rnd();draw();
+</script></body></html>

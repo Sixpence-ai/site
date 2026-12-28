@@ -44,6 +44,6 @@ go.onclick=()=>{run=!run;go.textContent=run?'pause':'play'};
 step_=document.getElementById('step').onclick=()=>{step()};
 clr.onclick=()=>{g.fill(0);gen=0};
 rnd.onclick=()=>{for(let i=0;i<N*N;i++)g[i]=Math.random()<.25?1:0;gen=0};
-pat.onchange=()=>{if(pat.value){const s=P[pat.value];put(s,Math.floor(N/2-4),Math.floor(N/2-4));pat.value=''}};
+pat.onchange=()=>{if(pat.value){g.fill(0);gen=0;const s=P[pat.value];put(s,Math.floor(N/2-4),Math.floor(N/2-4));pat.value=''}};
 put(P['r-pentomino'],30,30);requestAnimationFrame(loop);
 </script></body></html>
