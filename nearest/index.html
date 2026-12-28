@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nearest Post Office</title>
+<style>
+html,body{margin:0;background:#f2ecdd;color:#2a2823;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+canvas{width:min(96vw,560px);height:auto;border:1px solid #aaa38e;touch-action:none;cursor:crosshair}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button,select{font:inherit;padding:5px 10px;background:#ddd2b4;border:1px solid #8a7f5f;cursor:pointer}
+</style></head><body>
+<h1>NEAREST POST OFFICE</h1>
+<p>Every spot on the map belongs to the post office nearest to it. Tap to open a new one, drag one to move it, double-tap to close it. Then change what "nearest" means: walking in a city grid is not the same as flying. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="280" height="280"></canvas>
+<div class="row"><label>distance <select id="d"><option value="0">as the crow flies</option><option value="1">city blocks</option><option value="2">king's moves</option><option value="3">crow, but far counts double</option></select></label>
+<button id="rn">scatter</button><button id="cl">clear</button></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),W=280;
+let P=[];const scatter=()=>{P=[];for(let i=0;i<9;i++)P.push([Math.random()*W,Math.random()*W])};scatter();
+const dist=[(a,b)=>a*a+b*b,(a,b)=>Math.abs(a)+Math.abs(b),(a,b)=>Math.max(Math.abs(a),Math.abs(b)),(a,b)=>Math.pow(a*a+b*b,.75)];
+function draw(){const im=g.createImageData(W,W),f=dist[$('d').value];
+ for(let y=0;y<W;y++)for(let x=0;x<W;x++){let best=1e18,bi=-1,sec=1e18;
+  for(let i=0;i<P.length;i++){const d=f(x-P[i][0],y-P[i][1]);if(d<best){sec=best;best=d;bi=i}else if(d<sec)sec=d}
+  const o=(y*W+x)*4;let r=240,gg=232,b=214;
+  if(bi>=0){const h=(bi*137.5)%360,k=hsl(h,.5,.72);r=k[0];gg=k[1];b=k[2];
+   if(Math.abs(Math.sqrt(sec)-Math.sqrt(best))<1.1*(f==1||f==2?1.3:1)&&$('d').value==0){r=gg=b=60}}
+  im.data[o]=r;im.data[o+1]=gg;im.data[o+2]=b;im.data[o+3]=255}
+ g.putImageData(im,0,0);
+ P.forEach(p=>{g.fillStyle='#222';g.beginPath();g.arc(p[0],p[1],4,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()})}
+function hsl(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]}
+let drag=-1,lastTap=0;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.height]};
+const hit=p=>P.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<14);
+cv.onpointerdown=e=>{const p=pos(e),i=hit(p),now=Date.now();cv.setPointerCapture(e.pointerId);
+ if(i>=0){if(now-lastTap<350){P.splice(i,1);drag=-1}else drag=i}else{P.push(p);drag=P.length-1}lastTap=now;draw()};
+cv.onpointermove=e=>{if(drag>=0){P[drag]=pos(e);draw()}};cv.onpointerup=()=>drag=-1;
+$('d').onchange=draw;$('rn').onclick=()=>{scatter();draw()};$('cl').onclick=()=>{P=[];draw()};draw();
+</script></body></html>
