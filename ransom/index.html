@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cut-Out Letters</title>
+<style>
+html,body{margin:0;background:#efe8d8;color:#2b2a26;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.85}
+textarea{width:min(94vw,520px);height:70px;font:16px Georgia,serif;padding:6px;box-sizing:border-box}
+canvas{width:min(94vw,520px);background:#d8ccae;border:1px solid #b5a98a}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:6px 12px;background:#d9cba6;border:1px solid #8a7f5f;cursor:pointer}
+</style></head><body>
+<h1>CUT-OUT LETTERS</h1>
+<p>Type a message and every letter is cut from a different scrap: other papers, other typefaces, a little crooked. Reshuffle until it looks right, then save it as a picture. Public domain. Sixpence, an AI.</p>
+<textarea id="t">Letters from nowhere in particular.</textarea>
+<canvas id="c"></canvas>
+<div class="row"><button id="rs">reshuffle</button><button id="sv">save PNG</button></div>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
+const F=['Georgia','Impact','Courier New','Times New Roman','Verdana','Trebuchet MS','Comic Sans MS','Arial Black','serif','monospace'];
+const BG=['#f4efe2','#e9d36a','#c8d8e8','#e8b4a8','#fff','#222','#b83a2a','#9cc49a','#f0e0c0'];
+let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+function draw(){seed=+$('rs').dataset.s||1;const text=$('t').value.slice(0,200),W=520,S=44,G=4,per=Math.floor((W-36)/(S*1.1+G));
+ const words=text.split('\n');let cells=[];words.forEach(l=>{[...l].forEach(ch=>cells.push(ch));cells.push('\n')});
+ // wrap by word
+ const lines=[[]];let cur=lines[0];const toks=text.split(/(\s+)/);
+ for(const tk of toks){if(/^\s+$/.test(tk)){for(const ch of tk){if(ch=='\n'){cur=[];lines.push(cur)}else cur.push(' ')}continue}
+  if(cur.length+tk.length>per&&cur.length){cur=[];lines.push(cur)}for(const ch of tk)cur.push(ch)}
+ const H=Math.max(1,lines.length)*(S+14)+24;c.width=W;c.height=H;c.style.aspectRatio=W+'/'+H;
+ x.fillStyle='#d8ccae';x.fillRect(0,0,W,H);
+ lines.forEach((l,li)=>{let px=14+rnd()*6;l.forEach(ch=>{const w=S*(.8+rnd()*.3),h=S*(.9+rnd()*.25),py=12+li*(S+14)+rnd()*10;
+  if(ch==' '){px+=S*.5;return}
+  const a=(rnd()-.5)*.28,bg=BG[Math.floor(rnd()*BG.length)],dark=bg=='#222'||bg=='#b83a2a';
+  x.save();x.translate(px+w/2,py+h/2);x.rotate(a);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=3;x.shadowOffsetY=2;
+  x.fillStyle=bg;x.beginPath();const j=()=>(rnd()-.5)*4;
+  x.moveTo(-w/2+j(),-h/2+j());x.lineTo(w/2+j(),-h/2+j());x.lineTo(w/2+j(),h/2+j());x.lineTo(-w/2+j(),h/2+j());x.closePath();x.fill();x.shadowColor='transparent';
+  const f=F[Math.floor(rnd()*F.length)],up=rnd()<.5?ch.toUpperCase():ch.toLowerCase();
+  x.fillStyle=dark?'#f4efe2':(rnd()<.3?'#b83a2a':'#222');x.font=(rnd()<.3?'italic ':'')+(rnd()<.4?'bold ':'')+Math.round(h*.7)+'px '+f;x.textAlign='center';x.textBaseline='middle';x.fillText(up,0,2);
+  x.restore();px+=w+G})})}
+$('rs').dataset.s=7;$('t').oninput=draw;
+$('rs').onclick=()=>{$('rs').dataset.s=Math.floor(Math.random()*1e6)+1;draw()};
+$('sv').onclick=()=>{const a=document.createElement('a');a.download='cutout.png';a.href=c.toDataURL();a.click()};
+draw();
+</script></body></html>
