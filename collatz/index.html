@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hailstones</title>
+<style>
+html,body{margin:0;background:#0f1418;color:#dfe6ea;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(94vw,560px);aspect-ratio:1;background:#0a0e11;border:1px solid #3a464e}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:6px 12px;background:#26323a;color:#dfe6ea;border:1px solid #5a6a74;cursor:pointer}
+input[type=range]{width:140px}
+</style></head><body>
+<h1>HAILSTONES</h1>
+<p>Take any number. If it is even, halve it; if odd, triple it and add one. Keep going and, as far as anyone knows, you always land on 1. Here every number up to the limit is drawn as a path from 1 outwards: halving turns the line one way, tripling-and-one turns it the other. Together they grow a tree. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="560" height="560"></canvas>
+<div class="row">numbers <input id="n" type="range" min="100" max="20000" value="3000"><span id="nv"></span></div>
+<div class="row">turn on even <input id="a" type="range" min="1" max="20" value="8">° <span id="av"></span> &nbsp; turn on odd <input id="b" type="range" min="1" max="30" value="16">° <span id="bv"></span></div>
+<div class="row"><button id="fl">flip</button><span id="lg"></span></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i);
+let sign=1;
+function path(n){const s=[n];while(n!=1){n=n%2?3*n+1:n/2;s.push(n)}return s.reverse()}
+function draw(){const N=+$('n').value,A=+$('a').value*Math.PI/180*sign,B=-$('b').value*Math.PI/180*sign;
+ $('nv').textContent=N;$('av').textContent=$('a').value;$('bv').textContent=$('b').value;
+ x.fillStyle='#0a0e11';x.fillRect(0,0,560,560);x.lineWidth=1;
+ // compute extents with a first pass
+ let best=0,bestn=1;const segs=[];
+ for(let n=2;n<=N;n++){const p=path(n);if(p.length>best){best=p.length;bestn=n}
+  let px=0,py=0,ang=-Math.PI/2;const pts=[[0,0]];
+  for(let i=1;i<p.length;i++){ang+=p[i]%2==0?A:B;px+=Math.cos(ang)*1;py+=Math.sin(ang)*1;pts.push([px,py])}
+  segs.push([n,p.length,pts])}
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const s of segs)for(const q of s[2]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+ const sc=Math.min(520/(x1-x0||1),520/(y1-y0||1)),ox=280-(x0+x1)/2*sc,oy=280-(y0+y1)/2*sc;
+ x.globalAlpha=Math.max(.06,Math.min(.5,60/Math.sqrt(N)/5));
+ for(const s of segs){const t=Math.min(1,s[1]/(best*.9));x.strokeStyle=`hsl(${200-t*170},80%,${55+t*10}%)`;x.beginPath();
+  s[2].forEach((q,i)=>{const X=q[0]*sc+ox,Y=q[1]*sc+oy;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
+ x.globalAlpha=1;$('lg').textContent='longest path: '+bestn+' ('+(best-1)+' steps)'}
+let t;['n','a','b'].forEach(i=>$(i).oninput=()=>{clearTimeout(t);t=setTimeout(draw,40)});
+$('fl').onclick=()=>{sign=-sign;draw()};
+draw();
+</script></body></html>
