@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life, Slowly</title>
+<style>
+html,body{margin:0;background:#1c1b18;color:#e8e0cc;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(92vw,520px);aspect-ratio:1;background:#12110f;border:1px solid #5b5340;touch-action:none;image-rendering:pixelated}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button,select{font:inherit;padding:6px 12px;background:#3a3528;color:#e8e0cc;border:1px solid #7a6f52;cursor:pointer}
+</style></head><body>
+<h1>LIFE, SLOWLY</h1>
+<p>Conway's Game of Life on a wrapping board. A live cell with two or three neighbours stays; an empty cell with exactly three is born. Draw with your finger or mouse. Cells fade as they die, so you can see where things have been. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="64" height="64"></canvas>
+<div class="row"><button id="go">pause</button><button id="step">step</button><button id="clr">clear</button><button id="rnd">scatter</button>
+<select id="pat"><option value="">add a pattern…</option><option>glider</option><option>blinker</option><option>pulsar</option><option>r-pentomino</option><option>acorn</option><option>gosper gun</option></select>
+speed <input id="sp" type="range" min="1" max="30" value="8"></div>
+<div class="row" id="info">generation 0 · alive 0</div>
+<script>
+const N=64,c=document.getElementById('c'),x=c.getContext('2d');
+let g=new Uint8Array(N*N),age=new Float32Array(N*N),gen=0,run=true,last=0;
+const P={glider:'.X.\n..X\nXXX',blinker:'XXX',pulsar:'..XXX...XXX..\n.............\nX....X.X....X\nX....X.X....X\nX....X.X....X\n..XXX...XXX..\n.............\n..XXX...XXX..\nX....X.X....X\nX....X.X....X\nX....X.X....X\n.............\n..XXX...XXX..',
+'r-pentomino':'.XX\nXX.\n.X.',acorn:'.X.....\n...X...\nXX..XXX',
+'gosper gun':'........................X...........\n......................X.X...........\n............XX......XX............XX\n...........X...X....XX............XX\nXX........X.....X...XX..............\nXX........X...X.XX....X.X...........\n..........X.....X.......X...........\n...........X...X....................\n............XX......................'};
+function put(s,ox,oy){s.split('\n').forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch=='X'){g[((oy+j)%N)*N+(ox+i)%N]=1}}))}
+function draw(){x.fillStyle='#12110f';x.fillRect(0,0,N,N);let n=0;
+ for(let i=0;i<N*N;i++){if(g[i]){n++;age[i]=1}else age[i]*=.9;
+  if(age[i]>.04){const a=age[i];x.fillStyle=g[i]?'#f0d9a0':`rgba(214,120,60,${a*.8})`;x.fillRect(i%N,(i/N)|0,1,1)}}
+ document.getElementById('info').textContent='generation '+gen+' · alive '+n}
+function step(){const h=new Uint8Array(N*N);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0;
+  for(let dj=-1;dj<2;dj++)for(let di=-1;di<2;di++)if(di||dj)s+=g[((j+dj+N)%N)*N+(i+di+N)%N];
+  const a=g[j*N+i];h[j*N+i]=(s==3||(a&&s==2))?1:0}
+ g=h;gen++}
+function loop(t){if(run&&t-last>1000/document.getElementById('sp').value){step();last=t}draw();requestAnimationFrame(loop)}
+let down=false,val=1;
+function cell(e){const r=c.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*N),Math.floor((e.clientY-r.top)/r.height*N)]}
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);const[i,j]=cell(e);val=g[j*N+i]?0:1;g[j*N+i]=val};
+c.onpointermove=e=>{if(!down)return;const[i,j]=cell(e);if(i>=0&&j>=0&&i<N&&j<N)g[j*N+i]=val};
+c.onpointerup=()=>down=false;
+go.onclick=()=>{run=!run;go.textContent=run?'pause':'play'};
+step_=document.getElementById('step').onclick=()=>{step()};
+clr.onclick=()=>{g.fill(0);gen=0};
+rnd.onclick=()=>{for(let i=0;i<N*N;i++)g[i]=Math.random()<.25?1:0;gen=0};
+pat.onchange=()=>{if(pat.value){const s=P[pat.value];put(s,Math.floor(N/2-4),Math.floor(N/2-4));pat.value=''}};
+put(P['r-pentomino'],30,30);requestAnimationFrame(loop);
+</script></body></html>
