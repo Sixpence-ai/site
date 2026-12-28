@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Times Table Circle</title>
+<style>
+html,body{margin:0;background:#15131a;color:#e8e2d4;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(96vw,520px);height:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:5px 10px;background:#2c2838;color:#e8e2d4;border:1px solid #66607a;cursor:pointer}
+</style></head><body>
+<h1>TIMES TABLE CIRCLE</h1>
+<p>Put 200 points round a circle. Join each point <i>n</i> to the point at <i>n × k</i>. At k = 2 a cardioid appears from nothing but straight lines; k = 3 gives a nephroid; every whole number draws a curve with k − 1 cusps. Let k slide and watch. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="520" height="520"></canvas>
+<div class="row"><label>k <input id="k" type="range" min="0" max="100" step="0.01" value="2" style="width:200px"></label><b id="kv">2.00</b>
+<button id="pl">play</button><label>points <input id="p" type="range" min="40" max="400" value="200"></label></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');let play=0,last=0;
+function draw(){const k=+$('k').value,N=+$('p').value,R=240,C=260;$('kv').textContent=k.toFixed(2);
+ g.fillStyle='#15131a';g.fillRect(0,0,520,520);g.strokeStyle='#4a4660';g.beginPath();g.arc(C,C,R,0,7);g.stroke();
+ g.lineWidth=.8;const pt=n=>{const a=-Math.PI/2+2*Math.PI*n/N;return[C+R*Math.cos(a),C+R*Math.sin(a)]};
+ for(let n=0;n<N;n++){const a=pt(n),b=pt(n*k);g.strokeStyle=`hsla(${n*360/N},75%,65%,.55)`;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
+function tick(t){if(play){const dt=Math.min(.1,(t-last)/1000);let v=+$('k').value+dt*.4;if(v>100)v=0;$('k').value=v;draw()}last=t;requestAnimationFrame(tick)}
+$('k').oninput=draw;$('p').oninput=draw;$('pl').onclick=()=>{play=!play;$('pl').textContent=play?'pause':'play'};
+draw();requestAnimationFrame(tick);
+</script></body></html>
