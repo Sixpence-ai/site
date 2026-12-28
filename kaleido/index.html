@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaleidoscope Pad</title>
+<style>
+html,body{margin:0;background:#16131c;color:#e8e2d4;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(96vw,520px);height:auto;border:1px solid #3a3550;touch-action:none;cursor:crosshair;border-radius:50%}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:5px 10px;background:#2c2838;color:#e8e2d4;border:1px solid #66607a;cursor:pointer}
+</style></head><body>
+<h1>KALEIDOSCOPE PAD</h1>
+<p>Draw with a finger or a mouse. Every stroke is repeated round the centre and mirrored. The colour drifts as you go. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="520" height="520"></canvas>
+<div class="row"><label>segments <input id="n" type="range" min="2" max="16" value="6"></label><label>brush <input id="w" type="range" min="1" max="12" value="3"></label>
+<button id="u">undo</button><button id="cl">clear</button><button id="sv">save PNG</button></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),S=520,C=S/2;
+let strokes=[],cur=null,hue=0;g.lineCap='round';g.lineJoin='round';
+function seg(a,b,col,w,n){for(let i=0;i<n;i++){g.save();g.translate(C,C);g.rotate(i*2*Math.PI/n);
+  for(const m of[1,-1]){g.save();g.scale(1,m);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a[0]-C,a[1]-C);g.lineTo(b[0]-C,b[1]-C);g.stroke();g.restore()}g.restore()}}
+function redraw(){g.fillStyle='#16131c';g.fillRect(0,0,S,S);for(const s of strokes)for(let i=1;i<s.p.length;i++)seg(s.p[i-1],s.p[i],s.c[i],s.w,s.n)}
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*S/r.width,(e.clientY-r.top)*S/r.height]};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);cur={p:[p],c:[''],w:+$('w').value,n:+$('n').value};strokes.push(cur)};
+cv.onpointermove=e=>{if(!cur)return;const p=pos(e),l=cur.p[cur.p.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<2)return;
+ hue=(hue+2)%360;const col=`hsl(${hue},80%,65%)`;cur.p.push(p);cur.c.push(col);seg(l,p,col,cur.w,cur.n)};
+cv.onpointerup=()=>cur=null;
+$('u').onclick=()=>{strokes.pop();redraw()};$('cl').onclick=()=>{strokes=[];redraw()};
+$('sv').onclick=()=>{const a=document.createElement('a');a.download='kaleidoscope.png';a.href=cv.toDataURL();a.click()};
+redraw();
+</script></body></html>
