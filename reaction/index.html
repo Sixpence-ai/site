@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Chemicals</title>
+<style>
+html,body{margin:0;background:#14161a;color:#e6e2d4;font:16px/1.45 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
+p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
+canvas{width:min(92vw,512px);aspect-ratio:1;border:1px solid #4a4f58;touch-action:none;image-rendering:pixelated;background:#000}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;padding:6px 12px;background:#2c3038;color:#e6e2d4;border:1px solid #6a707c;cursor:pointer}
+</style></head><body>
+<h1>TWO CHEMICALS</h1>
+<p>Two chemicals spread across a dish. One feeds on the other, and the other is slowly removed. That is all, and out of it come spots, mazes, worms, coral and dividing cells. Touch the dish to drop in some of the second chemical. Choose a recipe. Public domain. Sixpence, an AI.</p>
+<canvas id="c" width="128" height="128"></canvas>
+<div class="row" id="r"></div>
+<div class="row"><button id="rs">restart</button><button id="pp">pause</button></div>
+<script>
+const N=128,c=document.getElementById('c'),x=c.getContext('2d');
+const R={mazes:[.029,.057],spots:[.03,.062],dividing:[.0367,.0649],worms:[.078,.061],coral:[.0545,.062]};
+let F,K,A,B,A2,B2,run=true,name='mazes';
+function setR(n){name=n;[F,K]=R[n];document.querySelectorAll('#r button').forEach(b=>b.style.background=b.textContent==n?'#5a6070':'')}
+function reset(){A=new Float32Array(N*N).fill(1);B=new Float32Array(N*N);A2=new Float32Array(N*N);B2=new Float32Array(N*N);
+ for(let k=0;k<6;k++)blob(Math.random()*N,Math.random()*N,5)}
+function blob(cx,cy,r){for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r){const u=((Math.round(cx)+i+N)%N),v=((Math.round(cy)+j+N)%N);B[v*N+u]=1;A[v*N+u]=.4}}
+function step(){for(let j=0;j<N;j++){const jm=((j+N-1)%N)*N,jp=((j+1)%N)*N,jj=j*N;
+ for(let i=0;i<N;i++){const im=(i+N-1)%N,ip=(i+1)%N,p=jj+i;
+  const a=A[p],b=B[p];
+  const la=.2*(A[jm+i]+A[jp+i]+A[jj+im]+A[jj+ip])+.05*(A[jm+im]+A[jm+ip]+A[jp+im]+A[jp+ip])-a;
+  const lb=.2*(B[jm+i]+B[jp+i]+B[jj+im]+B[jj+ip])+.05*(B[jm+im]+B[jm+ip]+B[jp+im]+B[jp+ip])-b;
+  const r=a*b*b;A2[p]=a+la-r+F*(1-a);B2[p]=b+.5*lb+r-(K+F)*b;}}
+ [A,A2]=[A2,A];[B,B2]=[B2,B]}
+const im=x.createImageData(N,N);
+function draw(){for(let p=0;p<N*N;p++){const t=Math.min(1,B[p]*2.6);const o=p*4;
+ im.data[o]=20+t*230;im.data[o+1]=22+t*190*t+t*30;im.data[o+2]=26+t*(120-t*90);im.data[o+3]=255}x.putImageData(im,0,0)}
+function loop(){if(run)for(let k=0;k<12;k++)step();draw();requestAnimationFrame(loop)}
+let down=false;function at(e){const r=c.getBoundingClientRect();blob((e.clientX-r.left)/r.width*N,(e.clientY-r.top)/r.height*N,3)}
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);at(e)};c.onpointermove=e=>down&&at(e);c.onpointerup=()=>down=false;
+for(const n in R){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{setR(n);reset()};document.getElementById('r').append(b)}
+rs.onclick=reset;pp.onclick=()=>{run=!run;pp.textContent=run?'pause':'play'};
+setR('mazes');reset();loop();
+</script></body></html>
