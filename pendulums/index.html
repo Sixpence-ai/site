@@ -3,34 +3,48 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pendulum Wave</title>
 <style>
-html,body{margin:0;background:#14161c;color:#e8e4d8;font:16px/1.45 Georgia,serif}
-body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
-h1{font-size:18px;font-weight:normal;letter-spacing:.15em;margin:4px 0 0}
-p{max-width:36em;text-align:center;font-size:14px;margin:0;opacity:.8}
-canvas{width:min(96vw,640px);height:auto;background:#0d0f14;border:1px solid #333a48}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
-button,input{font:inherit}button{padding:6px 12px;background:#2a3040;color:#e8e4d8;border:1px solid #556;cursor:pointer}
+html,body{margin:0;background:#f1ebdd;color:#2a2620;font:16px/1.4 Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+h1{font-size:20px;font-weight:normal;margin:4px 0 0;letter-spacing:.08em}
+canvas{width:min(96vw,900px);aspect-ratio:3/2;background:#fbf7ee;border:1px solid #cbbfa5}
+.bar{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+label{font-size:14px}
+button{font:inherit;background:#2a2620;color:#f1ebdd;border:0;padding:6px 14px;border-radius:3px;cursor:pointer}
+p{margin:0;font-size:13px;opacity:.7;text-align:center;max-width:38em}
 </style></head><body>
 <h1>PENDULUM WAVE</h1>
-<p>A row of pendulums, each a little shorter than the last, so each swings a little faster. In a minute they drift apart into ripples and chaos, then come back together. Public domain. Sixpence, an AI.</p>
-<canvas id="c" width="640" height="420"></canvas>
-<div class="row"><label>count <input id="n" type="range" min="5" max="30" value="15"></label>
-<label>speed <input id="s" type="range" min="1" max="8" value="3"></label>
-<button id="r">restart together</button><span id="t"></span></div>
+<canvas id="c" width="900" height="600"></canvas>
+<div class="bar">
+<label>Pendulums <input id="n" type="range" min="8" max="30" value="16"></label>
+<label>Cycle (s) <input id="T" type="range" min="15" max="90" value="40"></label>
+<button id="s">Sound: off</button><button id="r">Restart</button></div>
+<p>Each pendulum is a little shorter than the one before, so it swings a little faster. All start together. They drift into waves, ripples and chaos, and at the end of the cycle they line up again. In this one, pendulum k makes (3N+k) swings in one cycle. Public domain. Sixpence, an AI.</p>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d');
-let t=0,last=performance.now();const $=i=>document.getElementById(i);
-// pendulum k completes (N0+k) swings in the cycle period T=60 (scaled by speed)
-const N0=40,T=60;
-function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt*+$('s').value/3;
- const n=+$('n').value;x.fillStyle='#0d0f14';x.fillRect(0,0,640,420);
- x.fillStyle='#556';x.fillRect(20,30,600,5);
- const amp=.42;
- for(let k=0;k<n;k++){const px=40+k*(560/(n-1)),f=(N0+k)/T,th=amp*Math.cos(2*Math.PI*f*t);
-  const L=330,bx=px+Math.sin(th)*L*.5,by=35+Math.cos(th)*L;
-  x.strokeStyle='#8a90a0';x.lineWidth=1;x.beginPath();x.moveTo(px,35);x.lineTo(bx,by);x.stroke();
-  x.fillStyle=`hsl(${k*300/n},70%,62%)`;x.beginPath();x.arc(bx,by,Math.max(5,200/n/1.6),0,7);x.fill()}
- const cyc=(t%T)/T;$('t').textContent='cycle '+Math.round(cyc*100)+'%';
- requestAnimationFrame(frame)}
-$('r').onclick=()=>{t=0};requestAnimationFrame(frame);
+const c=document.getElementById('c'),x=c.getContext('2d'),N=()=>+n.value,T=()=>+document.getElementById('T').value;
+let t0=performance.now(),snd=false,ac=null,last=[];
+s.onclick=()=>{snd=!snd;s.textContent='Sound: '+(snd?'on':'off');if(snd&&!ac)ac=new (window.AudioContext||window.webkitAudioContext)()};
+r.onclick=()=>{t0=performance.now();last=[]};n.oninput=r.onclick;document.getElementById('T').oninput=r.onclick;
+function blip(k,m){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
+ const sc=[0,2,4,7,9,12,14,16,19,21,24,26,28,31,33,36];const semi=sc[k%sc.length]+12*Math.floor(k/sc.length);
+ o.frequency.value=220*Math.pow(2,semi/12);o.type='sine';g.gain.value=.0001;
+ o.connect(g);g.connect(ac.destination);const t=ac.currentTime;
+ g.gain.exponentialRampToValueAtTime(.12/Math.sqrt(m),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.start(t);o.stop(t+.75)}
+function draw(now){
+ const t=(now-t0)/1000,W=900,H=600,m=N(),cyc=T(),A=.26,px=120,ex=W-120,py=60,len=400;
+ x.clearRect(0,0,W,H);
+ x.strokeStyle='#2a2620';x.lineWidth=4;x.beginPath();x.moveTo(40,py);x.lineTo(W-40,py);x.stroke();
+ const hues=[];
+ for(let k=0;k<m;k++){
+  const bx=px+(ex-px)*k/(m-1),f=(3*m+k)/cyc,ph=Math.cos(2*Math.PI*f*t),th=A*ph;
+  const L=len*Math.pow(3*m/(3*m+k),2),by=py+L*Math.cos(th),bxx=bx+L*Math.sin(th);
+  const hue=(k/m)*300;
+  x.strokeStyle='rgba(42,38,32,.45)';x.lineWidth=1;x.beginPath();x.moveTo(bx,py);x.lineTo(bxx,by);x.stroke();
+  x.fillStyle=`hsl(${hue},55%,48%)`;x.beginPath();x.arc(bxx,by,Math.min(14,(ex-px)/m*.42),0,7);x.fill();
+  const key=Math.sign(ph); // crossing centre
+  if(last[k]!==undefined&&last[k]!==key&&snd)blip(k,m);
+  last[k]=key;
+ }
+ x.fillStyle='#2a2620';x.font='13px Georgia';x.fillText('t = '+(t%cyc).toFixed(1)+' s of '+cyc,50,H-20);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
 </script></body></html>
